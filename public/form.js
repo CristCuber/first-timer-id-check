@@ -61,10 +61,23 @@ function list() {
   const found = people.filter((p) => p.name.toLowerCase().includes(q));
   if (person && !found.includes(person)) person = undefined;
   $("people").replaceChildren(
-    ...found.map((p) => h("button", { type: "button", "aria-pressed": String(p === person), onclick: () => { person = p; list(); } }, p.name)),
+    ...found.map((p) => h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name)),
     ...(people.length && !found.length ? [h("p", T("ไม่มีชื่อที่ตรงกับคำค้น"))] : []),
   );
-  $("pick").disabled = !person;
+  // In a short list the button below the names is close enough.
+  $("manual-top").hidden = found.length <= 5;
+  showPicked();
+}
+function showPicked() {
+  $("picked").hidden = !person;
+  $("picked-name").textContent = person?.name ?? "";
+}
+function choose(p, button) {
+  person = p;
+  for (const b of $("people").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === button));
+  $("q").blur(); // closes the phone's keyboard, which would cover the bar
+  showPicked();
+  button.scrollIntoView({ block: "nearest" }); // the bar may have come up over it
 }
 $("q").oninput = list;
 
@@ -75,12 +88,14 @@ $("step1").onsubmit = (e) => {
   $("docName").value = person.name.replace(/\s*\(.*\)\s*$/, "");
   show("step2");
 };
-$("manual").onclick = () => {
-  person = undefined;
-  $("docName").value = "";
-  list();
-  show("step2");
-};
+for (const el of document.querySelectorAll(".manual")) {
+  el.onclick = () => {
+    person = undefined;
+    $("docName").value = "";
+    list();
+    show("step2");
+  };
+}
 
 // Shrinks the photo on the phone. Drawing it again also drops the location
 // that phones store in photo files.

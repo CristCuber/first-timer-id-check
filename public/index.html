@@ -41,11 +41,13 @@
       <label for="q">ค้นหาชื่อภาษาอังกฤษ</label>
       <input id="q" type="search" autocomplete="off" placeholder="ชื่อที่ใช้สมัครใน WCA">
     </div>
+    <button id="manual-top" type="button" class="manual link" hidden>ไม่พบชื่อของฉัน</button>
     <div id="people" role="group" aria-label="รายชื่อผู้แข่งใหม่"></div>
     <p id="people-note" class="small">รายชื่อมาจากระบบสมัครของ WCA และมีเฉพาะผู้แข่งที่ยังไม่มี WCA ID</p>
-    <div class="foot">
-      <button id="pick" class="btn" disabled>ใช่ ฉันเอง</button>
-      <button id="manual" type="button" class="btn plain">ไม่พบชื่อของฉัน</button>
+    <div class="foot"><button type="button" class="manual btn plain">ไม่พบชื่อของฉัน</button></div>
+    <div id="picked" class="picked" hidden>
+      <p id="picked-name"></p>
+      <button class="btn">ใช่ ฉันเอง</button>
     </div>
   </form>
 
