@@ -160,6 +160,9 @@ function select(p) {
 
 const longMonth = dateFormat({ month: "long", timeZone: "UTC" });
 const birthday = (d) => `${Number(d.slice(8))} ${longMonth(new Date(d))} ${d.slice(0, 4)}`;
+// Who chose a name on the list did not type one, unless the two differ (forms
+// from before the name field went away).
+const typedName = (p, s) => (s && (!s.userId || (p.wca && plain(s.docName) !== plain(p.name))) ? s.docName : "");
 const plain = (name) => name.replace(/\s*\(.*\)\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
 const facts = (rows) => h("dl", rows.filter((r) => r && r[1]).map(([k, v, differs]) => h(differs ? "div.differs" : "div", h("dt", k), h("dd", v))));
 
@@ -169,6 +172,7 @@ function drawPanel() {
   if (!p) return $("panel").replaceChildren();
   const s = p.sent[version];
   const differs = s && p.wca && plain(s.docName) !== plain(p.name);
+  const typed = s && [[T("ชื่อตามเอกสาร"), typedName(p, s), differs], [T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]];
   $("panel").replaceChildren(
     ...[
       h("button.btn.plain", { id: "close", type: "button", onclick: () => { open = null; draw(); drawPanel(); } }, T("กลับไปที่รายชื่อ")),
@@ -179,8 +183,8 @@ function drawPanel() {
       s && h("a.photo", { href: `/api/staff/photos/${s.id}`, target: "_blank", rel: "noopener" }, h("img", { src: `/api/staff/photos/${s.id}`, alt: T("รูปเอกสาร กดเพื่อดูขนาดเต็ม") })),
       p.wca && h("div", h("p.small", T("ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร")),
         facts([[T("ชื่อ"), p.name], [T("สัญชาติ"), () => country(p.wca.countryIso2)], [T("วันเกิด"), p.wca.birthdate ? () => birthday(p.wca.birthdate) : T("ถาม Delegate หรือผู้จัด")]])),
-      s && h("div", h("p.small", T("ข้อมูลที่ผู้แข่งกรอก")),
-        facts([[T("ชื่อตามเอกสาร"), s.docName, differs], [T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]]),
+      typed?.some((r) => r[1]) && h("div", h("p.small", T("ข้อมูลที่ผู้แข่งกรอก")),
+        facts(typed),
         differs && h("p.small", T("ชื่อที่กรอกไม่ตรงกับชื่อใน WCA"))),
       !p.wca && h("p", T("คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง")),
       !s && h("p", T("ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย")),
@@ -365,7 +369,7 @@ const stamp = (t) => (t ? new Date(t + 7 * 36e5).toISOString().slice(0, 16).repl
 $("export").onclick = () => {
   const columns = [["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]].map(([name, width]) => [t(name), width]);
   const rows = people.map((p) => [
-    p.name, p.last?.docName, p.wca ? country(p.wca.countryIso2) : "", p.last?.email, p.last?.phone, stamp(p.last?.at), p.sent.length,
+    p.name, typedName(p, p.last), p.wca ? country(p.wca.countryIso2) : "", p.last?.email, p.last?.phone, stamp(p.last?.at), p.sent.length,
     t(STATUS[p.status]), p.check?.by, stamp(p.check?.at),
   ]);
   const url = URL.createObjectURL(xlsx(t("ผู้แข่งใหม่"), columns, rows));

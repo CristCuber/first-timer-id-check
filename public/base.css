@@ -42,3 +42,4 @@ button, input, select { font: inherit; color: inherit; }
 .lang button:focus-visible { outline-offset: -4px; box-shadow: none; }
 .error { padding: 12px 16px; border-radius: 12px; background: var(--error); color: var(--on-error); font-weight: 500; }
 .note { padding: 14px 16px; border-radius: 12px; background: var(--pale); font-size: 15px; line-height: 23px; }
+.note p + p { margin-top: 8px; }

@@ -66,7 +66,7 @@
 | 42 | กรุณากรอกอีเมลให้ถูกต้อง | Enter a valid email address |
 | 43 | เบอร์โทรศัพท์ | Phone number |
 | 44 | (ไม่บังคับ) | (optional) |
-| 45 | รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนเท่านั้น เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ | Your photo and details are used only to verify your identity, are seen only by the staff of this competition, and are deleted within 30 days after it. WCA publishes only your name, nationality and gender. |
+| 45 | รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนและติดต่อกลับ เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ส่วนผลตรวจจะถูกลบภายใน 90 วัน | Your photo and details are used to verify your identity and to contact you, are seen only by the staff of this competition, and are deleted within 30 days after it. The result of the check is deleted within 90 days. |
 | 46 | ส่งข้อมูล | Submit |
 | 47 | กำลังส่ง… | Sending… |
 | 48 | ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง | Not sent: there is no internet connection. Press Submit again. |
@@ -242,3 +242,29 @@
 | 178 | เลือกงานใหม่ | Change competition |
 | 179 | รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม | The photo and details you entered will be lost. Go back and choose another competition? |
 | 180 | โหมดมืด | Dark mode |
+| 181 | ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก | If the competitor is a child, a parent or guardian should help fill this in. |
+| 182 | ถ้าบัตรมีศาสนา ให้ปิดไว้ด้วย | If your card shows your religion, cover that too. |
+| 183 | รูปจะถูกลบภายใน 30 วันหลังจบงาน | The photo is deleted within 30 days after the competition. |
+| 184 | ส่งข้อมูลของ | Sending details for |
+| 185 | อีเมลและเบอร์โทรใช้ติดต่อกลับ เมื่อต้องสอบถามข้อมูลเพิ่มเติมหรือมีข้อสงสัย | We use your email and phone number only to contact you if we need more information or have a question. |
+| 186 | อ่านประกาศความเป็นส่วนตัว | Read the privacy notice |
+| 187 | ประกาศความเป็นส่วนตัว | Privacy notice |
+| 188 | ผู้รับผิดชอบข้อมูล | Who is responsible |
+| 189 | ธนัย ชัยกระวีพันธ์ (Tanai Chaikraveephand) | Tanai Chaikraveephand |
+| 190 | ใช้ข้อมูลอะไร เพื่ออะไร | What we use, and why |
+| 191 | รูปเอกสารและชื่อ: ยืนยันตัวตนผู้แข่งใหม่ ตามกฎ WCA ข้อ 2e | Photo of the document and name: to verify first-time competitors, under WCA Regulation 2e |
+| 192 | อีเมลและเบอร์โทร: ติดต่อกลับเพื่อสอบถามข้อมูลเพิ่มเติมหรือเมื่อมีข้อสงสัย | Email and phone number: to contact you if we need more information or have a question |
+| 193 | วันเกิดจากระบบสมัคร WCA: เทียบกับเอกสาร | Date of birth from your WCA registration: to compare with the document |
+| 194 | ใช้ฐานประโยชน์โดยชอบด้วยกฎหมาย มาตรา 24(5) พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล | The legal basis is legitimate interest, section 24(5) of Thailand's Personal Data Protection Act. |
+| 195 | เก็บไว้นานแค่ไหน | How long we keep it |
+| 196 | รูป ข้อมูลที่กรอก และวันเกิดจาก WCA: ลบภายใน 30 วันหลังจบงาน | Photo, details you entered and date of birth from WCA: deleted within 30 days after the competition |
+| 197 | ไฟล์รายชื่อที่เจ้าหน้าที่ดาวน์โหลด: เจ้าหน้าที่ลบภายใน 30 วันหลังจบงาน | Lists that staff have downloaded: deleted by them within 30 days after the competition |
+| 198 | ผลตรวจ ผู้ตรวจ และเวลา: ลบภายใน 90 วันหลังจบงาน | Result of the check, who checked and when: deleted within 90 days after the competition |
+| 199 | ใครเห็นข้อมูล | Who can see it |
+| 200 | Delegate ผู้จัด และผู้ช่วยของงานที่คุณสมัคร โดยผู้ช่วยไม่เห็นอีเมลและเบอร์โทร | The delegates, organizers and helpers of your competition. Helpers do not see your email or phone number. |
+| 201 | ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ | WCA publishes only your name, nationality and gender. |
+| 202 | ข้อมูลเก็บกับ Cloudflare ในภูมิภาคเอเชียแปซิฟิก ซึ่งอาจอยู่นอกประเทศไทย | The data is stored with Cloudflare in the Asia-Pacific region, which may be outside Thailand. |
+| 203 | ถ้าไม่ส่งข้อมูล | If you do not send it |
+| 204 | กรุณาติดต่อเจ้าหน้าที่ที่หน้างานเพื่อยืนยันตัวตนก่อนลงแข่ง | Please talk to a staff member at the venue to verify your identity before you compete. |
+| 205 | สิทธิของคุณ | Your rights |
+| 206 | ขอดู ขอสำเนา ขอโอนย้าย แก้ไข ลบ ระงับ หรือคัดค้านการใช้ข้อมูลได้ทางอีเมลด้านบน และร้องเรียนต่อคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้ | You can ask to see, copy, transfer, correct or delete your data, or to restrict or object to its use, by writing to the email address above. You can also complain to the Personal Data Protection Committee. |

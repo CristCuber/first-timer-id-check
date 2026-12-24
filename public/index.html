@@ -51,9 +51,14 @@
   <form id="step2" class="step" hidden novalidate>
     <h1 tabindex="-1">ถ่ายรูปเอกสาร</h1>
     <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ</p>
+    <p>ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก</p>
     <div id="frame" class="frame">วางเอกสารให้เต็มกรอบ</div>
     <img id="preview" alt="รูปเอกสารที่เลือก" hidden>
-    <p class="note"><b>ปิดเลขบัตรประชาชนได้</b> เราใช้แค่ชื่อ สัญชาติ และวันเกิด ใช้นิ้วหรือกระดาษบังเลขไว้ก่อนถ่ายได้เลย</p>
+    <div class="note">
+      <p><b>ปิดเลขบัตรประชาชนได้</b> เราใช้แค่ชื่อ สัญชาติ และวันเกิด ใช้นิ้วหรือกระดาษบังเลขไว้ก่อนถ่ายได้เลย</p>
+      <p><b>ถ้าบัตรมีศาสนา ให้ปิดไว้ด้วย</b></p>
+      <p>รูปจะถูกลบภายใน 30 วันหลังจบงาน</p>
+    </div>
     <p id="photo-error" class="error" role="alert" hidden></p>
     <div>
       <p><b>ต้องอ่านออกทั้ง 3 อย่าง</b></p>
@@ -73,7 +78,8 @@
 
   <form id="step3" class="step" hidden novalidate>
     <h1 tabindex="-1">ตรวจข้อมูลแล้วส่ง</h1>
-    <div class="field">
+    <div id="chosen" class="chosen" hidden><p class="small">ส่งข้อมูลของ</p><p id="chosen-name" class="who"></p></div>
+    <div id="name-field" class="field">
       <label for="docName">ชื่อ-นามสกุลภาษาอังกฤษ ตามเอกสาร</label>
       <input id="docName" autocomplete="name" maxlength="200" aria-describedby="docName-error">
       <p id="docName-error" class="bad" hidden>กรุณากรอกชื่อ-นามสกุล</p>
@@ -87,7 +93,11 @@
       <label for="phone">เบอร์โทรศัพท์ <span class="small">(ไม่บังคับ)</span></label>
       <input id="phone" type="tel" autocomplete="tel" maxlength="40">
     </div>
-    <p class="note">รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนเท่านั้น เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ</p>
+    <p>อีเมลและเบอร์โทรใช้ติดต่อกลับ เมื่อต้องสอบถามข้อมูลเพิ่มเติมหรือมีข้อสงสัย</p>
+    <div class="note">
+      <p>รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนและติดต่อกลับ เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ส่วนผลตรวจจะถูกลบภายใน 90 วัน</p>
+      <p><a href="/privacy" target="_blank" rel="noopener">อ่านประกาศความเป็นส่วนตัว</a></p>
+    </div>
     <p id="send-error" class="error" role="alert" hidden></p>
     <div class="foot">
       <button id="send" class="btn">ส่งข้อมูล</button>

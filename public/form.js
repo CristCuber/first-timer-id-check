@@ -85,19 +85,24 @@ function choose(p, row) {
 }
 $("q").oninput = list;
 
+// Someone who chose a name has said who they are. Only the others type it.
+function photoFor(name) {
+  $("docName").value = $("chosen-name").textContent = name;
+  $("chosen").hidden = !name;
+  $("name-field").hidden = !!name;
+  show("step2");
+}
 $("step1").onsubmit = (e) => {
   e.preventDefault();
   if (!person) return;
   // "Somchai Jaidee (สมชาย ใจดี)" is how WCA writes a name with its local form.
-  $("docName").value = person.name.replace(/\s*\(.*\)\s*$/, "");
-  show("step2");
+  photoFor(person.name.replace(/\s*\(.*\)\s*$/, ""));
 };
 for (const el of document.querySelectorAll(".manual")) {
   el.onclick = () => {
     person = undefined;
-    $("docName").value = "";
     list();
-    show("step2");
+    photoFor("");
   };
 }
 

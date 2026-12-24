@@ -230,7 +230,7 @@ test("every Thai text has English, and the other way round", () => {
   const thai = /[\u0E00-\u0E7F]/;
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
   const used = new Set();
-  for (const name of ["index.html", "staff.html"]) {
+  for (const name of ["index.html", "privacy.html", "staff.html"]) {
     const page = read(name).replace(/<(\w+)[^>]* data-both[^>]*>.*?<\/\1>/gs, "");
     for (const [, text, attr] of page.matchAll(/>([^<>]+)<|(?:placeholder|aria-label|alt)="([^"]+)"/g)) {
       if (thai.test(text ?? attr)) used.add((text ?? attr).trim());
