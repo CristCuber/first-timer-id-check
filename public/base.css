@@ -1,0 +1,19 @@
+:root { --ink: #14182b; --sub: #565c73; --line: #d9dce6; --edge: #8d93a8; --blue: #1247c4; --deep: #0b318c; --pale: #eef2fd; --yellow: #ffd91a; --red: #b3261e; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/24px Anuphan, "Noto Sans Thai", system-ui, sans-serif; overflow-wrap: anywhere; }
+h1, h2, p { margin: 0; }
+a { color: var(--blue); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+.small { font-size: 14px; line-height: 20px; color: var(--sub); }
+.btn { display: flex; gap: 6px; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 8px 20px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font-size: 18px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.dark { background: var(--ink); }
+.btn.plain { min-height: 48px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 16px; font-weight: 500; }
+.lang { flex: none; display: inline-flex; overflow: hidden; border: 1px solid currentColor; border-radius: 10px; }
+.lang button { min-width: 46px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.lang button[aria-pressed=true] { background: #fff; color: var(--deep); }
+.lang button:focus-visible { outline-offset: -4px; box-shadow: none; }
+.error { padding: 12px 16px; border-radius: 12px; background: #fdeceb; color: #8c1d18; font-weight: 500; }
+.note { padding: 14px 16px; border-radius: 12px; background: var(--pale); font-size: 15px; line-height: 23px; }

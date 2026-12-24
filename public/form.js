@@ -1,0 +1,180 @@
+import { $, api, dates, h, newcomers, thaiDay } from "./dom.js";
+import { T, put, say, t } from "./lang.js";
+
+const compId = new URLSearchParams(location.search).get("c");
+let comp, people = [], person, photo, preview;
+
+const show = (id) => {
+  for (const el of document.querySelectorAll(".step")) el.hidden = el.id !== id;
+  const n = { step1: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
+  document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
+  scrollTo(0, 0);
+  $(id).querySelector("h1").focus();
+};
+
+async function home() {
+  $("home").hidden = false;
+  try {
+    const list = await api("/api/competitions"); // only those that are not over
+    const day = thaiDay();
+    const [now, later] = [list.filter((c) => c.start_date <= day), list.filter((c) => c.start_date > day)];
+    const facts = (c) => h("span.small", () => `${dates(c.start_date, c.end_date)} · ${c.city}`);
+    $("comps").replaceChildren(
+      ...now.map((c) => h("a.today", { href: `/?c=${c.id}` }, h("span.tag", T("แข่งวันนี้")), h("b", c.name), facts(c), h("span.go", T("ยืนยันตัวตนงานนี้")))),
+      ...(later.length ? [h("h2", T("งานที่กำลังจะมาถึง"))] : []),
+      ...later.map((c) => h("a", { href: `/?c=${c.id}` }, h("b", c.name), facts(c))),
+      ...(list.length ? [] : [h("p", T("ตอนนี้ยังไม่มีงานที่เปิดรับข้อมูล"))]),
+    );
+  } catch {
+    $("comps").replaceChildren(h("p", T("โหลดรายการงานจาก WCA ไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง")));
+  }
+}
+
+async function start() {
+  if (!/^[A-Za-z0-9]{1,60}$/.test(compId ?? "")) return home();
+  try {
+    comp = await api(`/api/competitions/${compId}`);
+  } catch (e) {
+    if (e.status === 404) return home();
+    // WCA is down: people can still send their details if the server knows the competition.
+    comp = { id: compId, name: compId };
+  }
+  $("form").hidden = false;
+  $("comp").textContent = $("done-comp").textContent = comp.name;
+  if (comp.start_date) put($("when"), () => dates(comp.start_date, comp.end_date));
+  put(document.querySelector("title"), T("ยืนยันตัวตน – {name}", { name: comp.name }));
+  const lastDay = comp.end_date && Date.parse(comp.end_date + "T00:00:00+07:00") + 2 * 864e5;
+  if (comp.cancelled_at || lastDay < Date.now()) return show("closed");
+  show("step1");
+  $("people").append(h("p.small", T("กำลังโหลดรายชื่อ…")));
+  try {
+    people = newcomers(await api(`/api/competitions/${compId}/wcif`));
+  } catch {
+    say("people-note", "โหลดรายชื่อจาก WCA ไม่ได้ กด “ไม่พบชื่อของฉัน” เพื่อกรอกชื่อเองได้เลย");
+  }
+  list();
+}
+
+function list() {
+  const q = $("q").value.trim().toLowerCase();
+  const found = people.filter((p) => p.name.toLowerCase().includes(q));
+  if (person && !found.includes(person)) person = undefined;
+  $("people").replaceChildren(
+    ...found.map((p) => h("button", { type: "button", "aria-pressed": String(p === person), onclick: () => { person = p; list(); } }, p.name)),
+    ...(people.length && !found.length ? [h("p", T("ไม่มีชื่อที่ตรงกับคำค้น"))] : []),
+  );
+  $("pick").disabled = !person;
+}
+$("q").oninput = list;
+
+$("step1").onsubmit = (e) => {
+  e.preventDefault();
+  if (!person) return;
+  // "Somchai Jaidee (สมชาย ใจดี)" is how WCA writes a name with its local form.
+  $("docName").value = person.name.replace(/\s*\(.*\)\s*$/, "");
+  show("step2");
+};
+$("manual").onclick = () => {
+  person = undefined;
+  $("docName").value = "";
+  list();
+  show("step2");
+};
+
+// Shrinks the photo on the phone. Drawing it again also drops the location
+// that phones store in photo files.
+async function shrink(file) {
+  const image = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const scale = Math.min(1, 1800 / Math.max(image.width, image.height));
+  const canvas = h("canvas", { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("empty"))), "image/jpeg", 0.85));
+}
+
+function setPhoto(blob) {
+  if (preview) URL.revokeObjectURL(preview);
+  photo = blob;
+  preview = blob && URL.createObjectURL(blob);
+  if (blob) $("preview").src = preview;
+  $("preview").hidden = $("use").hidden = !blob;
+  $("frame").hidden = !!blob;
+  $("camera-label").hidden = !!blob;
+  put($("library-text"), T(blob ? "เปลี่ยนรูป" : "เลือกจากคลังรูป"));
+}
+for (const id of ["camera", "library"]) {
+  $(id).onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    say("photo-error", "");
+    try {
+      setPhoto(await shrink(file));
+    } catch {
+      say("photo-error", "เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น");
+    }
+  };
+}
+$("step2").onsubmit = (e) => {
+  e.preventDefault();
+  if (photo) show("step3");
+};
+
+const valid = (id) => {
+  const el = $(id);
+  const ok = el.value.trim() && (id !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+  el.setAttribute("aria-invalid", String(!ok));
+  $(id + "-error").hidden = !!ok;
+  return !!ok;
+};
+for (const id of ["docName", "email"]) $(id).oninput = () => $(id).getAttribute("aria-invalid") === "true" && valid(id);
+
+const problems = {
+  offline: "ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง",
+  too_many: "มีคนส่งพร้อมกันหลายคน รอ 1 นาทีแล้วกดส่งอีกครั้ง",
+  closed: "งานนี้ปิดรับข้อมูลแล้ว กรุณาติดต่อเจ้าหน้าที่",
+  bad_photo: "รูปนี้ใช้ไม่ได้ กดย้อนกลับแล้วเลือกรูปใหม่",
+};
+$("step3").onsubmit = async (e) => {
+  e.preventDefault();
+  const wrong = ["docName", "email"].filter((id) => !valid(id));
+  if (wrong.length) return $(wrong[0]).focus();
+  const body = new FormData();
+  body.set("competition", comp.id);
+  body.set("userId", person?.wcaUserId ?? "");
+  body.set("wcaName", person?.name ?? $("docName").value);
+  for (const id of ["docName", "email", "phone"]) body.set(id, $(id).value);
+  body.set("photo", photo, "id.jpg");
+  say("send-error", "");
+  $("send").disabled = true;
+  put($("send"), T("กำลังส่ง…"));
+  try {
+    await api("/api/submissions", { method: "POST", body });
+    $("done-name").textContent = $("docName").value.trim();
+    show("done");
+  } catch (err) {
+    say("send-error", problems[err.code] ?? "ส่งไม่สำเร็จ ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ให้แจ้งเจ้าหน้าที่");
+  } finally {
+    $("send").disabled = false;
+    put($("send"), T("ส่งข้อมูล"));
+  }
+};
+
+for (const el of document.querySelectorAll(".back")) el.onclick = () => show(el.closest(".step").id === "step3" ? "step2" : "step1");
+$("change").onclick = (e) => {
+  const unsent = photo && $("done").hidden;
+  if (unsent && !confirm(t("รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม"))) e.preventDefault();
+};
+$("again").onclick = () => {
+  // The next person may use the same phone: leave nothing of the last one.
+  person = undefined;
+  setPhoto(null);
+  for (const id of ["q", "docName", "email", "phone"]) $(id).value = "";
+  list();
+  show("step1");
+};
+
+start();

@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run dev`. Never commit the copy.
+WCA_CLIENT_ID=
+WCA_CLIENT_SECRET=
+SESSION_SECRET=

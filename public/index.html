@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ยืนยันตัวตนผู้แข่งใหม่</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="form.css">
+<script type="module" src="form.js"></script>
+</head>
+<body>
+<main>
+
+<section id="home" hidden>
+  <div class="lang"></div>
+  <h1>แข่งครั้งแรก<br>มายืนยันตัวตนกัน</h1>
+  <p class="lead">เลือกงานที่คุณสมัครไว้</p>
+  <div id="comps" aria-live="polite"><p>กำลังโหลดรายการ…</p></div>
+</section>
+
+<div id="form" hidden>
+  <header>
+    <div class="top"><a id="change" href="/"><span aria-hidden="true">‹</span> <span>เลือกงานใหม่</span></a><div class="lang"></div></div>
+    <p id="when" class="when"></p>
+    <p id="comp" class="comp"></p>
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+
+  <section id="closed" class="step" hidden>
+    <h1>งานนี้ปิดรับข้อมูลแล้ว</h1>
+    <p>ถ้ายังไม่ได้ยืนยันตัวตน กรุณาติดต่อเจ้าหน้าที่ที่หน้างาน</p>
+    <div class="foot"><a class="btn" href="/">ดูงานอื่น</a></div>
+  </section>
+
+  <form id="step1" class="step" hidden novalidate>
+    <h1 tabindex="-1">คุณคือใคร</h1>
+    <div class="field">
+      <label for="q">ค้นหาชื่อภาษาอังกฤษ</label>
+      <input id="q" type="search" autocomplete="off" placeholder="ชื่อที่ใช้สมัครใน WCA">
+    </div>
+    <div id="people" role="group" aria-label="รายชื่อผู้แข่งใหม่"></div>
+    <p id="people-note" class="small">รายชื่อมาจากระบบสมัครของ WCA และมีเฉพาะผู้แข่งที่ยังไม่มี WCA ID</p>
+    <div class="foot">
+      <button id="pick" class="btn" disabled>ใช่ ฉันเอง</button>
+      <button id="manual" type="button" class="btn plain">ไม่พบชื่อของฉัน</button>
+    </div>
+  </form>
+
+  <form id="step2" class="step" hidden novalidate>
+    <h1 tabindex="-1">ถ่ายรูปเอกสาร</h1>
+    <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ</p>
+    <div id="frame" class="frame">วางเอกสารให้เต็มกรอบ</div>
+    <img id="preview" alt="รูปเอกสารที่เลือก" hidden>
+    <p class="note"><b>ปิดเลขบัตรประชาชนได้</b> เราใช้แค่ชื่อ สัญชาติ และวันเกิด ใช้นิ้วหรือกระดาษบังเลขไว้ก่อนถ่ายได้เลย</p>
+    <p id="photo-error" class="error" role="alert" hidden></p>
+    <div>
+      <p><b>ต้องอ่านออกทั้ง 3 อย่าง</b></p>
+      <ul>
+        <li>ชื่อ-นามสกุลภาษาอังกฤษ</li>
+        <li>สัญชาติ</li>
+        <li>วันเดือนปีเกิด</li>
+      </ul>
+    </div>
+    <div class="foot">
+      <button id="use" class="btn" hidden>อ่านออกครบ ใช้รูปนี้</button>
+      <label id="camera-label" class="btn">ถ่ายรูป<input id="camera" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn plain"><span id="library-text">เลือกจากคลังรูป</span><input id="library" type="file" accept="image/*"></label>
+      <button type="button" class="back btn plain">ย้อนกลับ</button>
+    </div>
+  </form>
+
+  <form id="step3" class="step" hidden novalidate>
+    <h1 tabindex="-1">ตรวจข้อมูลแล้วส่ง</h1>
+    <div class="field">
+      <label for="docName">ชื่อ-นามสกุลภาษาอังกฤษ ตามเอกสาร</label>
+      <input id="docName" autocomplete="name" maxlength="200" aria-describedby="docName-error">
+      <p id="docName-error" class="bad" hidden>กรุณากรอกชื่อ-นามสกุล</p>
+    </div>
+    <div class="field">
+      <label for="email">อีเมล</label>
+      <input id="email" type="email" autocomplete="email" maxlength="200" placeholder="name@example.com" aria-describedby="email-error">
+      <p id="email-error" class="bad" hidden>กรุณากรอกอีเมลให้ถูกต้อง</p>
+    </div>
+    <div class="field">
+      <label for="phone">เบอร์โทรศัพท์ <span class="small">(ไม่บังคับ)</span></label>
+      <input id="phone" type="tel" autocomplete="tel" maxlength="40">
+    </div>
+    <p class="note">รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนเท่านั้น เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ</p>
+    <p id="send-error" class="error" role="alert" hidden></p>
+    <div class="foot">
+      <button id="send" class="btn">ส่งข้อมูล</button>
+      <button type="button" class="back btn plain">ย้อนกลับ</button>
+    </div>
+  </form>
+
+  <section id="done" class="step done" hidden>
+    <h1 tabindex="-1">เหลืออีกอย่าง<br>โชว์เอกสารตัวจริงให้เจ้าหน้าที่</h1>
+    <p class="lead" data-other>กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง</p>
+    <div class="ticket"><p class="small">ได้รับข้อมูลแล้ว</p><p id="done-name" class="who"></p><p id="done-comp"></p></div>
+    <div class="foot"><button id="again" type="button" class="btn dark">กรอกให้อีกคน</button></div>
+  </section>
+</div>
+
+<noscript data-both>หน้านี้ต้องเปิด JavaScript / This page needs JavaScript</noscript>
+</main>
+</body>
+</html>

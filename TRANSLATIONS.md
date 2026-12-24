@@ -1,0 +1,243 @@
+# ตารางคำแปลให้ตรวจ
+
+แก้คำไหน บอกเลขข้อกับคำที่ต้องการได้เลย `{name}` `{n}` `{date}` คือที่ที่ระบบเติมชื่อ จำนวน หรือวันที่
+
+
+## ฟอร์มผู้แข่ง: เลือกงาน
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 1 | ยืนยันตัวตนผู้แข่งใหม่ | First-timer identity check |
+| 2 | แข่งครั้งแรก | First competition? |
+| 3 | มายืนยันตัวตนกัน | Verify your identity |
+| 4 | เลือกงานที่คุณสมัครไว้ | Choose the competition you registered for |
+| 5 | กำลังโหลดรายการ… | Loading competitions… |
+| 6 | ตอนนี้ยังไม่มีงานที่เปิดรับข้อมูล | No competition is open for this form right now |
+| 7 | โหลดรายการงานจาก WCA ไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง | Could not load the competitions from WCA. Try reloading this page. |
+| 8 | งานนี้ปิดรับข้อมูลแล้ว | This form is closed |
+| 9 | ถ้ายังไม่ได้ยืนยันตัวตน กรุณาติดต่อเจ้าหน้าที่ที่หน้างาน | If your identity has not been verified yet, please talk to a staff member at the venue. |
+| 10 | ดูงานอื่น | See other competitions |
+
+## ฟอร์มผู้แข่ง: ขั้นที่ 1 เลือกชื่อ
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 11 | ยืนยันตัวตน – {name} | Identity check – {name} |
+| 12 | คุณคือใคร | Who are you? |
+| 13 | ค้นหาชื่อภาษาอังกฤษ | Search for your name in English |
+| 14 | ชื่อที่ใช้สมัครใน WCA | The name you registered with on WCA |
+| 15 | รายชื่อผู้แข่งใหม่ | First-time competitors |
+| 16 | รายชื่อมาจากระบบสมัครของ WCA และมีเฉพาะผู้แข่งที่ยังไม่มี WCA ID | The list comes from WCA registration and shows only competitors without a WCA ID. |
+| 17 | กำลังโหลดรายชื่อ… | Loading names… |
+| 18 | โหลดรายชื่อจาก WCA ไม่ได้ กด “ไม่พบชื่อของฉัน” เพื่อกรอกชื่อเองได้เลย | Could not load the names from WCA. Press “My name is not listed” to type it yourself. |
+| 19 | ไม่มีชื่อที่ตรงกับคำค้น | No name matches your search |
+| 20 | ใช่ ฉันเอง | Yes, that's me |
+| 21 | ไม่พบชื่อของฉัน | My name is not listed |
+
+## ฟอร์มผู้แข่ง: ขั้นที่ 2 ถ่ายรูปเอกสาร
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 22 | ถ่ายรูปเอกสาร | Photo of your ID |
+| 23 | ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ | Use an ID card, a passport or another document with your details in English. |
+| 24 | วางเอกสารให้เต็มกรอบ | Fill the frame with your document |
+| 25 | รูปเอกสารที่เลือก | The photo you chose |
+| 26 | ปิดเลขบัตรประชาชนได้ | You may cover your ID number. |
+| 27 | เราใช้แค่ชื่อ สัญชาติ และวันเกิด ใช้นิ้วหรือกระดาษบังเลขไว้ก่อนถ่ายได้เลย | We only need your name, nationality and date of birth. Hide the number with a finger or a piece of paper before you take the photo. |
+| 28 | ต้องอ่านออกทั้ง 3 อย่าง | All three must be readable |
+| 29 | ชื่อ-นามสกุลภาษาอังกฤษ | Full name in English |
+| 30 | สัญชาติ | Nationality |
+| 31 | วันเดือนปีเกิด | Date of birth |
+| 32 | อ่านออกครบ ใช้รูปนี้ | All readable, use this photo |
+| 33 | ถ่ายรูป | Take a photo |
+| 34 | เลือกจากคลังรูป | Choose from your photos |
+| 35 | เปลี่ยนรูป | Change the photo |
+| 36 | ย้อนกลับ | Back |
+| 37 | เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น | Could not open this photo. Take a new one or choose another. |
+
+## ฟอร์มผู้แข่ง: ขั้นที่ 3 ตรวจแล้วส่ง
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 38 | ตรวจข้อมูลแล้วส่ง | Check and submit |
+| 39 | ชื่อ-นามสกุลภาษาอังกฤษ ตามเอกสาร | Full name in English, as on your ID |
+| 40 | กรุณากรอกชื่อ-นามสกุล | Enter your full name |
+| 41 | อีเมล | Email |
+| 42 | กรุณากรอกอีเมลให้ถูกต้อง | Enter a valid email address |
+| 43 | เบอร์โทรศัพท์ | Phone number |
+| 44 | (ไม่บังคับ) | (optional) |
+| 45 | รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนเท่านั้น เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ | Your photo and details are used only to verify your identity, are seen only by the staff of this competition, and are deleted within 30 days after it. WCA publishes only your name, nationality and gender. |
+| 46 | ส่งข้อมูล | Submit |
+| 47 | กำลังส่ง… | Sending… |
+| 48 | ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง | Not sent: there is no internet connection. Press Submit again. |
+| 49 | มีคนส่งพร้อมกันหลายคน รอ 1 นาทีแล้วกดส่งอีกครั้ง | Many people are sending at once. Wait 1 minute, then press Submit again. |
+| 50 | งานนี้ปิดรับข้อมูลแล้ว กรุณาติดต่อเจ้าหน้าที่ | This form is closed. Please talk to a staff member. |
+| 51 | รูปนี้ใช้ไม่ได้ กดย้อนกลับแล้วเลือกรูปใหม่ | This photo cannot be used. Go back and choose another. |
+| 52 | ส่งไม่สำเร็จ ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ให้แจ้งเจ้าหน้าที่ | Not sent. Press Submit again. If it still fails, tell a staff member. |
+
+## ฟอร์มผู้แข่ง: ส่งแล้ว (หัวข้อเป็นภาษาที่เลือก บรรทัดรองเป็นอีกภาษา)
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 53 | เหลืออีกอย่าง | One more thing |
+| 54 | โชว์เอกสารตัวจริงให้เจ้าหน้าที่ | Show your ID to a staff member |
+| 55 | กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง | Please show your ID to a staff member before you compete. |
+| 56 | ได้รับข้อมูลแล้ว | Details received |
+| 57 | กรอกให้อีกคน | Fill in for another person |
+
+## หน้าเจ้าหน้าที่: เข้าสู่ระบบ
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 58 | ตรวจเอกสารผู้แข่งใหม่ | First-timer ID check |
+| 59 | สำหรับ Delegate ผู้จัดงาน และผู้ช่วยตรวจ คุณจะเห็นเฉพาะงานที่คุณดูแลหรือได้รับมอบหมาย | For delegates, organizers and helpers. You see only the competitions that you manage or help at. |
+| 60 | เข้าสู่ระบบด้วย WCA | Sign in with WCA |
+| 61 | หรือ | or |
+| 62 | รหัสผู้ช่วยตรวจ | Helper code |
+| 63 | เข้าตรวจเอกสาร | Start checking |
+| 64 | รหัสใช้ได้ครั้งเดียว เครื่องนี้จะเข้าได้จนถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย ใช้เบราว์เซอร์ที่จะใช้จริงในวันงาน | The code works once. This device then stays signed in until the end of the day after the competition. Use the browser that you will use at the venue. |
+| 65 | หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่ | You have been signed out. Please sign in again. |
+| 66 | คุณไม่มีสิทธิ์ดูงานนี้แล้ว ถ้ายังต้องช่วยตรวจ ให้ติดต่อ Delegate หรือผู้จัด | You no longer have access to this competition. If you are still helping, ask a delegate or organizer. |
+| 67 | ยังไม่ได้ตั้งค่าการเข้าสู่ระบบของเว็บนี้ | Sign-in has not been set up on this site yet |
+| 68 | เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง | Could not sign in. Try again. |
+| 69 | ติดต่อ WCA ไม่ได้ ลองอีกครั้ง | Could not reach WCA. Try again. |
+| 70 | รหัสไม่ถูกต้อง หมดอายุ หรือถูกใช้ไปแล้ว ขอรหัสใหม่จาก Delegate หรือผู้จัด | This code is wrong, has expired or has been used. Ask a delegate or organizer for a new one. |
+| 71 | ลองหลายครั้งเกินไป รอ 1 นาทีแล้วลองใหม่ | Too many tries. Wait 1 minute, then try again. |
+
+## หน้าเจ้าหน้าที่: แถบบนและรายชื่อ
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 72 | งานแข่ง | Competition |
+| 73 | QR ของงานนี้ | Competition QR |
+| 74 | ผู้ช่วยตรวจ | Helpers |
+| 75 | ดาวน์โหลด Excel | Download Excel |
+| 76 | ออกจากระบบ | Sign out |
+| 77 | รหัสใช้ได้ครั้งเดียว ถ้าออกแล้วต้องขอรหัสใหม่จึงจะเข้าได้อีก ออกจากระบบไหม | Your code worked only once. If you sign out, you need a new code to come back. Sign out? |
+| 78 | กรองตามสถานะ | Filter by status |
+| 79 | ค้นหาชื่อ | Search by name |
+| 80 | ชื่อที่สมัครใน WCA | Name registered with WCA |
+| 81 | ส่งเมื่อ | Sent |
+| 82 | สถานะ | Status |
+| 83 | ทั้งหมด | All |
+| 84 | รอตรวจ | To check |
+| 85 | ต้องแก้ข้อมูล | Needs a fix |
+| 86 | ยังไม่ส่ง | Not sent |
+| 87 | ตรวจแล้ว | Checked |
+| 88 | กำลังโหลด… | Loading… |
+| 89 | งานนี้ยังไม่มีผู้แข่งใหม่ | No first-timers yet |
+| 90 | เหลือตรวจอีก {n} คน | {n} left to check |
+| 91 | ตรวจครบทุกคนแล้ว | Everyone is checked |
+| 92 | ผู้แข่งใหม่ {n} คน | First-timers: {n} |
+| 93 | รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date} | Photos and details will be deleted on {date} |
+| 94 | ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date} | Photos and details were deleted on {date} |
+| 95 | ไม่อยู่ในรายชื่อของ WCA | Not on WCA's list |
+| 96 | ไม่มีคนที่ตรงกับตัวกรองนี้ | Nobody matches this filter |
+| 97 | รายชื่อจะขึ้นเมื่อมีผู้แข่งที่ยังไม่มี WCA ID สมัครและได้รับการยืนยัน | Names appear here once competitors without a WCA ID have registered and been accepted. |
+| 98 | ไม่พบงานที่คุณเป็น Delegate ผู้จัด หรือผู้ช่วยตรวจในช่วงนี้ | You are not a delegate, organizer or helper of any competition around now. |
+| 99 | ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลบนหน้านี้อาจไม่ใช่ล่าสุด | No internet connection. This page may be out of date. |
+| 100 | โหลดข้อมูลไม่สำเร็จ ระบบจะลองใหม่เอง | Could not load the data. It will try again by itself. |
+| 101 | โหลดรายชื่อจาก WCA ไม่ได้ ตอนนี้เห็นเฉพาะคนที่ส่งข้อมูลแล้ว | Could not load the names from WCA. You see only the people who have sent their details. |
+
+## หน้าเจ้าหน้าที่: รายละเอียดผู้แข่ง
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 102 | รายละเอียดผู้แข่ง | Competitor details |
+| 103 | กลับไปที่รายชื่อ | Back to the list |
+| 104 | โดย {name} {when} | by {name}, {when} |
+| 105 | ส่งมา {n} ครั้ง ดูให้แน่ใจว่าเป็นคนเดียวกัน | Sent {n} times. Make sure that it is the same person. |
+| 106 | รูปเอกสาร กดเพื่อดูขนาดเต็ม | Photo of the document. Press to see it in full size. |
+| 107 | ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร | WCA details that must match the document |
+| 108 | ชื่อ | Name |
+| 109 | วันเกิด | Date of birth |
+| 110 | ถาม Delegate หรือผู้จัด | Ask a delegate or organizer |
+| 111 | ข้อมูลที่ผู้แข่งกรอก | What the competitor entered |
+| 112 | ชื่อตามเอกสาร | Name on the document |
+| 113 | โทรศัพท์ | Phone |
+| 114 | ชื่อที่กรอกไม่ตรงกับชื่อใน WCA | The name entered is not the same as the one on WCA |
+| 115 | คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง | This person is not on WCA's list of first-timers. Check their details on the WCA website. |
+| 116 | ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย | Nothing sent yet. Let them scan the competition QR, or check their ID in person. |
+| 117 | เห็นตัวจริงแล้ว ข้อมูลตรงกัน | Seen in person, details match |
+| 118 | ไม่ตรง ต้องแก้ข้อมูล | Does not match, needs a fix |
+| 119 | ยกเลิกผลตรวจ | Undo the check |
+| 120 | บันทึกไม่สำเร็จ ลองกดอีกครั้ง | Not saved. Press the button again. |
+
+## หน้าเจ้าหน้าที่: QR ของงาน (ป้ายเองแสดงสองภาษาเสมอ)
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 121 | QR ไปยังฟอร์มของงานนี้ | QR code to this competition's form |
+| 122 | พิมพ์ | Print |
+| 123 | ปิด | Close |
+
+## หน้าเจ้าหน้าที่: ผู้ช่วยตรวจ
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 124 | ผู้ช่วยเห็นรูปเอกสาร ชื่อ สัญชาติ และวันเกิดของผู้แข่งใหม่ในงาน {name} แต่ไม่เห็นอีเมลและเบอร์โทรศัพท์ คนที่ใช้รหัสเข้าได้ถึงสิ้นวันที่ {code} คนที่ใช้บัญชี WCA เข้าได้ถึงวันที่ {wca} | Helpers see the ID photos, names, nationalities and birth dates of first-timers at {name}, but no emails or phone numbers. Those with a code have access until the end of {code}, those with a WCA account until {wca}. |
+| 125 | ยังไม่มีผู้ช่วย | No helpers yet |
+| 126 | เพิ่มผู้ช่วย | Add a helper |
+| 127 | เพิ่มผู้ช่วยตรวจ | Add a helper |
+| 128 | เข้าแล้ว | Signed in |
+| 129 | รอใช้รหัส | Code not used yet |
+| 130 | รหัสหมดอายุ | Code expired |
+| 131 | ใช้รหัส | With a code |
+| 132 | บัญชี WCA | WCA account |
+| 133 | เข้าเมื่อ {when} | signed in {when} |
+| 134 | ใช้ได้ถึง {when} | valid until {when} |
+| 135 | เพิ่มโดย {name} | added by {name} |
+| 136 | สร้างรหัสใหม่ | New code |
+| 137 | สร้างรหัสใหม่ให้ {name} | New code for {name} |
+| 138 | ถอนสิทธิ์ | Remove |
+| 139 | ถอนสิทธิ์ {name} | Remove {name} |
+| 140 | เครื่องที่ {name} ใช้อยู่จะเข้าไม่ได้ทันที สร้างรหัสใหม่ไหม | The device that {name} uses now will be signed out at once. Make a new code? |
+| 141 | ผู้ช่วยมีบัญชี WCA ไหม | Does the helper have a WCA account? |
+| 142 | มีบัญชี WCA | Has a WCA account |
+| 143 | ไม่มีบัญชี | No account |
+| 144 | ค้นหาบัญชี WCA | Search WCA accounts |
+| 145 | WCA ID หรือชื่อภาษาอังกฤษ | WCA ID or name in English |
+| 146 | ค้นหาไม่สำเร็จ ลองอีกครั้ง | The search failed. Try again. |
+| 147 | ไม่พบบัญชี WCA ที่ตรงกัน | No matching WCA account |
+| 148 | ยังไม่มี WCA ID | No WCA ID yet |
+| 149 | เพิ่ม | Add |
+| 150 | เพิ่ม {name} | Add {name} |
+| 151 | เพิ่มแล้ว | Added |
+| 152 | ชื่อจริงของผู้ช่วย | The helper's real name |
+| 153 | ชื่อนี้จะแสดงในผลตรวจทุกรายการ | This name is shown with every check they make. |
+| 154 | สร้างรหัส | Make a code |
+| 155 | ผู้ช่วยจะเห็นรูปเอกสารและวันเกิดของผู้แข่ง ให้รหัสเฉพาะคนที่คุณรู้จัก | The helper will see competitors' ID photos and birth dates. Give a code only to someone you know. |
+| 156 | กลับ | Back |
+| 157 | ใส่ชื่อจริงของผู้ช่วยก่อน | Enter the helper's real name first |
+| 158 | รหัสของ {name} | Code for {name} |
+| 159 | QR ให้ผู้ช่วยสแกนเพื่อเข้าสู่ระบบ | QR code for the helper to scan and sign in |
+| 160 | ใช้ได้ครั้งเดียว ภายใน 24 ชั่วโมง | Works once, within 24 hours |
+| 161 | คัดลอกลิงก์ | Copy the link |
+| 162 | คัดลอกแล้ว | Copied |
+| 163 | คัดลอกไม่ได้ ให้สแกน QR หรือพิมพ์รหัสแทน | Could not copy. Scan the QR or type the code instead. |
+| 164 | ปิดหน้านี้แล้วจะดูรหัสเดิมไม่ได้ แต่สร้างใหม่ได้ | You cannot see this code again after closing, but you can make a new one. |
+| 165 | เสร็จแล้ว | Done |
+| 166 | งานนี้จบแล้ว จึงสร้างรหัสไม่ได้ | This competition is over, so no code can be made. |
+| 167 | บันทึกไม่สำเร็จ ลองอีกครั้ง | Not saved. Try again. |
+| 168 | ส่งวันเกิดให้ผู้ช่วยตรวจไม่สำเร็จ ลองเปิดหน้านี้ใหม่ | Could not share the birth dates with the helpers. Try reloading this page. |
+
+## หัวตารางในไฟล์ Excel
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 169 | ผู้แข่งใหม่ | First-timers |
+| 170 | ชื่อใน WCA | Name on WCA |
+| 171 | ส่งล่าสุดเมื่อ | Last sent |
+| 172 | จำนวนครั้งที่ส่ง | Times sent |
+| 173 | ตรวจโดย | Checked by |
+| 174 | ตรวจเมื่อ | Checked at |
+
+## เพิ่มภายหลัง
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 175 | แข่งวันนี้ | Today |
+| 176 | ยืนยันตัวตนงานนี้ | Verify for this competition |
+| 177 | งานที่กำลังจะมาถึง | Upcoming competitions |
+| 178 | เลือกงานใหม่ | Change competition |
+| 179 | รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม | The photo and details you entered will be lost. Go back and choose another competition? |

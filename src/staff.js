@@ -1,0 +1,144 @@
+import { oldestOpenEnd } from "./codes.js";
+import { deleteOn } from "./dates.js";
+import { HttpError, cookie, json, readCookie } from "./http.js";
+import { SESSION, requireSession, seal, unseal } from "./session.js";
+import { competition, exchangeCode, managed, me, relay } from "./wca.js";
+
+const STATE = "login_state";
+const redirect = (to, cookies = []) => {
+  const headers = new Headers({ Location: to, "Cache-Control": "no-store" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(null, { status: 302, headers });
+};
+const callbackUrl = (request) => new URL("/auth/callback", request.url).href;
+
+export async function login(request, env) {
+  if (!env.WCA_CLIENT_ID || !env.WCA_CLIENT_SECRET) throw new HttpError(503, "login_not_set_up");
+  const c = new URL(request.url).searchParams.get("c") ?? "";
+  const state = crypto.randomUUID();
+  const sealed = await seal(env, { state, c: /^[A-Za-z0-9]{1,60}$/.test(c) ? c : "", exp: Date.now() + 600e3 });
+  const query = new URLSearchParams({
+    client_id: env.WCA_CLIENT_ID,
+    redirect_uri: callbackUrl(request),
+    response_type: "code",
+    scope: "public manage_competitions",
+    state,
+  });
+  return redirect(`${env.WCA_ORIGIN}/oauth/authorize?${query}`, [cookie(request, STATE, sealed, 600)]);
+}
+
+export async function callback(request, env) {
+  const query = new URL(request.url).searchParams;
+  const saved = await unseal(env, readCookie(request, STATE) ?? "");
+  const drop = cookie(request, STATE, "", 0);
+  if (!saved?.state || saved.state !== query.get("state") || !query.get("code")) return redirect("/staff?login=failed", [drop]);
+
+  const { access_token: token, expires_in: seconds = 7200 } = await exchangeCode(env, query.get("code"), callbackUrl(request));
+  const user = await me(env, token);
+  const session = await seal(env, { id: user.id, name: user.name, token, exp: Date.now() + seconds * 1000 });
+  return redirect(saved.c ? `/staff?c=${saved.c}` : "/staff", [drop, cookie(request, SESSION, session, seconds)]);
+}
+
+export function logout(request) {
+  return json({ ok: true }, 200, { "Set-Cookie": cookie(request, SESSION, "", 0) });
+}
+
+// Helpers with a WCA account keep access until the data is deleted, those with
+// a code only until the competition is over. ?1 is the person, ?2 the oldest
+// last day that is still open to codes.
+const HELPING = "helpers h JOIN competitions c ON c.id = h.competition_id WHERE h.user_id = ?1 AND (h.user_id > 0 OR c.end_date >= ?2)";
+
+// Signed-in person and the competitions they manage. Also renews their access.
+export async function mine(request, env) {
+  const session = await requireSession(request, env);
+  const list = session.token ? (await managed(env, session.token)).filter((c) => !c.cancelled_at) : [];
+  if (session.token) await env.DB.batch([
+    env.DB.prepare("DELETE FROM staff_access WHERE user_id = ? OR expires_at < ?").bind(session.id, Date.now()),
+    ...list.map((c) =>
+      env.DB.prepare("INSERT INTO staff_access (user_id, competition_id, expires_at) VALUES (?, ?, ?)").bind(session.id, c.id, session.exp)),
+  ]);
+  const { results: helping } = await env.DB.prepare(
+    `SELECT c.id, c.name, c.end_date AS end FROM ${HELPING} ORDER BY c.end_date`,
+  ).bind(session.id, oldestOpenEnd()).all();
+  if (!session.token && !helping.length) throw new HttpError(401, "signed_out"); // removed, or has a new code
+  const ids = new Set(list.map((c) => c.id));
+  return json({
+    name: session.name,
+    code: !session.token,
+    competitions: [...list.map((c) => ({ id: c.id, name: c.name, end: c.end_date })), ...helping.filter((c) => !ids.has(c.id))]
+      .sort((a, b) => a.end.localeCompare(b.end)),
+  });
+}
+
+// Managers are confirmed by WCA. Helpers are looked up every time, so that
+// removing one takes effect at once.
+async function requireAccess(request, env, competitionId) {
+  const session = await requireSession(request, env);
+  const row = await env.DB.prepare(
+    `SELECT EXISTS (SELECT 1 FROM staff_access WHERE user_id = ?1 AND competition_id = ?3 AND expires_at > ?4) AS manager,
+            EXISTS (SELECT 1 FROM ${HELPING} AND c.id = ?3) AS helper`,
+  ).bind(session.id, oldestOpenEnd(), competitionId, Date.now()).first();
+  if (!row.manager && !row.helper) throw new HttpError(403, "not_yours");
+  return { ...session, manager: !!row.manager };
+}
+
+export async function requireManager(request, env, competitionId) {
+  const session = await requireAccess(request, env, competitionId);
+  if (!session.manager) throw new HttpError(403, "managers_only");
+  return session;
+}
+
+export async function desk(request, env, id) {
+  const { manager } = await requireAccess(request, env, id);
+  const comp = await competition(env, id);
+  // Helpers compare documents, and need no contact details for that.
+  const contact = manager ? ", email, phone" : "";
+  const [submissions, checks, extra] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT id, wca_user_id AS userId, wca_name AS wcaName, doc_name AS docName${contact}, submitted_at AS at FROM submissions WHERE competition_id = ? ORDER BY submitted_at DESC`,
+    ).bind(id),
+    env.DB.prepare("SELECT person_key AS person, status, checked_at AS at, checked_by_name AS by FROM checks WHERE competition_id = ?").bind(id),
+    manager
+      ? env.DB.prepare("SELECT user_id AS userId, name, wca_id AS wcaId, added_by_name AS by, code_expires_at AS codeUntil, signed_in_at AS signedIn FROM helpers WHERE competition_id = ? ORDER BY name").bind(id)
+      : env.DB.prepare("SELECT wca_user_id AS userId, birthdate FROM birthdates WHERE competition_id = ?").bind(id),
+  ]);
+  return json({
+    manager,
+    deletedOn: deleteOn(comp.end_date),
+    submissions: submissions.results,
+    checks: checks.results,
+    [manager ? "helpers" : "birthdates"]: extra.results,
+  });
+}
+
+// Birth dates and nationalities, for managers.
+export async function wcif(request, env, id) {
+  const session = await requireManager(request, env, id);
+  return relay(env, `/api/v0/competitions/${id}/wcif`, session.token);
+}
+
+export async function photo(request, env, submissionId) {
+  await requireSession(request, env);
+  const row = await env.DB.prepare("SELECT competition_id, photo_key FROM submissions WHERE id = ?").bind(submissionId).first();
+  if (!row) throw new HttpError(404, "no_photo");
+  await requireAccess(request, env, row.competition_id);
+  const object = await env.PHOTOS.get(row.photo_key);
+  if (!object) throw new HttpError(404, "no_photo");
+  return new Response(object.body, {
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+  });
+}
+
+export async function check(request, env, id) {
+  const session = await requireAccess(request, env, id);
+  const { person, status } = await request.json().catch(() => ({}));
+  if (typeof person !== "string" || !/^(u\d{1,12}|s[0-9a-f-]{36})$/.test(person)) throw new HttpError(400, "bad_person");
+  if (status === null) {
+    await env.DB.prepare("DELETE FROM checks WHERE competition_id = ? AND person_key = ?").bind(id, person).run();
+  } else if (status === "ok" || status === "bad") {
+    await env.DB.prepare(
+      "INSERT INTO checks (competition_id, person_key, status, checked_at, checked_by_id, checked_by_name) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (competition_id, person_key) DO UPDATE SET status = ?3, checked_at = ?4, checked_by_id = ?5, checked_by_name = ?6",
+    ).bind(id, person, status, Date.now(), session.id, session.name).run();
+  } else throw new HttpError(400, "bad_status");
+  return json({ ok: true });
+}

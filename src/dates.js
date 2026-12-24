@@ -1,0 +1,15 @@
+// Competitions are in Thailand, so "today" is the date there.
+export const today = (now = Date.now()) => new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+
+export function addDays(date, days) {
+  const d = new Date(date + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// The form promises that everything is gone within 30 days. D1 can restore
+// deleted rows for 7 more days, and one day is left for a failed run.
+const PROMISED_DAYS = 30;
+const RESTORABLE_DAYS = 7;
+export const KEEP_DAYS = PROMISED_DAYS - RESTORABLE_DAYS - 1;
+export const deleteOn = (endDate) => addDays(endDate, KEEP_DAYS);

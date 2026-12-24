@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ตรวจเอกสารผู้แข่งใหม่</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="staff.css">
+<script type="module" src="staff.js"></script>
+</head>
+<body>
+
+<main id="login" hidden>
+  <div class="lang"></div>
+  <h1>ตรวจเอกสารผู้แข่งใหม่</h1>
+  <p>สำหรับ Delegate ผู้จัดงาน และผู้ช่วยตรวจ คุณจะเห็นเฉพาะงานที่คุณดูแลหรือได้รับมอบหมาย</p>
+  <p id="login-error" class="error" role="alert" hidden></p>
+  <a id="login-link" class="btn" href="/auth/login">เข้าสู่ระบบด้วย WCA</a>
+  <p class="or">หรือ</p>
+  <form id="code-form">
+    <label for="code">รหัสผู้ช่วยตรวจ</label>
+    <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX">
+    <button id="code-go" class="btn dark">เข้าตรวจเอกสาร</button>
+    <p class="note">รหัสใช้ได้ครั้งเดียว เครื่องนี้จะเข้าได้จนถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย ใช้เบราว์เซอร์ที่จะใช้จริงในวันงาน</p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <label for="comp">งานแข่ง</label>
+    <select id="comp"></select>
+    <button id="qr-open" type="button">QR ของงานนี้</button>
+    <button id="helpers-open" type="button" hidden>ผู้ช่วยตรวจ</button>
+    <button id="export" type="button" hidden>ดาวน์โหลด Excel</button>
+    <div class="lang"></div>
+    <span class="me"><span id="me"></span> <button id="logout" type="button">ออกจากระบบ</button></span>
+  </header>
+  <p id="problem" class="error" role="alert" hidden></p>
+  <div id="desk">
+    <main>
+      <h1 id="left"></h1>
+      <p id="facts" class="small"></p>
+      <div id="tabs" role="group" aria-label="กรองตามสถานะ"></div>
+      <input id="q" type="search" autocomplete="off" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ">
+      <table>
+        <thead><tr><th scope="col">ชื่อที่สมัครใน WCA</th><th scope="col">ส่งเมื่อ</th><th scope="col">สถานะ</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="none" hidden></p>
+    </main>
+    <aside id="panel" aria-label="รายละเอียดผู้แข่ง" hidden></aside>
+  </div>
+</div>
+
+<dialog id="qr" aria-labelledby="qr-name">
+  <p class="qr-lead" data-both>แข่งครั้งแรก? สแกนเพื่อยืนยันตัวตน</p>
+  <p lang="en">First-time competitor? Scan to verify your identity</p>
+  <img id="qr-img" alt="QR ไปยังฟอร์มของงานนี้">
+  <h2 id="qr-name"></h2>
+  <p id="qr-link" class="small"></p>
+  <div class="qr-buttons"><button id="qr-print" type="button" class="btn">พิมพ์</button><button id="qr-close" type="button" class="btn plain">ปิด</button></div>
+</dialog>
+
+<dialog id="helpers" aria-labelledby="helpers-title">
+  <h2 id="helpers-title" tabindex="-1"></h2>
+  <p id="helper-error" class="error" role="alert" hidden></p>
+  <section id="helpers-main">
+    <p id="helpers-about"></p>
+    <ul id="helpers-list"></ul>
+    <button id="helper-new" type="button" class="btn">เพิ่มผู้ช่วย</button>
+    <button id="helpers-close" type="button" class="btn plain">ปิด</button>
+  </section>
+  <section id="helpers-add" hidden>
+    <div class="kinds" role="group" aria-label="ผู้ช่วยมีบัญชี WCA ไหม">
+      <button id="kind-wca" type="button">มีบัญชี WCA</button>
+      <button id="kind-code" type="button">ไม่มีบัญชี</button>
+    </div>
+    <div id="add-wca">
+      <label for="helper-q">ค้นหาบัญชี WCA</label>
+      <input id="helper-q" type="search" autocomplete="off" placeholder="WCA ID หรือชื่อภาษาอังกฤษ">
+      <ul id="helper-results" aria-live="polite"></ul>
+    </div>
+    <form id="add-code">
+      <label for="helper-name">ชื่อจริงของผู้ช่วย</label>
+      <input id="helper-name" type="text" autocomplete="off" maxlength="80">
+      <p class="small">ชื่อนี้จะแสดงในผลตรวจทุกรายการ</p>
+      <button id="helper-make" class="btn">สร้างรหัส</button>
+      <p class="note">ผู้ช่วยจะเห็นรูปเอกสารและวันเกิดของผู้แข่ง ให้รหัสเฉพาะคนที่คุณรู้จัก</p>
+    </form>
+    <button id="add-back" type="button" class="btn plain">กลับ</button>
+  </section>
+  <section id="helpers-code" hidden>
+    <img id="code-qr" alt="QR ให้ผู้ช่วยสแกนเพื่อเข้าสู่ระบบ">
+    <p id="code-text"></p>
+    <p class="small">ใช้ได้ครั้งเดียว ภายใน 24 ชั่วโมง</p>
+    <button id="code-copy" type="button" class="btn">คัดลอกลิงก์</button>
+    <p class="note">ปิดหน้านี้แล้วจะดูรหัสเดิมไม่ได้ แต่สร้างใหม่ได้</p>
+    <button id="code-done" type="button" class="btn plain">เสร็จแล้ว</button>
+  </section>
+</dialog>
+</body>
+</html>
