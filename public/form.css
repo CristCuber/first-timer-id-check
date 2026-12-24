@@ -1,3 +1,5 @@
+/* form.js keeps the tapped name in place itself; the browser must not do it too. */
+html { overflow-anchor: none; }
 main { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
 @media (min-width: 520px) { body { background: var(--pale); } }
 #home { flex: 1; padding: 40px 20px 28px; background: var(--blue); color: #fff; }
@@ -33,11 +35,10 @@ header { padding: 10px 20px 16px; background: var(--blue); color: #fff; }
 .field input[aria-invalid=true] { border: 2px solid var(--red); }
 .bad { color: var(--red); font-size: 15px; font-weight: 500; }
 #people { display: grid; gap: 8px; }
-#people button { scroll-margin-bottom: 140px; min-height: 56px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 12px; background: #fff; text-align: left; font-size: 17px; font-weight: 500; cursor: pointer; }
-#people button[aria-pressed=true] { border-color: var(--blue); background: var(--pale); }
+#people [aria-pressed] { min-height: 56px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 12px; background: #fff; text-align: left; font-size: 17px; font-weight: 500; cursor: pointer; }
+#people [aria-pressed=true] { border-color: var(--blue); background: var(--pale); }
+#pick { scroll-margin-bottom: 24px; }
 .link { align-self: flex-start; min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--blue); font-weight: 500; text-align: left; text-decoration: underline; cursor: pointer; }
-.picked { position: sticky; bottom: 0; display: grid; gap: 8px; margin: 0 -20px -24px; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: #fff; }
-#picked-name { font-weight: 600; }
 .frame { display: grid; place-items: center; aspect-ratio: 1.58; padding: 20px; border: 2px dashed var(--edge); border-radius: 12px; background: var(--pale); color: var(--sub); text-align: center; }
 #preview { width: 100%; max-height: 60dvh; object-fit: contain; border-radius: 12px; background: var(--pale); }
 ul { margin: 4px 0 0; padding-left: 20px; }

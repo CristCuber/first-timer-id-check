@@ -10,6 +10,7 @@ const show = (id) => {
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
   scrollTo(0, 0);
   $(id).querySelector("h1").focus();
+  if (id === "step1") $("pick")?.scrollIntoView({ block: "center" }); // back from the photo
 };
 
 async function home() {
@@ -66,18 +67,21 @@ function list() {
   );
   // In a short list the button below the names is close enough.
   $("manual-top").hidden = found.length <= 5;
-  showPicked();
+  confirmUnder($("people").querySelector("[aria-pressed=true]"));
 }
-function showPicked() {
-  $("picked").hidden = !person;
-  $("picked-name").textContent = person?.name ?? "";
+function confirmUnder(row) {
+  $("pick")?.remove();
+  row?.after(h("button.btn", { id: "pick" }, T("ใช่ ฉันเอง")));
 }
-function choose(p, button) {
+function choose(p, row) {
+  const { top } = row.getBoundingClientRect();
   person = p;
-  for (const b of $("people").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === button));
-  $("q").blur(); // closes the phone's keyboard, which would cover the bar
-  showPicked();
-  button.scrollIntoView({ block: "nearest" }); // the bar may have come up over it
+  for (const b of $("people").querySelectorAll("[aria-pressed]")) b.setAttribute("aria-pressed", String(b === row));
+  $("q").blur(); // closes the phone's keyboard, which could cover the button
+  confirmUnder(row);
+  // The name stays under the finger when the button above it goes away.
+  scrollBy(0, row.getBoundingClientRect().top - top);
+  $("pick").scrollIntoView({ block: "nearest" });
 }
 $("q").oninput = list;
 
