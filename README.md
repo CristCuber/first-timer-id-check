@@ -47,6 +47,7 @@ The staff member's WCA token is kept only in an encrypted cookie in their browse
 
 - Access is decided by WCA's list of competitions that the person manages (`managed_by_me`). Do not decide it by requesting the private WCIF: WCA answers people who may not see it with status 200 and the public version.
 - Sending the form again adds a new version and never replaces the first, since anyone can pick any name. Staff see all versions.
+- Only competitions in the country set as `COUNTRY` in `wrangler.jsonc` are accepted (`public/form.js` checks it too). Otherwise anyone could fill the free storage by sending photos to competitions all over the world.
 - The form closes at the end of the day after the competition.
 - WCA's responses are passed to the browser unread, because parsing them could go over the free plan's 10 ms of CPU time per request.
 - A helper's code works once, within 24 hours. The device that uses it stays signed in until the end of the day after the competition, unless the helper is removed or gets a new code. The name is what the manager typed: nobody has verified it.

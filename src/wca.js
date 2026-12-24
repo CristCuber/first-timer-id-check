@@ -20,7 +20,9 @@ export async function relay(env, path, token) {
 export const listPath = (env) =>
   `/api/v0/competitions?country_iso2=${env.COUNTRY}&ongoing_and_future=${today()}&include_cancelled=false&sort=start_date&per_page=50`;
 
-// The competition's name and last day, from our copy when it is fresh.
+// The competition's name and last day, from our copy when it is fresh. Only
+// this country's are accepted: if photos could be sent to every competition in
+// the world, anyone could fill the free 10 GB of storage.
 export async function competition(env, id) {
   const saved = await env.DB.prepare("SELECT * FROM competitions WHERE id = ?").bind(id).first();
   if (saved && saved.refreshed_at > Date.now() - HOUR) return saved;
@@ -32,7 +34,7 @@ export async function competition(env, id) {
     throw new HttpError(502, "wca_down");
   }
   const c = await res.json();
-  if (c.cancelled_at) throw new HttpError(404, "no_competition");
+  if (c.cancelled_at || c.country_iso2 !== env.COUNTRY) throw new HttpError(404, "no_competition");
   const row = { id: c.id, name: c.name, end_date: c.end_date, refreshed_at: Date.now() };
   await env.DB.prepare(
     "INSERT INTO competitions (id, name, end_date, refreshed_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET name = ?2, end_date = ?3, refreshed_at = ?4",

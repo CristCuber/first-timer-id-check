@@ -4,14 +4,15 @@
 import { createServer } from "node:http";
 import { addDays, today } from "../src/dates.js";
 
-const comp = (id, name, start, end) => ({ id, name, start_date: start, end_date: end, city: "Test City", cancelled_at: null });
+const comp = (id, name, start, end, country = "TH") => ({ id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null });
 export const competitions = [
   comp("TestCubeOpen", "Test Cube Open", today(), addDays(today(), 1)),
   comp("OtherTestOpen", "Other Test Open", addDays(today(), 7), addDays(today(), 7)),
   comp("FinishedTestOpen", "Finished Test Open", addDays(today(), -10), addDays(today(), -9)),
+  comp("ForeignTestOpen", "Foreign Test Open", today(), today(), "JP"),
 ];
 const users = {
-  delegate: { id: 1, name: "Test Delegate", manages: ["TestCubeOpen", "FinishedTestOpen"] },
+  delegate: { id: 1, name: "Test Delegate", manages: ["TestCubeOpen", "FinishedTestOpen", "ForeignTestOpen"] },
   helper: { id: 3, name: "Test Helper", manages: [] },
   outsider: { id: 2, name: "Test Outsider", manages: ["OtherTestOpen"] },
 };
@@ -68,7 +69,7 @@ export function mockWca(port) {
     if (url.pathname === "/api/v0/me") return send({ me: users[token] });
     if (url.pathname === "/api/v0/competitions") {
       if (url.searchParams.has("managed_by_me")) return send(competitions.filter((c) => users[token].manages.includes(c.id)));
-      return send(competitions.filter((c) => c.end_date >= url.searchParams.get("ongoing_and_future")));
+      return send(competitions.filter((c) => c.end_date >= url.searchParams.get("ongoing_and_future") && c.country_iso2 === url.searchParams.get("country_iso2")));
     }
     const [, id, rest = ""] = /^\/api\/v0\/competitions\/(\w+)(.*)$/.exec(url.pathname) ?? [];
     const c = competitions.find((x) => x.id === id);

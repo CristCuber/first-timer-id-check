@@ -54,7 +54,7 @@ test("bad submissions are refused", async () => {
     [{}, null, 400, "bad_photo"], [{}, new TextEncoder().encode("<svg onload=alert(1)>"), 400, "bad_photo"],
     [{}, new Uint8Array(4 * 1024 * 1024).fill(0xff), 413, "bad_photo"],
     [{ competition: "Nope" }, JPEG, 404, "no_competition"], [{ competition: "../x" }, JPEG, 400, "bad_competition"],
-    [{ competition: "FinishedTestOpen" }, JPEG, 410, "closed"],
+    [{ competition: "FinishedTestOpen" }, JPEG, 410, "closed"], [{ competition: "ForeignTestOpen" }, JPEG, 404, "no_competition"],
   ];
   for (const [fields, photo, status, error] of cases) {
     const res = await send(fields, photo);

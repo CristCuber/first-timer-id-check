@@ -39,6 +39,7 @@ async function start() {
     // WCA is down: people can still send their details if the server knows the competition.
     comp = { id: compId, name: compId };
   }
+  if (comp.country_iso2 && comp.country_iso2 !== "TH") return home(); // the server refuses these
   $("form").hidden = false;
   $("comp").textContent = $("done-comp").textContent = comp.name;
   if (comp.start_date) put($("when"), () => dates(comp.start_date, comp.end_date));

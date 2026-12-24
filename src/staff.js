@@ -51,7 +51,7 @@ const HELPING = "helpers h JOIN competitions c ON c.id = h.competition_id WHERE 
 // Signed-in person and the competitions they manage. Also renews their access.
 export async function mine(request, env) {
   const session = await requireSession(request, env);
-  const list = session.token ? (await managed(env, session.token)).filter((c) => !c.cancelled_at) : [];
+  const list = session.token ? (await managed(env, session.token)).filter((c) => !c.cancelled_at && c.country_iso2 === env.COUNTRY) : [];
   if (session.token) await env.DB.batch([
     env.DB.prepare("DELETE FROM staff_access WHERE user_id = ? OR expires_at < ?").bind(session.id, Date.now()),
     ...list.map((c) =>
