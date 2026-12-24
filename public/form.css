@@ -35,9 +35,10 @@ header { padding: 10px 20px 16px; background: var(--blue); color: #fff; }
 .field input[aria-invalid=true] { border: 2px solid var(--red); }
 .bad { color: var(--red); font-size: 15px; font-weight: 500; }
 #people { display: grid; gap: 8px; }
-#people [aria-pressed] { min-height: 56px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 12px; background: #fff; text-align: left; font-size: 17px; font-weight: 500; cursor: pointer; }
-#people [aria-pressed=true] { border-color: var(--blue); background: var(--pale); }
-#pick { scroll-margin-bottom: 24px; }
+.person { border: 2px solid var(--line); border-radius: 12px; }
+.person:has([aria-pressed=true]) { border-color: var(--blue); background: var(--pale); }
+.person [aria-pressed] { width: 100%; min-height: 52px; padding: 6px 16px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 17px; font-weight: 500; cursor: pointer; }
+#pick { width: calc(100% - 20px); margin: 2px 10px 10px; border-radius: 8px; scroll-margin-bottom: 24px; }
 .link { align-self: flex-start; min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--blue); font-weight: 500; text-align: left; text-decoration: underline; cursor: pointer; }
 .frame { display: grid; place-items: center; aspect-ratio: 1.58; padding: 20px; border: 2px dashed var(--edge); border-radius: 12px; background: var(--pale); color: var(--sub); text-align: center; }
 #preview { width: 100%; max-height: 60dvh; object-fit: contain; border-radius: 12px; background: var(--pale); }

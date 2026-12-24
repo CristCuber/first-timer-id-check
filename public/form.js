@@ -62,7 +62,7 @@ function list() {
   const found = people.filter((p) => p.name.toLowerCase().includes(q));
   if (person && !found.includes(person)) person = undefined;
   $("people").replaceChildren(
-    ...found.map((p) => h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name)),
+    ...found.map((p) => h("div.person", h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name))),
     ...(people.length && !found.length ? [h("p", T("ไม่มีชื่อที่ตรงกับคำค้น"))] : []),
   );
   // In a short list the button below the names is close enough.
