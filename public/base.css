@@ -1,19 +1,44 @@
-:root { --ink: #14182b; --sub: #565c73; --line: #d9dce6; --edge: #8d93a8; --blue: #1247c4; --deep: #0b318c; --pale: #eef2fd; --yellow: #ffd91a; --red: #b3261e; color-scheme: light; }
+/* The same in both modes. On yellow the text is always --black. */
+:root { --black: #14182b; --deep: #0b318c; --yellow: #ffd91a; --red: #b3261e; }
+:root {
+  color-scheme: light;
+  --page: #fff; --around: #eef2fd; --card: #fff; --pale: #eef2fd; --photo: #dfe5f3;
+  --ink: #14182b; --sub: #565c73; --link: #1247c4; --wrong: #b3261e; --line: #d9dce6; --edge: #8d93a8;
+  --blue: #1247c4; --head: #1247c4; --home: #1247c4; --bar: #4a74d8; --solid: #14182b; --on-solid: #fff;
+  --done: #ffd91a; --done-title: #14182b; --error: #fdeceb; --on-error: #8c1d18;
+  --ok: #d6e2fb; --on-ok: #0b318c; --unsent: #e9ebf1; --on-unsent: #474d63; --behind: rgb(20 24 43 / .6);
+}
+/* theme.js sets data-theme. Only on a screen: paper is always light. */
+@media screen {
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --page: #12151f; --around: #0b0d14; --card: #1c2130; --pale: #1d2a4d; --photo: #2b3142;
+    --ink: #eceef5; --sub: #a4abc2; --link: #9db8ff; --wrong: #ff9a90; --line: #333a4f; --edge: #6f7894;
+    --blue: #2f62e0; --head: #0f2f86; --home: #0b1f5c; --bar: #3c5aa8; --solid: #eceef5; --on-solid: #14182b;
+    --done: #12151f; --done-title: #ffd91a; --error: #3b1a1c; --on-error: #ffb4ab;
+    --ok: #24376b; --on-ok: #c4d4ff; --unsent: #2b3142; --on-unsent: #c3c8d8; --behind: rgb(0 0 0 / .65);
+  }
+  :root[data-theme=dark] ::placeholder { color: var(--sub); opacity: 1; }
+}
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-body { margin: 0; background: #fff; color: var(--ink); font: 16px/24px Anuphan, "Noto Sans Thai", system-ui, sans-serif; overflow-wrap: anywhere; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/24px Anuphan, "Noto Sans Thai", system-ui, sans-serif; overflow-wrap: anywhere; }
 h1, h2, p { margin: 0; }
-a { color: var(--blue); }
+a { color: var(--link); }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 .small { font-size: 14px; line-height: 20px; color: var(--sub); }
 .btn { display: flex; gap: 6px; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 8px 20px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font-size: 18px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 .btn:disabled { opacity: .55; cursor: default; }
-.btn.dark { background: var(--ink); }
-.btn.plain { min-height: 48px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 16px; font-weight: 500; }
+.btn.dark { background: var(--solid); color: var(--on-solid); }
+.btn.plain { min-height: 48px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; font-weight: 500; }
+.tools { flex: none; display: flex; gap: 8px; }
+.theme { display: grid; place-items: center; width: 46px; min-height: 46px; padding: 0; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+.theme::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: url(theme.svg) 0 0 / 48px 24px; mask: url(theme.svg) 0 0 / 48px 24px; }
+.theme[aria-pressed=true]::before { -webkit-mask-position: -24px 0; mask-position: -24px 0; }
 .lang { flex: none; display: inline-flex; overflow: hidden; border: 1px solid currentColor; border-radius: 10px; }
 .lang button { min-width: 46px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .lang button[aria-pressed=true] { background: #fff; color: var(--deep); }
 .lang button:focus-visible { outline-offset: -4px; box-shadow: none; }
-.error { padding: 12px 16px; border-radius: 12px; background: #fdeceb; color: #8c1d18; font-weight: 500; }
+.error { padding: 12px 16px; border-radius: 12px; background: var(--error); color: var(--on-error); font-weight: 500; }
 .note { padding: 14px 16px; border-radius: 12px; background: var(--pale); font-size: 15px; line-height: 23px; }

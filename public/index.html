@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ยืนยันตัวตนผู้แข่งใหม่</title>
+<script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="base.css">
@@ -15,7 +16,7 @@
 <main>
 
 <section id="home" hidden>
-  <div class="lang"></div>
+  <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
   <h1>แข่งครั้งแรก<br>มายืนยันตัวตนกัน</h1>
   <p class="lead">เลือกงานที่คุณสมัครไว้</p>
   <div id="comps" aria-live="polite"><p>กำลังโหลดรายการ…</p></div>
@@ -23,7 +24,7 @@
 
 <div id="form" hidden>
   <header>
-    <div class="top"><a id="change" href="/"><span aria-hidden="true">‹</span> <span>เลือกงานใหม่</span></a><div class="lang"></div></div>
+    <div class="top"><a id="change" href="/"><span aria-hidden="true">‹</span> <span>เลือกงานใหม่</span></a><div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div></div>
     <p id="when" class="when"></p>
     <p id="comp" class="comp"></p>
     <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>

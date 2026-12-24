@@ -241,3 +241,4 @@
 | 177 | งานที่กำลังจะมาถึง | Upcoming competitions |
 | 178 | เลือกงานใหม่ | Change competition |
 | 179 | รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม | The photo and details you entered will be lost. Go back and choose another competition? |
+| 180 | โหมดมืด | Dark mode |

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ตรวจเอกสารผู้แข่งใหม่</title>
+<script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="base.css">
@@ -14,7 +15,7 @@
 <body>
 
 <main id="login" hidden>
-  <div class="lang"></div>
+  <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
   <h1>ตรวจเอกสารผู้แข่งใหม่</h1>
   <p>สำหรับ Delegate ผู้จัดงาน และผู้ช่วยตรวจ คุณจะเห็นเฉพาะงานที่คุณดูแลหรือได้รับมอบหมาย</p>
   <p id="login-error" class="error" role="alert" hidden></p>
@@ -35,7 +36,7 @@
     <button id="qr-open" type="button">QR ของงานนี้</button>
     <button id="helpers-open" type="button" hidden>ผู้ช่วยตรวจ</button>
     <button id="export" type="button" hidden>ดาวน์โหลด Excel</button>
-    <div class="lang"></div>
+    <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
     <span class="me"><span id="me"></span> <button id="logout" type="button">ออกจากระบบ</button></span>
   </header>
   <p id="problem" class="error" role="alert" hidden></p>

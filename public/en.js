@@ -5,6 +5,7 @@ export const EN = {
   "ยืนยันตัวตนผู้แข่งใหม่": "First-timer identity check",
   "แข่งครั้งแรก": "First competition?",
   "มายืนยันตัวตนกัน": "Verify your identity",
+  "โหมดมืด": "Dark mode",
   "เลือกงานที่คุณสมัครไว้": "Choose the competition you registered for",
   "กำลังโหลดรายการ…": "Loading competitions…",
   "แข่งวันนี้": "Today",
