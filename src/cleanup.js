@@ -1,26 +1,54 @@
-import { KEEP_DAYS, addDays, today } from "./dates.js";
+import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays, today } from "./dates.js";
+
+// Photos by competition, from the bucket itself: one whose row was never
+// written must go too.
+async function photosOf(env, ids) {
+  const found = new Map(ids.map((id) => [id, []]));
+  let cursor;
+  do {
+    const page = await env.PHOTOS.list({ cursor });
+    for (const { key } of page.objects) found.get(key.split("/")[0])?.push(key);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return found;
+}
 
 // Deletes what people sent, the birth dates and the helpers of every
-// competition whose time is up. What stays is which WCA user was checked, by
-// whom and when.
+// competition whose time is up. Which WCA user was checked, by whom
+// and when stays longer.
 export async function deleteOldData(env, now = Date.now()) {
-  const { results } = await env.DB.prepare(
-    `SELECT id FROM competitions c WHERE end_date <= ? AND (
-       EXISTS (SELECT 1 FROM submissions WHERE competition_id = c.id)
-       OR EXISTS (SELECT 1 FROM helpers WHERE competition_id = c.id)
-       OR EXISTS (SELECT 1 FROM birthdates WHERE competition_id = c.id))`,
-  ).bind(addDays(today(now), -KEEP_DAYS)).all();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM checks WHERE competition_id IN (SELECT id FROM competitions WHERE end_date <= ?)").bind(addDays(today(now), -KEEP_CHECK_DAYS)),
+    env.DB.prepare("DELETE FROM staff_access WHERE expires_at < ?").bind(now),
+  ]);
 
-  for (const { id } of results) {
-    const photos = (await env.DB.prepare("SELECT photo_key FROM submissions WHERE competition_id = ?").bind(id).all()).results;
-    // Photos first: if this fails, the rows still say which ones are left.
-    for (let i = 0; i < photos.length; i += 1000) await env.PHOTOS.delete(photos.slice(i, i + 1000).map((p) => p.photo_key));
-    await env.DB.batch([
-      env.DB.prepare("DELETE FROM submissions WHERE competition_id = ?").bind(id),
-      env.DB.prepare("DELETE FROM checks WHERE competition_id = ? AND person_key LIKE 's%'").bind(id),
-      env.DB.prepare("DELETE FROM birthdates WHERE competition_id = ?").bind(id),
-      env.DB.prepare("DELETE FROM helpers WHERE competition_id = ?").bind(id),
-    ]);
+  const { results: due } = await env.DB.prepare(
+    `SELECT id, EXISTS (SELECT 1 FROM submissions WHERE competition_id = c.id)
+       OR EXISTS (SELECT 1 FROM helpers WHERE competition_id = c.id)
+       OR EXISTS (SELECT 1 FROM birthdates WHERE competition_id = c.id) AS has_rows
+     FROM competitions c WHERE end_date <= ?`,
+  ).bind(addDays(today(now), -KEEP_DAYS)).all();
+  const photos = await photosOf(env, due.map((c) => c.id));
+
+  const deleted = [], failed = [];
+  for (const { id, has_rows } of due) {
+    const keys = photos.get(id);
+    if (!has_rows && !keys.length) continue;
+    try {
+      // Photos first: if this fails, the rows stay and staff can still see them.
+      for (let i = 0; i < keys.length; i += 1000) await env.PHOTOS.delete(keys.slice(i, i + 1000));
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM submissions WHERE competition_id = ?").bind(id),
+        env.DB.prepare("DELETE FROM checks WHERE competition_id = ? AND person_key LIKE 's%'").bind(id),
+        env.DB.prepare("DELETE FROM birthdates WHERE competition_id = ?").bind(id),
+        env.DB.prepare("DELETE FROM helpers WHERE competition_id = ?").bind(id),
+      ]);
+      deleted.push(id);
+    } catch (e) {
+      failed.push(`${id} (${e.message})`); // the others still go, and this one is tried again the next night
+    }
   }
-  return results.map((c) => c.id);
+  // Cloudflare shows a run that throws as failed.
+  if (failed.length) throw new Error("not deleted: " + failed.join(", "));
+  return deleted;
 }

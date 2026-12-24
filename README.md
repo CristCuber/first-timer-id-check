@@ -37,9 +37,10 @@ After a change, `npm run deploy` is enough.
 | Names, email, phone, time sent | D1 | The same day |
 | Helpers of the competition, with a hash of any unused code | D1 | The same day, or when removed (they lose access at once) |
 | Birth dates of the competition's first-timers, only if it has helpers | D1 | The same day, or when the last helper is removed |
-| Which WCA user was checked, the result, by whom and when | D1 | Not deleted automatically |
+| WCA user IDs of signed-in staff and the competitions they manage | D1 | The first night after the sign-in runs out |
+| Which WCA user was checked, the result, by whom and when | D1 | 82 days after the last day of the competition |
 
-A job that runs at 01:00 every day does the deleting. The form promises 30 days: D1 can restore deleted rows for 7 more days (Time Travel), and one day is left for a failed run. Excel files that staff have downloaded are theirs to delete.
+A job that runs at 01:00 every day does the deleting. If one competition cannot be deleted, the others still are, the run shows as failed in the Cloudflare dashboard, and it is tried again the next night. The form and the privacy notice (`/privacy`) promise 30 days, and 90 for the results of the checks: D1 can restore deleted rows for 7 more days (Time Travel), and one day is left for a failed run. Excel files that staff have downloaded are theirs to delete: the notice promises that they do so within 30 days. When what is stored changes, change `public/privacy.html` too.
 
 The staff member's WCA token is kept only in an encrypted cookie in their browser.
 

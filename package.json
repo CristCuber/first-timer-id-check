@@ -7,7 +7,7 @@
     "db:remote": "wrangler d1 migrations apply first-timer --remote",
     "dev": "npm run db:local && wrangler dev",
     "demo": "node test/demo.js",
-    "test": "node --test test/app.test.js",
+    "test": "node --test test/app.test.js test/deletion.test.js",
     "deploy": "npm run db:remote && wrangler deploy"
   },
   "devDependencies": {

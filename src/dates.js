@@ -7,9 +7,12 @@ export function addDays(date, days) {
   return d.toISOString().slice(0, 10);
 }
 
-// The form promises that everything is gone within 30 days. D1 can restore
-// deleted rows for 7 more days, and one day is left for a failed run.
+// The form promises that what people sent is gone within 30 days, and the
+// results of the checks within 90. D1 can restore deleted rows for 7 more days,
+// and one day is left for a failed run.
 const PROMISED_DAYS = 30;
+const PROMISED_CHECK_DAYS = 90;
 const RESTORABLE_DAYS = 7;
 export const KEEP_DAYS = PROMISED_DAYS - RESTORABLE_DAYS - 1;
+export const KEEP_CHECK_DAYS = PROMISED_CHECK_DAYS - RESTORABLE_DAYS - 1;
 export const deleteOn = (endDate) => addDays(endDate, KEEP_DAYS);

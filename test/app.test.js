@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { EN } from "../public/en.js";
 import { xlsx } from "../public/xlsx.js";
-import { addDays, deleteOn, today } from "../src/dates.js";
+import { KEEP_CHECK_DAYS, addDays, deleteOn, today } from "../src/dates.js";
 import { startApp } from "./harness.js";
 
 let app;
@@ -34,8 +34,9 @@ async function signIn(who) {
   return Object.assign((path, init) => fetch(app.base + path, { ...init, headers: { Cookie: cookie, Origin: app.base, ...init?.headers } }), { landed: url, cookie });
 }
 
-test("everything goes within the promised 30 days, backups included", () => {
+test("everything goes within the promised 30 and 90 days, backups included", () => {
   assert.equal(deleteOn("2027-01-24"), "2027-02-15"); // 23 Feb is the 30th day, less 7 days of backups and one to spare
+  assert.equal(KEEP_CHECK_DAYS, 82);
   assert.equal(today(Date.parse("2027-01-01T18:00:00Z")), "2027-01-02");
 });
 
@@ -259,6 +260,7 @@ test("the Excel file is a valid one that keeps text as text", async () => {
   assert.ok(sheet.includes("=1+1 &lt;สมชาย&gt; &amp; &quot;co&quot;") && sheet.includes(">0805550100<") && !sheet.includes("<f>"));
 });
 
+// E1 to E3 of data-deletion.md.
 test("the daily job deletes everything that people sent, but only when its time is up", async () => {
   const staff = await signIn("delegate");
   await staff("/api/staff/me");
@@ -266,19 +268,39 @@ test("the daily job deletes everything that people sent, but only when its time 
   await staff("/api/staff/competitions/TestCubeOpen/birthdates", { method: "PUT", body: '[[101,"2011-01-11"]]' });
   const { submissions } = await (await staff("/api/staff/competitions/TestCubeOpen")).json();
   await staff("/api/staff/competitions/TestCubeOpen/checks", { method: "PUT", body: JSON.stringify({ person: "s" + submissions[0].id, status: "ok" }) });
-  const job = async () => assert.equal((await fetch(app.base + "/__scheduled?cron=0+18+*+*+*")).status, 200);
+  const job = async () => (await fetch(app.base + "/__scheduled?cron=0+18+*+*+*")).status;
   const setEnd = (days) => app.sql(`UPDATE competitions SET end_date = '${addDays(today(), days)}', refreshed_at = ${Date.now()} WHERE id = 'TestCubeOpen'`);
-  const left = () => JSON.parse(app.sql(`SELECT (SELECT COUNT(*) FROM submissions) AS s, (SELECT COUNT(*) FROM birthdates) AS b, (SELECT COUNT(*) FROM helpers) AS h,
-    (SELECT COUNT(*) FROM checks WHERE person_key LIKE 's%') AS typed, (SELECT COUNT(*) FROM checks WHERE person_key LIKE 'u%') AS u`))[0].results[0];
+  const row = (q) => JSON.parse(app.sql(q))[0].results[0];
+  const left = () => row(`SELECT (SELECT COUNT(*) FROM submissions) AS s, (SELECT COUNT(*) FROM birthdates) AS b, (SELECT COUNT(*) FROM helpers) AS h,
+    (SELECT COUNT(*) FROM checks WHERE person_key LIKE 's%') AS typed, (SELECT COUNT(*) FROM checks WHERE person_key LIKE 'u%') AS u`);
+  const expired = () => row(`SELECT COUNT(*) AS n FROM staff_access WHERE expires_at < ${Date.now()}`).n;
+  app.sql("INSERT INTO staff_access (user_id, competition_id, expires_at) VALUES (77, 'TestCubeOpen', 1)");
+  app.putPhoto("TestCubeOpen/orphan.jpg");
 
   setEnd(-21);
-  await job();
+  assert.equal(await job(), 200);
   assert.deepEqual(left(), { s: 2, b: 1, h: 1, typed: 1, u: 3 });
+  assert.equal(expired(), 0);
+  assert.equal((await staff("/api/staff/competitions/TestCubeOpen")).status, 200, "access that has not run out stays");
+  app.photo("TestCubeOpen/orphan.jpg");
+
+  // One competition that cannot be deleted does not hold up another.
   setEnd(-22);
-  await job();
+  app.sql(`INSERT INTO competitions VALUES ('AStuckOpen', 'A Stuck Open', '${addDays(today(), -30)}', 0)`);
+  app.sql("INSERT INTO birthdates VALUES ('AStuckOpen', 101, '2011-01-11')");
+  app.sql("CREATE TRIGGER stuck BEFORE DELETE ON birthdates WHEN OLD.competition_id = 'AStuckOpen' BEGIN SELECT RAISE(ABORT, 'stuck'); END");
+  assert.notEqual(await job(), 200, "the run is shown as failed");
+  assert.deepEqual(left(), { s: 0, b: 1, h: 0, typed: 0, u: 3 });
+  app.sql("DROP TRIGGER stuck");
+  assert.equal(await job(), 200);
   assert.deepEqual(left(), { s: 0, b: 0, h: 0, typed: 0, u: 3 });
-  for (const s of submissions) {
-    assert.equal((await staff("/api/staff/photos/" + s.id)).status, 404);
-    assert.throws(() => app.photo(`TestCubeOpen/${s.id}.jpg`), /does not exist/);
-  }
+
+  setEnd(-81);
+  assert.equal(await job(), 200);
+  assert.equal(left().u, 3);
+  setEnd(-82);
+  assert.equal(await job(), 200);
+  assert.equal(left().u, 0);
+  for (const s of submissions) assert.equal((await staff("/api/staff/photos/" + s.id)).status, 404);
+  for (const name of [...submissions.map((s) => s.id), "orphan"]) assert.throws(() => app.photo(`TestCubeOpen/${name}.jpg`), /does not exist/);
 });

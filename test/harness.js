@@ -30,6 +30,7 @@ export async function startApp({ port = 8787, wcaPort = 8790, quiet = true } = {
     sql: (q) => d1("execute", "first-timer", "--command", q, "--json"),
     // Throws when the photo is not in the bucket.
     photo: (key) => execFileSync(wrangler, ["r2", "object", "get", `first-timer-photos/${key}`, "--local", "--persist-to", store, "--pipe"], { cwd: root, env, stdio: "pipe" }),
+    putPhoto: (key) => execFileSync(wrangler, ["r2", "object", "put", `first-timer-photos/${key}`, "--local", "--persist-to", store, "--pipe"], { cwd: root, env, input: "photo", stdio: "pipe" }),
     log: () => log,
     stop() { process.kill(-child.pid); wca.close(); },
   };
