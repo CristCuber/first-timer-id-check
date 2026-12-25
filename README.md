@@ -1,6 +1,6 @@
 # WCA first-timer form
 
-Replaces the Google Form that first-time competitors fill in to have their identity verified (WCA Regulation 2c). In Thai or English: a TH / EN switch on every page, which starts in the phone's language. Runs on Cloudflare's free plan.
+Replaces the Google Form that first-time competitors fill in to have their identity verified (WCA Regulation 2e). In Thai or English: a TH / EN switch on every page, which starts in the phone's language. Runs on Cloudflare's free plan.
 
 - **Competitors** open `/?c=<competition ID>` from a QR code, pick their name from the WCA registration list, take a photo of their ID and send it. No sign-in. `/` lists the coming competitions.
 - **Staff** open `/staff` and sign in with WCA. Delegates and organizers see only the competitions they manage: the photo next to the name, nationality and birth date from WCA, and buttons to mark the person as checked. The QR code to print and an Excel export are there too.
