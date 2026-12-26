@@ -13,9 +13,9 @@ async function photosOf(env, ids) {
   return found;
 }
 
-// Deletes what people sent, the birth dates and the helpers of every
-// competition whose time is up. Which WCA user was checked, by whom
-// and when stays longer.
+// Deletes what people sent, the birth dates, the helpers and the text of the
+// remarks of every competition whose time is up. Which WCA user was checked,
+// the result with its reasons, by whom and when stays longer.
 export async function deleteOldData(env, now = Date.now()) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM checks WHERE competition_id IN (SELECT id FROM competitions WHERE end_date <= ?)").bind(addDays(today(now), -KEEP_CHECK_DAYS)),
@@ -25,7 +25,8 @@ export async function deleteOldData(env, now = Date.now()) {
   const { results: due } = await env.DB.prepare(
     `SELECT id, EXISTS (SELECT 1 FROM submissions WHERE competition_id = c.id)
        OR EXISTS (SELECT 1 FROM helpers WHERE competition_id = c.id)
-       OR EXISTS (SELECT 1 FROM birthdates WHERE competition_id = c.id) AS has_rows
+       OR EXISTS (SELECT 1 FROM birthdates WHERE competition_id = c.id)
+       OR EXISTS (SELECT 1 FROM checks WHERE competition_id = c.id AND remark <> '') AS has_rows
      FROM competitions c WHERE end_date <= ?`,
   ).bind(addDays(today(now), -KEEP_DAYS)).all();
   const photos = await photosOf(env, due.map((c) => c.id));
@@ -40,6 +41,7 @@ export async function deleteOldData(env, now = Date.now()) {
       await env.DB.batch([
         env.DB.prepare("DELETE FROM submissions WHERE competition_id = ?").bind(id),
         env.DB.prepare("DELETE FROM checks WHERE competition_id = ? AND person_key LIKE 's%'").bind(id),
+        env.DB.prepare("UPDATE checks SET remark = '' WHERE competition_id = ?").bind(id),
         env.DB.prepare("DELETE FROM birthdates WHERE competition_id = ?").bind(id),
         env.DB.prepare("DELETE FROM helpers WHERE competition_id = ?").bind(id),
       ]);

@@ -1,10 +1,15 @@
-import { $, api, dates, h, newcomers, thaiDay } from "./dom.js";
+import { $, api, dates, dayAfter, followBack, h, newcomers, thaiDay } from "./dom.js";
 import { T, country, dateFormat, put, say, t } from "./lang.js";
 import { xlsx } from "./xlsx.js";
 
-const STATUS = { wait: "รอตรวจ", bad: "ต้องแก้ข้อมูล", unsent: "ยังไม่ส่ง", ok: "ตรวจแล้ว" };
+const STATUS = { wait: "รอตรวจ", bad: "ต้องแก้ข้อมูล", nodoc: "รอเอกสาร", unsent: "ยังไม่ส่ง", ok: "ตรวจแล้ว" };
+const DETAILS = { name: "ชื่อ", country: "สัญชาติ", birthdate: "วันเกิด", other: "อื่น ๆ" };
 const query = new URLSearchParams(location.search);
 let comps = [], comp, wcif = [], data, people = [], filter = "all", open, version = 0, saving = false, byCode = false;
+// What is being written about the open person, and what was left unsaved about
+// others. It is only in the page's memory.
+let draft = null;
+const drafts = new Map();
 
 const clock = dateFormat({ hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
 const dayMonth = dateFormat({ day: "numeric", month: "short", timeZone: "Asia/Bangkok" });
@@ -13,6 +18,8 @@ const problem = (key) => say("problem", key);
 
 function login(message) {
   // Nothing about the competitors stays on the screen, or in the page.
+  open = draft = null;
+  drafts.clear();
   $("app").hidden = $("panel").hidden = true;
   $("panel").replaceChildren();
   $("rows").replaceChildren();
@@ -20,6 +27,7 @@ function login(message) {
   $("login").hidden = false;
   $("login-link").href = "/auth/login" + (comp ?? query.get("c") ? `?c=${encodeURIComponent(comp?.id ?? query.get("c"))}` : "");
   say("login-error", message);
+  sync();
 }
 const failed = (e) => {
   if (e.status === 401) return login(data ? "หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่" : null);
@@ -44,23 +52,39 @@ async function start() {
     return login(e.status === 401 ? null : "ติดต่อ WCA ไม่ได้ ลองอีกครั้ง");
   }
   $("app").hidden = false;
-  $("me").textContent = me.name;
+  $("me").textContent = $("menu-name").textContent = me.name;
   byCode = me.code;
   comps = me.competitions;
   if (!comps.length) {
-    $("comp").hidden = $("desk").hidden = $("qr-open").hidden = true;
+    $("desk").hidden = true;
     return problem("ไม่พบงานที่คุณเป็น Delegate ผู้จัด หรือผู้ช่วยตรวจในช่วงนี้");
   }
+  $("switch").hidden = comps.length < 2;
   $("comp").replaceChildren(...comps.map((c) => h("option", { value: c.id }, c.name)));
   choose(comps.find((c) => c.id === query.get("c")) ?? comps.find((c) => c.end >= thaiDay()) ?? comps.at(-1));
   setInterval(() => document.hidden || saving || $("app").hidden || refresh(), 20_000);
 }
 
+// The phone's back button does the same as the bar at the top.
+const sync = followBack(
+  () => ($("app").hidden ? 0 : (open ? 1 : 0) + ($("qr").open ? 1 : 0) + ($("helpers").open ? ($("helpers-main").hidden ? 2 : 1) : 0)),
+  () => {
+    if ($("qr").open) $("qr").close();
+    else if (!$("helpers").open) toList();
+    else if (!helperBack()) $("helpers").close();
+  },
+);
+const setUrl = () => comp && history.replaceState(history.state, "", `/staff?c=${comp.id}`);
+addEventListener("popstate", setUrl);
+
 async function choose(c) {
   comp = c;
   $("comp").value = c.id;
-  history.replaceState(null, "", `/staff?c=${c.id}`);
-  [data, open, wcif, people, filter] = [null, null, [], [], "all"];
+  $("job-name").textContent = c.name;
+  setUrl();
+  [data, open, draft, wcif, people, filter] = [null, null, null, [], [], "all"];
+  drafts.clear();
+  sync();
   $("q").value = "";
   put($("left"), T("กำลังโหลด…"));
   $("facts").textContent = "";
@@ -116,14 +140,16 @@ function build() {
   people = [...byPerson.values()].map((p) => {
     const check = checks.get(p.key);
     const last = p.sent[0];
-    let status = check?.status ?? (last ? "wait" : "unsent");
-    if (status === "bad" && last && last.at > check.at) status = "wait"; // sent a correction
+    let status = check?.reasons.includes("nodoc") ? "nodoc" : check?.status ?? (last ? "wait" : "unsent");
+    if ((status === "bad" || status === "nodoc") && last && last.at > check.at) status = "wait"; // sent a new document
     return { ...p, check, last, status };
   });
   if (open) {
     const now = people.find((p) => p.key === open.key);
     if (now && now.sent.length !== open.sent.length) version = 0;
     open = now;
+    if (!open) draft = null;
+    sync();
   }
   draw();
   drawPanel();
@@ -142,7 +168,8 @@ function draw() {
   const rows = people.filter((p) => (filter === "all" || p.status === filter) && (p.name + " " + (p.last?.docName ?? "")).toLowerCase().includes(q));
   $("rows").replaceChildren(...rows.map((p) =>
     h(p === open ? "tr.on" : "tr",
-      h("th", { scope: "row" }, h("button", { type: "button", onclick: () => select(p) }, p.name), !p.wca && h("div.small", T("ไม่อยู่ในรายชื่อของ WCA"))),
+      h("th", { scope: "row" }, h("button", { type: "button", onclick: () => openPerson(p) }, p.name), !p.wca && h("div.small", T("ไม่อยู่ในรายชื่อของ WCA")),
+        ["bad", "nodoc"].includes(p.status) && whyText(p.check) && h("div.small.why", () => whyText(p.check))),
       h("td", p.last ? () => when(p.last.at) : "–"),
       h("td", h(`span.chip.${p.status}`, T(STATUS[p.status]))))));
   $("none").hidden = !!rows.length;
@@ -150,13 +177,25 @@ function draw() {
 }
 $("q").oninput = draw;
 
-function select(p) {
+function openPerson(p) {
+  const written = draft && (draft.reasons.size || Object.values(draft.remark).some((text) => text.trim()));
+  if (written) drafts.set(open.key, draft);
+  document.activeElement?.blur(); // or drawPanel() would wait for the typing to end
   open = p;
+  draft = drafts.get(p?.key) ?? null;
   version = 0;
   draw();
   drawPanel();
   $("panel").scrollTop = 0;
+  sync();
 }
+const toList = () => openPerson(null);
+
+// What did not match and what was written about it, as [detail, text]. The text
+// goes away with the photos, the details stay with the result.
+const remarks = (check) => [...check.reasons.filter((r) => DETAILS[r]).map((r) => [T(DETAILS[r]), check.remark[r]]), check.remark.note && ["", check.remark.note]].filter(Boolean);
+const remarkText = ([detail, text]) => (detail && text ? `${detail()}: ${text}` : text ?? detail());
+const whyText = (check) => remarks(check).map(remarkText).join(" · ").replace(/ (?=\u0e46)/g, "\u00a0"); // no line starts with the sign that repeats a word
 
 const longMonth = dateFormat({ month: "long", timeZone: "UTC" });
 const birthday = (d) => `${Number(d.slice(8))} ${longMonth(new Date(d))} ${d.slice(0, 4)}`;
@@ -168,6 +207,8 @@ const facts = (rows) => h("dl", rows.filter((r) => r && r[1]).map(([k, v, differ
 
 function drawPanel() {
   const p = open;
+  // Someone is typing. A new document is shown all the same.
+  if (draft && document.activeElement?.closest(".draft") && draft.sent === p.sent.length) return;
   $("panel").hidden = !p;
   if (!p) return $("panel").replaceChildren();
   const s = p.sent[version];
@@ -175,27 +216,91 @@ function drawPanel() {
   const typed = s && [[T("ชื่อตามเอกสาร"), typedName(p, s), differs], [T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]];
   $("panel").replaceChildren(
     ...[
-      h("button.btn.plain", { id: "close", type: "button", onclick: () => { open = null; draw(); drawPanel(); } }, T("กลับไปที่รายชื่อ")),
+      h("div.backbar", { id: "close" }, h("button", { type: "button", onclick: toList }, h("span", { "aria-hidden": "true" }, "‹"), h("span", T("กลับไปที่รายชื่อ")))),
       h("div", h("h2", p.name), h(`span.chip.${p.status}`, T(STATUS[p.status])),
         p.check && h("span.small", () => " " + t("โดย {name} {when}", { name: p.check.by, when: when(p.check.at) }))),
+      p.check && !!remarks(p.check).length && h("div.remark", h("p.small", T(p.status === "wait" ? "หมายเหตุก่อนส่งเอกสารใหม่" : "หมายเหตุ")),
+        remarks(p.check).map(([detail, text]) => h("p", detail && h("b", detail), detail && text ? ": " : "", text))),
       p.sent.length > 1 && h("div", h("p", T("ส่งมา {n} ครั้ง ดูให้แน่ใจว่าเป็นคนเดียวกัน", { n: p.sent.length })),
         h("div.versions", p.sent.map((x, i) => h("button", { type: "button", "aria-pressed": String(i === version), onclick: () => { version = i; drawPanel(); } }, () => when(x.at))))),
       s && h("a.photo", { href: `/api/staff/photos/${s.id}`, target: "_blank", rel: "noopener" }, h("img", { src: `/api/staff/photos/${s.id}`, alt: T("รูปเอกสาร กดเพื่อดูขนาดเต็ม") })),
-      p.wca && h("div", h("p.small", T("ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร")),
+      p.wca && draft?.kind !== "bad" && h("div", h("p.small", T("ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร")),
         facts([[T("ชื่อ"), p.name], [T("สัญชาติ"), () => country(p.wca.countryIso2)], [T("วันเกิด"), p.wca.birthdate ? () => birthday(p.wca.birthdate) : T("ถาม Delegate หรือผู้จัด")]])),
       typed?.some((r) => r[1]) && h("div", h("p.small", T("ข้อมูลที่ผู้แข่งกรอก")),
         facts(typed),
         differs && h("p.small", T("ชื่อที่กรอกไม่ตรงกับชื่อใน WCA"))),
       !p.wca && h("p", T("คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง")),
       !s && h("p", T("ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย")),
-      p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T("เห็นตัวจริงแล้ว ข้อมูลตรงกัน")),
-      p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => mark(p, "bad") }, T("ไม่ตรง ต้องแก้ข้อมูล")),
-      p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("ยกเลิกผลตรวจ")),
+      ...(draft ? [draftForm(p)] : [
+        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T("เห็นตัวจริงแล้ว ข้อมูลตรงกัน")),
+        p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => startDraft("bad") }, T("ไม่ตรง ต้องแก้ข้อมูล")),
+        p.status === "unsent" && h("button.btn.plain", { type: "button", onclick: () => startDraft("nodoc") }, T("ไม่มีเอกสารมา")),
+        p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(p.status, p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
+        p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("ยกเลิกผลตรวจ")),
+      ]),
     ].filter(Boolean),
   );
+  if (draft) draft.sent = p.sent.length;
 }
 
-async function mark(p, status) {
+// kind is the status that saving gives: "bad" ticks the details that do not
+// match, "nodoc" and "ok" have a remark only.
+function startDraft(kind, check) {
+  draft = { kind, reasons: new Set(check?.reasons.filter((r) => DETAILS[r])), remark: { ...check?.remark } };
+  drawPanel();
+  $("draft-title").focus({ preventScroll: true });
+  $("panel").querySelector(".draft").scrollIntoView({ block: "nearest" });
+}
+function cancelDraft() {
+  drafts.delete(open.key);
+  document.activeElement?.blur();
+  draft = null;
+  drawPanel();
+}
+function saveDraft(p) {
+  const { kind, reasons, remark } = draft;
+  const wrong = kind !== "bad" ? "" : !reasons.size ? "เลือกอย่างน้อย 1 ข้อ" : reasons.has("other") && !remark.other?.trim() ? "เขียนว่าต้องแก้อะไร" : "";
+  say("draft-error", wrong);
+  if (!wrong) mark(p, kind === "ok" ? "ok" : "bad", kind === "nodoc" ? ["nodoc"] : [...reasons], remark);
+}
+
+const optional = () => h("span.small", T("(ไม่บังคับ)"));
+const field = (key) => ({ id: `draft-${key}`, maxLength: 200, value: draft.remark[key] ?? "", oninput: (e) => { draft.remark[key] = e.target.value; } });
+function draftForm(p) {
+  const { kind } = draft;
+  return h("form.draft", { onsubmit: (e) => { e.preventDefault(); saveDraft(p); } },
+    h("h3", { id: "draft-title", tabIndex: -1 }, T({ bad: "เลือกข้อมูลที่ไม่ตรงกับเอกสาร", nodoc: "ไม่มีเอกสารมา", ok: "หมายเหตุ" }[kind])),
+    kind === "bad" && h("div.details", { role: "group", "aria-labelledby": "draft-title" }, Object.keys(DETAILS).map((k) => detailRow(p, k))),
+    kind === "nodoc" && h("div",
+      h("p", T("1. ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับข้อมูลด้านบน")),
+      h("p", thaiDay() > dayAfter(comp.end) ? T("2. แจ้งให้ส่งเอกสารให้ Delegate ทางอีเมล เพราะฟอร์มปิดแล้ว") : T("2. แจ้งให้ส่งเอกสารในเว็บภายในวันที่ {date}", { date: () => dates(dayAfter(comp.end)) }))),
+    kind !== "bad" && h("label", T("หมายเหตุ"), " ", optional(),
+      h("textarea", { ...field("note"), placeholder: T(kind === "nodoc" ? "เช่น ลืมบัตรไว้ที่บ้าน" : "เช่น ใช้สูติบัตร ผู้ปกครองยืนยันตัวสะกดแล้ว") })),
+    h("p.small", T("อย่าใส่เลขบัตรหรือเบอร์โทร ผู้แข่งขอดูข้อความนี้ได้")),
+    h("p.error", { id: "draft-error", role: "alert", hidden: true }),
+    h("div.two",
+      h("button.btn.plain", { type: "button", onclick: cancelDraft }, T("ยกเลิก")),
+      h("button.btn", T(kind === "nodoc" ? "ยืนยันแล้ว" : "บันทึก"))));
+}
+// One of WCA's details, with a checkbox and room for what the document says.
+function detailRow(p, key) {
+  const now = { name: p.name, country: p.wca && (() => country(p.wca.countryIso2)), birthdate: p.wca?.birthdate && (() => birthday(p.wca.birthdate)) }[key];
+  const input = h("input", { type: "text", autocomplete: "off", ...field(key) });
+  const more = h("div.more", { hidden: !draft.reasons.has(key) },
+    h("label", { htmlFor: input.id }, T(key === "other" ? "ต้องแก้อะไร" : "ในเอกสารเป็น"), " ", key !== "other" && optional()), input);
+  const tick = (e) => {
+    draft.reasons[e.target.checked ? "add" : "delete"](key);
+    say("draft-error", "");
+    more.hidden = !e.target.checked;
+    if (e.target.checked) input.focus();
+  };
+  return h("div",
+    h("label.check", h("input", { type: "checkbox", checked: draft.reasons.has(key), onchange: tick }),
+      h("span", now ? h("span.small", T(DETAILS[key])) : T(DETAILS[key]), now && h("b", now))),
+    more);
+}
+
+async function mark(p, status, reasons = [], remark = {}) {
   if (saving) return;
   saving = true;
   for (const b of $("panel").querySelectorAll("button")) b.disabled = true;
@@ -203,15 +308,20 @@ async function mark(p, status) {
     await api(`/api/staff/competitions/${comp.id}/checks`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ person: p.key, status }),
+      body: JSON.stringify({ person: p.key, status, reasons, remark }),
     });
     saving = false;
+    drafts.delete(p.key);
+    draft = null;
     await refresh();
   } catch (e) {
     saving = false;
     if (e.status === 401) return failed(e);
-    drawPanel();
-    $("panel").prepend(h("p.error", { role: "alert" }, T("บันทึกไม่สำเร็จ ลองกดอีกครั้ง")));
+    document.activeElement?.blur();
+    drawPanel(); // with what was typed
+    const error = h("p.error", { role: "alert" }, T("บันทึกไม่สำเร็จ ลองกดอีกครั้ง"));
+    $("panel").append(error); // next to the buttons
+    error.scrollIntoView({ block: "nearest" });
   }
 }
 
@@ -226,12 +336,20 @@ async function shareBirthdates() {
 }
 
 // The helpers dialog shows one of three sections: main, add or code.
-const dayAfter = (d) => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 function helperView(view, title = T("ผู้ช่วยตรวจ")) {
   for (const v of ["main", "add", "code"]) $(`helpers-${v}`).hidden = v !== view;
+  $("add-bar").hidden = view !== "add";
   put($("helpers-title"), title);
   $("helper-error").hidden = true;
   if (view === "main") drawHelpers();
+  sync();
+}
+// From adding someone or from their code to the list of helpers.
+function helperBack() {
+  if (!$("helpers-main").hidden) return false;
+  forgetCode();
+  helperView("main");
+  return true;
 }
 function helperFailed(e) {
   if (e.status === 401) { $("helpers").close(); return failed(e); }
@@ -323,8 +441,9 @@ $("code-copy").onclick = async () => {
   const copied = await navigator.clipboard.writeText(codeLink).then(() => true, () => false);
   put($("code-copy"), T(copied ? "คัดลอกแล้ว" : "คัดลอกไม่ได้ ให้สแกน QR หรือพิมพ์รหัสแทน"));
 };
-$("code-done").onclick = () => { forgetCode(); helperView("main"); };
-$("helpers").onclose = forgetCode;
+$("code-done").onclick = $("add-back").onclick = helperBack;
+$("helpers").onclose = () => { forgetCode(); sync(); };
+$("helpers").oncancel = (e) => helperBack() && e.preventDefault(); // Esc, and Android's back button
 
 function chooseKind(kind) {
   for (const k of ["wca", "code"]) {
@@ -341,7 +460,6 @@ $("helper-new").onclick = () => {
   chooseKind("wca");
   helperView("add", T("เพิ่มผู้ช่วยตรวจ"));
 };
-$("add-back").onclick = () => helperView("main");
 
 let typing;
 $("helper-q").oninput = () => {
@@ -362,15 +480,17 @@ $("helper-q").oninput = () => {
 $("helpers-open").onclick = () => {
   helperView("main");
   $("helpers").showModal();
+  sync();
 };
 $("helpers-close").onclick = () => $("helpers").close();
 
 const stamp = (t) => (t ? new Date(t + 7 * 36e5).toISOString().slice(0, 16).replace("T", " ") : "");
 $("export").onclick = () => {
-  const columns = [["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]].map(([name, width]) => [t(name), width]);
+  const columns = [["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ข้อมูลที่ไม่ตรง", 22], ["หมายเหตุ", 44], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]].map(([name, width]) => [t(name), width]);
   const rows = people.map((p) => [
     p.name, typedName(p, p.last), p.wca ? country(p.wca.countryIso2) : "", p.last?.email, p.last?.phone, stamp(p.last?.at), p.sent.length,
-    t(STATUS[p.status]), p.check?.by, stamp(p.check?.at),
+    t(STATUS[p.status]), p.check?.reasons.filter((r) => DETAILS[r]).map((r) => t(DETAILS[r])).join(", "),
+    p.check && remarks(p.check).filter(([, text]) => text).map(remarkText).join(" · "), p.check?.by, stamp(p.check?.at),
   ]);
   const url = URL.createObjectURL(xlsx(t("ผู้แข่งใหม่"), columns, rows));
   h("a", { href: url, download: `first-timers-${comp.id}.xlsx` }).click();
@@ -383,7 +503,9 @@ $("qr-open").onclick = () => {
   $("qr-name").textContent = comp.name;
   $("qr-link").textContent = link;
   $("qr").showModal();
+  sync();
 };
+$("qr").onclose = sync;
 $("qr-close").onclick = () => $("qr").close();
 $("qr-print").onclick = () => print();
 addEventListener("hashchange", () => location.hash.startsWith("#code=") && location.reload());

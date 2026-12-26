@@ -1,17 +1,29 @@
-import { $, api, dates, h, newcomers, thaiDay } from "./dom.js";
+import { $, api, dates, dayAfter, followBack, h, newcomers, thaiDay } from "./dom.js";
 import { T, put, say, t } from "./lang.js";
 
 const compId = new URLSearchParams(location.search).get("c");
 let comp, people = [], person, photo, preview;
 
+let step = "";
 const show = (id) => {
+  step = id;
   for (const el of document.querySelectorAll(".step")) el.hidden = el.id !== id;
+  const back = { step2: "กลับไปเลือกชื่อ", step3: "กลับไปถ่ายรูป" }[id];
+  $("change").hidden = !!back;
+  $("prev").hidden = !back;
+  put($("prev-to"), back && T(back));
   const n = { step1: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
   scrollTo(0, 0);
   $(id).querySelector("h1").focus();
   if (id === "step1") $("pick")?.scrollIntoView({ block: "center" }); // back from the photo
+  sync();
 };
+history.scrollRestoration = "manual"; // show() does it
+// The phone's back button does the same as the bar at the top.
+const goBack = () => show(step === "step3" ? "step2" : "step1");
+const sync = followBack(() => ({ step2: 1, step3: 2 }[step] ?? 0), goBack);
+$("prev").onclick = goBack;
 
 async function home() {
   $("home").hidden = false;
@@ -43,6 +55,8 @@ async function start() {
   if (comp.country_iso2 && comp.country_iso2 !== "TH") return home(); // the server refuses these
   $("form").hidden = false;
   $("comp").textContent = $("done-comp").textContent = comp.name;
+  $("later").hidden = !comp.end_date;
+  if (comp.end_date) put($("later-until"), T("แจ้งเจ้าหน้าที่ที่หน้างานก่อนลงแข่ง แล้วกลับมาส่งในหน้านี้ภายในวันที่ {date}", { date: () => dates(dayAfter(comp.end_date)) }));
   if (comp.start_date) put($("when"), () => dates(comp.start_date, comp.end_date));
   put(document.querySelector("title"), T("ยืนยันตัวตน – {name}", { name: comp.name }));
   const lastDay = comp.end_date && Date.parse(comp.end_date + "T00:00:00+07:00") + 2 * 864e5;
@@ -90,6 +104,8 @@ function photoFor(name) {
   $("docName").value = $("chosen-name").textContent = name;
   $("chosen").hidden = !name;
   $("name-field").hidden = !!name;
+  for (const radio of $("spelling").querySelectorAll("input")) radio.checked = false;
+  $("spelling-error").hidden = true;
   show("step2");
 }
 $("step1").onsubmit = (e) => {
@@ -127,6 +143,7 @@ function setPhoto(blob) {
   if (blob) $("preview").src = preview;
   $("preview").hidden = $("use").hidden = !blob;
   $("frame").hidden = !!blob;
+  $("later").hidden = !!blob || !comp.end_date;
   $("camera-label").hidden = !!blob;
   put($("library-text"), T(blob ? "เปลี่ยนรูป" : "เลือกจากคลังรูป"));
 }
@@ -148,6 +165,14 @@ $("step2").onsubmit = (e) => {
   if (photo) show("step3");
 };
 
+const spelling = () => $("spelling").querySelector(":checked")?.value;
+$("spelling").onchange = () => {
+  const wrong = spelling() === "wrong";
+  $("spelling-error").hidden = true;
+  $("name-field").hidden = !wrong;
+  if (wrong) $("docName").focus();
+  else $("docName").value = $("chosen-name").textContent;
+};
 const valid = (id) => {
   const el = $(id);
   const ok = el.value.trim() && (id !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
@@ -161,10 +186,14 @@ const problems = {
   offline: "ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง",
   too_many: "มีคนส่งพร้อมกันหลายคน รอ 1 นาทีแล้วกดส่งอีกครั้ง",
   closed: "งานนี้ปิดรับข้อมูลแล้ว กรุณาติดต่อเจ้าหน้าที่",
-  bad_photo: "รูปนี้ใช้ไม่ได้ กดย้อนกลับแล้วเลือกรูปใหม่",
+  bad_photo: "รูปนี้ใช้ไม่ได้ กด “กลับไปถ่ายรูป” ด้านบนแล้วเลือกรูปใหม่",
 };
 $("step3").onsubmit = async (e) => {
   e.preventDefault();
+  if (person && !spelling()) {
+    $("spelling-error").hidden = false;
+    return $("spelling").querySelector("input").focus();
+  }
   const wrong = ["docName", "email"].filter((id) => !valid(id));
   if (wrong.length) return $(wrong[0]).focus();
   const body = new FormData();
@@ -188,7 +217,6 @@ $("step3").onsubmit = async (e) => {
   }
 };
 
-for (const el of document.querySelectorAll(".back")) el.onclick = () => show(el.closest(".step").id === "step3" ? "step2" : "step1");
 $("change").onclick = (e) => {
   const unsent = photo && $("done").hidden;
   if (unsent && !confirm(t("รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม"))) e.preventDefault();

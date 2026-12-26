@@ -66,7 +66,7 @@ function competition(id, end = END, { rows = true } = {}) {
     db.prepare("INSERT INTO submissions (id, competition_id, wca_user_id, wca_name, doc_name, email, phone, photo_key, submitted_at) VALUES (?, ?, ?, 'Secret Name', 'Secret Name', 'secret@example.com', '', ?, 0)").run(sid, id, user, key);
     env.PHOTOS.keys.add(key);
   }
-  for (const person of ["u101", `s${id}-b`]) db.prepare("INSERT INTO checks VALUES (?, ?, 'ok', 0, 1, 'Secret Staff')").run(id, person);
+  for (const person of ["u101", `s${id}-b`]) db.prepare("INSERT INTO checks VALUES (?, ?, 'bad', 0, 1, 'Secret Staff', 'name', '{\"name\":\"Secret Remark\"}')").run(id, person);
   db.prepare("INSERT INTO helpers (competition_id, user_id, name, added_by_name, added_at) VALUES (?, 3, 'Secret Helper', 'Secret Staff', 0)").run(id);
   db.prepare("INSERT INTO birthdates VALUES (?, 101, '2011-01-11')").run(id);
 }
@@ -124,6 +124,19 @@ test("A8: the form and the notice promise what the job does", () => {
     const days = [...readFileSync(join(root, "public", page), "utf8").matchAll(/(\d+) วัน/g)].map((m) => m[1]);
     assert.deepEqual([...new Set(days)].sort(), ["30", "90"], page);
   }
+});
+
+test("A9: the text of a remark goes on day 22, even when nobody sent anything, and the reasons stay until day 82", async () => {
+  competition("Cube");
+  competition("Bare", END, { rows: false });
+  db.prepare("INSERT INTO checks VALUES ('Bare', 'u101', 'bad', 0, 1, 'Secret Staff', 'nodoc', '{\"note\":\"Secret Remark\"}')").run();
+  const kept = () => db.prepare("SELECT competition_id AS id, status, reasons, remark <> '' AS text FROM checks WHERE person_key = 'u101' ORDER BY id").all().map((r) => Object.values(r));
+  await job(21);
+  assert.deepEqual(kept(), [["Bare", "bad", "nodoc", 1], ["Cube", "bad", "name", 1]]);
+  await job(22);
+  assert.deepEqual(kept(), [["Bare", "bad", "nodoc", 0], ["Cube", "bad", "name", 0]]);
+  await job(82);
+  assert.deepEqual(kept(), []);
 });
 
 test("B1–B2: access that has run out goes without anyone signing in, the rest stays", async () => {

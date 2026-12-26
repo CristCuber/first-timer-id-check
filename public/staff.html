@@ -31,17 +31,27 @@
 
 <div id="app" hidden>
   <header>
-    <label for="comp">งานแข่ง</label>
-    <select id="comp"></select>
-    <button id="qr-open" type="button">QR ของงานนี้</button>
-    <button id="helpers-open" type="button" hidden>ผู้ช่วยตรวจ</button>
-    <button id="export" type="button" hidden>ดาวน์โหลด Excel</button>
+    <b class="site">ตรวจเอกสารผู้แข่งใหม่</b>
     <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
-    <span class="me"><span id="me"></span> <button id="logout" type="button">ออกจากระบบ</button></span>
+    <button id="account" type="button" popovertarget="account-menu"><span id="me"></span></button>
+    <div id="account-menu" popover>
+      <p class="small">เข้าสู่ระบบในชื่อ</p>
+      <p id="menu-name"></p>
+      <button id="logout" type="button">ออกจากระบบ</button>
+    </div>
   </header>
   <p id="problem" class="error" role="alert" hidden></p>
   <div id="desk">
     <main>
+      <div class="job">
+        <p id="job-name"></p>
+        <label id="switch" hidden><span>เปลี่ยนงาน</span><select id="comp"></select></label>
+        <div class="actions">
+          <button id="qr-open" type="button">QR ของงานนี้</button>
+          <button id="helpers-open" type="button" hidden>ผู้ช่วยตรวจ</button>
+          <button id="export" type="button" hidden>ดาวน์โหลด Excel</button>
+        </div>
+      </div>
       <h1 id="left"></h1>
       <p id="facts" class="small"></p>
       <div id="tabs" role="group" aria-label="กรองตามสถานะ"></div>
@@ -66,6 +76,7 @@
 </dialog>
 
 <dialog id="helpers" aria-labelledby="helpers-title">
+  <div id="add-bar" class="backbar" hidden><button id="add-back" type="button"><span aria-hidden="true">‹</span><span>กลับไปที่ผู้ช่วยตรวจ</span></button></div>
   <h2 id="helpers-title" tabindex="-1"></h2>
   <p id="helper-error" class="error" role="alert" hidden></p>
   <section id="helpers-main">
@@ -91,7 +102,6 @@
       <button id="helper-make" class="btn">สร้างรหัส</button>
       <p class="note">ผู้ช่วยจะเห็นรูปเอกสารและวันเกิดของผู้แข่ง ให้รหัสเฉพาะคนที่คุณรู้จัก</p>
     </form>
-    <button id="add-back" type="button" class="btn plain">กลับ</button>
   </section>
   <section id="helpers-code" hidden>
     <img id="code-qr" alt="QR ให้ผู้ช่วยสแกนเพื่อเข้าสู่ระบบ">

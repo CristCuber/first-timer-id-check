@@ -101,10 +101,44 @@ test("staff see and check only the competitions they manage", async () => {
   assert.equal((await mark(outsider, { person: "u101", status: "ok" })).status, 403);
   assert.equal((await mark(staff, { person: "u101", status: "ok" }, { Origin: "https://evil.example" })).status, 403);
   assert.equal((await mark(staff, { person: "u101", status: "maybe" })).status, 400);
-  assert.equal((await mark(staff, { person: "u101", status: "bad" })).status, 200);
+  assert.equal((await mark(staff, { person: "u101", status: "bad", reasons: ["name"] })).status, 200);
   assert.equal((await mark(staff, { person: "u101", status: "ok" })).status, 200);
   const [check] = (await (await staff("/api/staff/competitions/TestCubeOpen")).json()).checks;
   assert.deepEqual([check.person, check.status, check.by], ["u101", "ok", "Test Delegate"]);
+});
+
+test("a result says what did not match, and has a remark", async () => {
+  const staff = await signIn("delegate");
+  await staff("/api/staff/me");
+  const at = "/api/staff/competitions/TestCubeOpen";
+  const mark = (body) => staff(at + "/checks", { method: "PUT", body: JSON.stringify({ person: "u104", ...body }) });
+  const saved = async () => (await (await staff(at)).json()).checks.find((c) => c.person === "u104");
+
+  for (const [body, error] of [
+    [{ status: "bad" }, "bad_reasons"], [{ status: "bad", reasons: [] }, "bad_reasons"], [{ status: "bad", reasons: "name" }, "bad_reasons"], [{ status: "bad", reasons: null }, "bad_reasons"],
+    [{ status: "bad", reasons: ["gender"] }, "bad_reasons"], [{ status: "bad", reasons: ["name", "name"] }, "bad_reasons"], [{ status: "bad", reasons: ["nodoc", "name"] }, "bad_reasons"],
+    [{ status: "ok", reasons: ["name"] }, "bad_reasons"],
+    [{ status: "bad", reasons: ["other"] }, "bad_remark"], [{ status: "bad", reasons: ["other"], remark: { other: " " } }, "bad_remark"],
+    [{ status: "bad", reasons: ["name"], remark: { name: "x".repeat(201) } }, "bad_remark"], [{ status: "ok", remark: { note: 5 } }, "bad_remark"],
+  ]) {
+    const res = await mark(body);
+    assert.deepEqual([res.status, (await res.json()).error], [400, error], JSON.stringify(body).slice(0, 80));
+  }
+  assert.equal(await saved(), undefined);
+
+  // Only the text of what is ticked is kept.
+  assert.equal((await mark({ status: "bad", reasons: ["birthdate", "other"], remark: { birthdate: "  4 เมษายน   2015 ", other: "<b>\"x\"</b>", name: "not ticked" } })).status, 200);
+  let check = await saved();
+  assert.deepEqual([check.status, check.reasons, check.remark], ["bad", ["birthdate", "other"], { birthdate: "4 เมษายน 2015", other: "<b>\"x\"</b>" }]);
+  assert.equal((await mark({ status: "bad", reasons: ["nodoc"], remark: { note: "ลืมบัตร" } })).status, 200);
+  check = await saved();
+  assert.deepEqual([check.status, check.reasons, check.remark], ["bad", ["nodoc"], { note: "ลืมบัตร" }]);
+  // A new result leaves nothing of the one before.
+  assert.equal((await mark({ status: "ok" })).status, 200);
+  check = await saved();
+  assert.deepEqual([check.status, check.reasons, check.remark], ["ok", [], {}]);
+  assert.equal((await mark({ status: null })).status, 200);
+  assert.equal(await saved(), undefined);
 });
 
 test("a login that was not started here is refused", async () => {

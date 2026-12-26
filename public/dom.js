@@ -46,6 +46,34 @@ export function dates(start, end = start) {
   return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${tail}` : `${a.getUTCDate()} ${month(a)} – ${tail}`;
 }
 
+// The phone's back button closes one thing at a time before it leaves the page.
+// depth() says how many things are open, back() closes the last one, and the
+// browser's history gets one entry for each. Call what this returns after every
+// change.
+export function followBack(depth, back) {
+  const at = () => history.state?.depth ?? 0;
+  let closing = false, going = false;
+  function sync() {
+    if (closing || going) return;
+    for (let d = at(); d < depth();) history.pushState({ depth: ++d }, "");
+    if (at() > depth()) {
+      going = true; // until popstate: a second go() would leave the page
+      history.go(depth() - at());
+    }
+  }
+  addEventListener("popstate", () => {
+    if (!going) {
+      closing = true;
+      while (depth() > at()) back();
+      closing = false;
+    }
+    going = false;
+    sync();
+  });
+  return sync;
+}
+
+export const dayAfter = (d) => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 export const thaiDay = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
 
 // People with no WCA ID yet whose registration is accepted.

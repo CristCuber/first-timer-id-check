@@ -97,7 +97,7 @@ export async function desk(request, env, id) {
     env.DB.prepare(
       `SELECT id, wca_user_id AS userId, wca_name AS wcaName, doc_name AS docName${contact}, submitted_at AS at FROM submissions WHERE competition_id = ? ORDER BY submitted_at DESC`,
     ).bind(id),
-    env.DB.prepare("SELECT person_key AS person, status, checked_at AS at, checked_by_name AS by FROM checks WHERE competition_id = ?").bind(id),
+    env.DB.prepare("SELECT person_key AS person, status, reasons, remark, checked_at AS at, checked_by_name AS by FROM checks WHERE competition_id = ?").bind(id),
     manager
       ? env.DB.prepare("SELECT user_id AS userId, name, wca_id AS wcaId, added_by_name AS by, code_expires_at AS codeUntil, signed_in_at AS signedIn FROM helpers WHERE competition_id = ? ORDER BY name").bind(id)
       : env.DB.prepare("SELECT wca_user_id AS userId, birthdate FROM birthdates WHERE competition_id = ?").bind(id),
@@ -106,7 +106,7 @@ export async function desk(request, env, id) {
     manager,
     deletedOn: deleteOn(comp.end_date),
     submissions: submissions.results,
-    checks: checks.results,
+    checks: checks.results.map((c) => ({ ...c, reasons: c.reasons ? c.reasons.split(",") : [], remark: c.remark ? JSON.parse(c.remark) : {} })),
     [manager ? "helpers" : "birthdates"]: extra.results,
   });
 }
@@ -129,16 +129,34 @@ export async function photo(request, env, submissionId) {
   });
 }
 
+// What did not match, and the text about it. "Does not match" needs a reason:
+// some of the details, or that the person had no document with them.
+const DETAILS = ["name", "country", "birthdate", "other"];
+const MAX_REMARK = 200;
+function readRemark(status, reasons = [], remark = {}) {
+  const known = Array.isArray(reasons) && (reasons.length === 1 && reasons[0] === "nodoc" || reasons.every((r) => DETAILS.includes(r)));
+  if (!known || new Set(reasons).size !== reasons.length || (status === "bad") !== !!reasons.length) throw new HttpError(400, "bad_reasons");
+  const texts = {};
+  for (const key of [...reasons.filter((r) => r !== "nodoc"), "note"]) {
+    const value = remark?.[key] ?? "";
+    if (typeof value !== "string") throw new HttpError(400, "bad_remark");
+    const text = value.normalize("NFC").replace(/\s+/g, " ").trim();
+    if (text.length > MAX_REMARK || (key === "other" && !text)) throw new HttpError(400, "bad_remark");
+    if (text) texts[key] = text;
+  }
+  return [reasons.join(","), Object.keys(texts).length ? JSON.stringify(texts) : ""];
+}
+
 export async function check(request, env, id) {
   const session = await requireAccess(request, env, id);
-  const { person, status } = await request.json().catch(() => ({}));
+  const { person, status, reasons, remark } = await request.json().catch(() => ({}));
   if (typeof person !== "string" || !/^(u\d{1,12}|s[0-9a-f-]{36})$/.test(person)) throw new HttpError(400, "bad_person");
   if (status === null) {
     await env.DB.prepare("DELETE FROM checks WHERE competition_id = ? AND person_key = ?").bind(id, person).run();
   } else if (status === "ok" || status === "bad") {
     await env.DB.prepare(
-      "INSERT INTO checks (competition_id, person_key, status, checked_at, checked_by_id, checked_by_name) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (competition_id, person_key) DO UPDATE SET status = ?3, checked_at = ?4, checked_by_id = ?5, checked_by_name = ?6",
-    ).bind(id, person, status, Date.now(), session.id, session.name).run();
+      "INSERT INTO checks (competition_id, person_key, status, checked_at, checked_by_id, checked_by_name, reasons, remark) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (competition_id, person_key) DO UPDATE SET status = ?3, checked_at = ?4, checked_by_id = ?5, checked_by_name = ?6, reasons = ?7, remark = ?8",
+    ).bind(id, person, status, Date.now(), session.id, session.name, ...readRemark(status, reasons, remark)).run();
   } else throw new HttpError(400, "bad_status");
   return json({ ok: true });
 }

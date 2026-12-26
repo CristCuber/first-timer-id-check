@@ -23,8 +23,12 @@
 </section>
 
 <div id="form" hidden>
+  <div class="backbar">
+    <a id="change" href="/"><span aria-hidden="true">‹</span><span>เลือกงานใหม่</span></a>
+    <button id="prev" type="button" hidden><span aria-hidden="true">‹</span><span id="prev-to"></span></button>
+    <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
+  </div>
   <header>
-    <div class="top"><a id="change" href="/"><span aria-hidden="true">‹</span> <span>เลือกงานใหม่</span></a><div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div></div>
     <p id="when" class="when"></p>
     <p id="comp" class="comp"></p>
     <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -32,7 +36,7 @@
 
   <section id="closed" class="step" hidden>
     <h1>งานนี้ปิดรับข้อมูลแล้ว</h1>
-    <p>ถ้ายังไม่ได้ยืนยันตัวตน กรุณาติดต่อเจ้าหน้าที่ที่หน้างาน</p>
+    <p>ถ้ายังไม่ได้ส่งเอกสาร กรุณาติดต่อ Delegate ของงานนี้ทางอีเมล</p>
     <div class="foot"><a class="btn" href="/">ดูงานอื่น</a></div>
   </section>
 
@@ -50,7 +54,7 @@
 
   <form id="step2" class="step" hidden novalidate>
     <h1 tabindex="-1">ถ่ายรูปเอกสาร</h1>
-    <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ</p>
+    <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตรได้</p>
     <p>ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก</p>
     <div id="frame" class="frame">วางเอกสารให้เต็มกรอบ</div>
     <img id="preview" alt="รูปเอกสารที่เลือก" hidden>
@@ -63,24 +67,33 @@
     <div>
       <p><b>ต้องอ่านออกทั้ง 3 อย่าง</b></p>
       <ul>
-        <li>ชื่อ-นามสกุลภาษาอังกฤษ</li>
+        <li>ชื่อ-นามสกุล (ภาษาอังกฤษ ถ้ามี)</li>
         <li>สัญชาติ</li>
         <li>วันเดือนปีเกิด</li>
       </ul>
     </div>
+    <div id="later" class="note"><p><b>ยังไม่มีเอกสารตอนนี้</b></p><p id="later-until"></p></div>
     <div class="foot">
       <button id="use" class="btn" hidden>อ่านออกครบ ใช้รูปนี้</button>
       <label id="camera-label" class="btn">ถ่ายรูป<input id="camera" type="file" accept="image/*" capture="environment"></label>
       <label class="btn plain"><span id="library-text">เลือกจากคลังรูป</span><input id="library" type="file" accept="image/*"></label>
-      <button type="button" class="back btn plain">ย้อนกลับ</button>
     </div>
   </form>
 
   <form id="step3" class="step" hidden novalidate>
     <h1 tabindex="-1">ตรวจข้อมูลแล้วส่ง</h1>
-    <div id="chosen" class="chosen" hidden><p class="small">ส่งข้อมูลของ</p><p id="chosen-name" class="who"></p></div>
+    <div id="chosen" hidden>
+      <div class="chosen"><p class="small">ชื่อที่จะแสดงใน WCA</p><p id="chosen-name" class="who"></p></div>
+      <fieldset id="spelling" aria-describedby="spelling-error">
+        <legend>ชื่อนี้สะกดถูกต้องทุกตัวอักษรไหม</legend>
+        <p class="small">ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองเป็นคนยืนยัน</p>
+        <label><input type="radio" name="spelling" value="right"> <span>ถูกต้อง</span></label>
+        <label><input type="radio" name="spelling" value="wrong"> <span>ไม่ถูกต้อง ขอแก้</span></label>
+        <p id="spelling-error" class="bad" hidden>กรุณายืนยันตัวสะกดก่อนส่ง</p>
+      </fieldset>
+    </div>
     <div id="name-field" class="field">
-      <label for="docName">ชื่อ-นามสกุลภาษาอังกฤษ ตามเอกสาร</label>
+      <label for="docName">ชื่อ-นามสกุลภาษาอังกฤษที่ถูกต้อง</label>
       <input id="docName" autocomplete="name" maxlength="200" aria-describedby="docName-error">
       <p id="docName-error" class="bad" hidden>กรุณากรอกชื่อ-นามสกุล</p>
     </div>
@@ -101,7 +114,6 @@
     <p id="send-error" class="error" role="alert" hidden></p>
     <div class="foot">
       <button id="send" class="btn">ส่งข้อมูล</button>
-      <button type="button" class="back btn plain">ย้อนกลับ</button>
     </div>
   </form>
 
