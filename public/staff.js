@@ -159,23 +159,32 @@ function build() {
   drawPanel();
 }
 
+// Replaces what is in an element. The keyboard and the screen reader stay at the
+// button they were on, or go to the heading when that is gone.
+function redraw(box, ...children) {
+  const was = box.contains(document.activeElement) && document.activeElement;
+  box.replaceChildren(...children);
+  if (!was) return;
+  const sign = (el) => el.id || el.dataset.key || el.textContent;
+  const same = sign(was) && [...box.querySelectorAll(was.tagName)].find((el) => sign(el) === sign(was));
+  (same || box.querySelector("h2"))?.focus({ preventScroll: true });
+}
+
 function draw() {
   const count = (s) => people.filter((p) => p.status === s).length;
   const [waiting, unsent, ok] = ["wait", "unsent", "ok"].map(count);
   put($("left"), T(!people.length ? "งานนี้ยังไม่มีผู้แข่งใหม่" : waiting ? "รอตรวจ {n} คน" : ok === people.length ? "ตรวจครบทุกคนแล้ว" : "ตอนนี้ไม่มีคนรอตรวจ", { n: waiting }));
   const { length: n } = people, { deletedOn } = data;
   const gone = deletedOn > thaiDay() ? "รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date}" : "ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date}";
-  put($("facts"), () => [
-    n && t("ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน", { unsent, follow: n - waiting - unsent - ok, ok, n }),
-    t(gone, { date: dates(deletedOn) }),
-  ].filter(Boolean).join("\n"));
-  $("tabs").replaceChildren(...[["all", "ทั้งหมด"], ...Object.entries(STATUS)].map(([k, label]) =>
-    h("button", { type: "button", "aria-pressed": String(filter === k), onclick: () => { filter = k; draw(); } }, () => `${t(label)} ${k === "all" ? n : count(k)}`)));
+  put($("facts"), n && T("ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน", { unsent, follow: n - waiting - unsent - ok, ok, n }));
+  put($("gone"), T(gone, { date: () => dates(deletedOn) }));
+  redraw($("tabs"), ...[["all", "ทั้งหมด"], ...Object.entries(STATUS)].map(([k, label]) =>
+    h("button", { type: "button", "data-key": k, "aria-pressed": String(filter === k), onclick: () => { filter = k; draw(); } }, () => `${t(label)} ${k === "all" ? n : count(k)}`)));
   const q = $("q").value.trim().toLowerCase();
   const rows = people.filter((p) => (filter === "all" || p.status === filter) && (p.name + " " + (p.last?.docName ?? "")).toLowerCase().includes(q));
-  $("rows").replaceChildren(...rows.map((p) =>
+  redraw($("rows"), ...rows.map((p) =>
     h(p === open ? "tr.on" : "tr",
-      h("th", { scope: "row" }, h("button", { type: "button", onclick: () => openPerson(p) }, p.name), !p.wca && h("div.small", T("ไม่อยู่ในรายชื่อของ WCA")),
+      h("th", { scope: "row" }, h("button", { type: "button", "data-key": p.key, onclick: () => openPerson(p) }, p.name), !p.wca && h("div.small", T("ไม่อยู่ในรายชื่อของ WCA")),
         ["bad", "nodoc"].includes(p.status) && whyText(p.check) && h("div.small.why", () => whyText(p.check))),
       h("td", p.last ? () => when(p.last.at) : "–"),
       h("td", h(`span.chip.${p.status}`, T(STATUS[p.status]))))));
@@ -188,6 +197,7 @@ function openPerson(p) {
   const written = draft && (draft.reasons.size || Object.values(draft.remark).some((text) => text.trim()));
   if (written) drafts.set(open.key, draft);
   document.activeElement?.blur(); // or drawPanel() would wait for the typing to end
+  const from = open;
   open = p;
   if (p) $("saved").hidden = true; // it would cover the buttons
   draft = drafts.get(p?.key) ?? null;
@@ -195,8 +205,21 @@ function openPerson(p) {
   draw();
   drawPanel();
   $("panel").scrollTop = 0;
+  if (p) toHeading();
+  else if (from) {
+    const row = $("rows").querySelector(`[data-key="${from.key}"]`);
+    if (row) row.focus();
+    else $("left").focus({ preventScroll: true }); // the filter hides them now
+  }
   sync();
 }
+const toHeading = () => $("panel").querySelector("h2")?.focus({ preventScroll: true });
+// On a phone the person covers the list, so nothing in the list can be reached.
+const phone = matchMedia("(max-width: 960px)");
+function cover() {
+  for (const el of document.querySelectorAll("#app > header, #desk > main")) el.inert = !!open && phone.matches;
+}
+phone.onchange = cover;
 const toList = () => openPerson(null);
 
 // What did not match and what was written about it, as [detail, text]. The text
@@ -218,15 +241,17 @@ function drawPanel() {
   // Someone is typing. A new document is shown all the same.
   if (draft && document.activeElement?.closest(".draft") && draft.sent === p.sent.length) return;
   $("panel").hidden = !p;
+  cover();
   if (!p) return $("panel").replaceChildren();
   const fix = p.status === "bad" && data.manager; // helpers cannot change anything on WCA
   const s = p.sent[version];
   const differs = s && p.wca && plain(s.docName) !== plain(p.name);
-  const typed = s && [[T("ชื่อตามเอกสาร"), typedName(p, s), differs], [T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]];
-  $("panel").replaceChildren(
+  const typed = s && typedName(p, s);
+  const contact = s && [[T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]];
+  redraw($("panel"),
     ...[
       h("div.backbar", { id: "close" }, h("button", { type: "button", onclick: toList }, h("span", { "aria-hidden": "true" }, "‹"), h("span", T("กลับไปที่รายชื่อ")))),
-      h("div", h("h2", p.name), h(`span.chip.${p.status}`, T(STATUS[p.status])),
+      h("div", h("h2", { tabIndex: -1 }, p.name), h(`span.chip.${p.status}`, T(STATUS[p.status])),
         p.check && h("span.small", () => " " + t("โดย {name} {when}", { name: p.check.by, when: when(p.check.at) }))),
       p.check && !!remarks(p.check).length && h("div.remark", h("p.small", T(p.status === "wait" ? "หมายเหตุก่อนส่งเอกสารใหม่" : "หมายเหตุ")),
         remarks(p.check).map(([detail, text]) => h("p", detail && h("b", detail), detail && text ? ": " : "", text))),
@@ -235,8 +260,8 @@ function drawPanel() {
       s && h("a.photo", { href: `/api/staff/photos/${s.id}`, target: "_blank", rel: "noopener" }, h("img", { src: `/api/staff/photos/${s.id}`, alt: T("รูปเอกสาร กดเพื่อดูขนาดเต็ม") })),
       p.wca && draft?.kind !== "bad" && h("div", h("p.small", T("ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร")),
         facts([[T("ชื่อ"), p.name], [T("สัญชาติ"), () => country(p.wca.countryIso2)], [T("วันเกิด"), p.wca.birthdate ? () => birthday(p.wca.birthdate) : T("ถาม Delegate หรือผู้จัด")]])),
-      typed?.some((r) => r[1]) && h("div", h("p.small", T("ข้อมูลที่ผู้แข่งกรอก")),
-        facts(typed),
+      typed && h("div", h("p.small", T("ข้อมูลที่ผู้แข่งกรอก")),
+        facts([[T("ชื่อตามเอกสาร"), typed, differs]]),
         differs && h("p.small", T("ชื่อที่กรอกไม่ตรงกับชื่อใน WCA"))),
       !p.wca && h("p", T("คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง")),
       !s && h("p", T("ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย")),
@@ -248,6 +273,7 @@ function drawPanel() {
         p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(p.status, p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
         p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("ยกเลิกผลตรวจ")),
       ]),
+      contact?.some((r) => r[1]) && h("div", h("p.small", T("ติดต่อผู้แข่ง")), facts(contact)),
       h("button.guide-link", { type: "button", onclick: () => openGuide("checker") }, T("วิธีตรวจเอกสาร")),
     ].filter(Boolean),
   );
@@ -267,12 +293,18 @@ function cancelDraft() {
   document.activeElement?.blur();
   draft = null;
   drawPanel();
+  toHeading();
 }
 function saveDraft(p) {
   const { kind, reasons, remark } = draft;
-  const wrong = kind !== "bad" ? "" : !reasons.size ? "เลือกอย่างน้อย 1 ข้อ" : reasons.has("other") && !remark.other?.trim() ? "เขียนว่าต้องแก้อะไร" : "";
-  say("draft-error", wrong);
-  if (!wrong) mark(p, kind === "ok" ? "ok" : "bad", kind === "nodoc" ? ["nodoc"] : [...reasons], remark);
+  const none = kind === "bad" && !reasons.size;
+  say("draft-error", none && "เลือกอย่างน้อย 1 ข้อ");
+  const empty = kind === "bad" && reasons.has("other") && !remark.other?.trim();
+  if (empty) {
+    otherWrong(true);
+    return $("draft-other").focus();
+  }
+  if (!none) mark(p, kind === "ok" ? "ok" : "bad", kind === "nodoc" ? ["nodoc"] : [...reasons], remark);
 }
 
 const optional = () => h("span.small", T("(ไม่บังคับ)"));
@@ -293,12 +325,21 @@ function draftForm(p) {
       h("button.btn.plain", { type: "button", onclick: cancelDraft }, T("ยกเลิก")),
       h("button.btn", T(kind === "nodoc" ? "ยืนยันแล้ว" : "บันทึก"))));
 }
+function otherWrong(wrong) {
+  $("draft-other").setAttribute("aria-invalid", String(wrong));
+  $("other-error").hidden = !wrong;
+}
 // One of WCA's details, with a checkbox and room for what the document says.
 function detailRow(p, key) {
   const now = { name: p.name, country: p.wca && (() => country(p.wca.countryIso2)), birthdate: p.wca?.birthdate && (() => birthday(p.wca.birthdate)) }[key];
   const input = h("input", { type: "text", autocomplete: "off", ...field(key) });
+  if (key === "other") {
+    input.setAttribute("aria-describedby", "other-error");
+    input.addEventListener("input", () => otherWrong(false));
+  }
   const more = h("div.more", { hidden: !draft.reasons.has(key) },
-    h("label", { htmlFor: input.id }, T(key === "other" ? "ต้องแก้อะไร" : "ในเอกสารเป็น"), " ", key !== "other" && optional()), input);
+    h("label", { htmlFor: input.id }, T(key === "other" ? "ต้องแก้อะไร" : "ในเอกสารเป็น"), " ", key !== "other" && optional()), input,
+    key === "other" && h("p.wrong", { id: "other-error", hidden: true }, T("เขียนว่าต้องแก้อะไร")));
   const tick = (e) => {
     draft.reasons[e.target.checked ? "add" : "delete"](key);
     say("draft-error", "");
@@ -352,9 +393,11 @@ async function mark(p, status, reasons = [], remark = {}) {
     drafts.delete(p.key);
     draft = null;
     await refresh();
-    if (!status || $("app").hidden) return;
+    if ($("app").hidden) return;
+    if (document.activeElement === document.body) toHeading(); // the button is gone
+    if (!status) return;
     // On a phone the person covers the list, and the next one is waiting.
-    if (open?.key === p.key && matchMedia("(max-width: 960px)").matches) toList();
+    if (open?.key === p.key && phone.matches) toList();
     const now = STATUS[reasons.includes("nodoc") ? "nodoc" : status];
     // After a new document the old result cannot come back: it would count as newer.
     const undo = p.check && p.status === "wait" ? null : undoCheck(comp, p);

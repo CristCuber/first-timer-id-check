@@ -29,19 +29,23 @@
     <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
   </div>
   <header>
-    <p id="when" class="when"></p>
+    <div class="line"><p id="when" class="when"></p><p id="step-no" class="when"></p></div>
     <p id="comp" class="comp"></p>
     <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
   </header>
 
   <section id="closed" class="step" hidden>
-    <h1>งานนี้ปิดรับข้อมูลแล้ว</h1>
+    <h1 tabindex="-1">งานนี้ปิดรับข้อมูลแล้ว</h1>
     <p>ถ้ายังไม่ได้ส่งเอกสาร กรุณาติดต่อ Delegate ของงานนี้ทางอีเมล</p>
-    <div class="foot"><a class="btn" href="/">ดูงานอื่น</a></div>
+    <p>ดูว่าใครเป็น Delegate ได้ในหน้างานของ WCA</p>
+    <div class="foot">
+      <a id="wca-page" class="btn" target="_blank" rel="noopener">เปิดหน้างานใน WCA</a>
+      <a class="btn plain" href="/">ดูงานอื่น</a>
+    </div>
   </section>
 
   <form id="step1" class="step" hidden novalidate>
-    <h1 tabindex="-1">คุณคือใคร</h1>
+    <h1 tabindex="-1" aria-describedby="step-no">คุณคือใคร</h1>
     <div class="field">
       <label for="q">ค้นหาชื่อภาษาอังกฤษ</label>
       <input id="q" type="search" autocomplete="off" placeholder="ชื่อที่ใช้สมัครใน WCA">
@@ -55,7 +59,8 @@
   <form id="step2" class="step" hidden novalidate>
     <p id="photo-error" class="error" role="alert" hidden></p>
     <div id="shoot" class="part">
-      <h1 tabindex="-1">ถ่ายรูปเอกสาร</h1>
+      <p id="kept" class="note" role="status" hidden></p>
+      <h1 tabindex="-1" aria-describedby="step-no">ถ่ายรูปเอกสาร</h1>
       <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตรได้</p>
       <p><b>ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย</b></p>
       <label class="shoot"><span class="btn">ถ่ายรูป</span><span class="small">วางเอกสารให้เต็มกรอบ</span><input id="camera" type="file" accept="image/*" capture="environment"></label>
@@ -72,7 +77,7 @@
       <div class="small"><p>ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก</p><p>รูปจะถูกลบภายใน 30 วันหลังจบงาน</p></div>
     </div>
     <div id="look" class="part" hidden>
-      <h1 tabindex="-1">อ่านออกครบไหม</h1>
+      <h1 tabindex="-1" aria-describedby="step-no">อ่านออกครบไหม</h1>
       <img id="preview" alt="รูปเอกสารที่เลือก">
       <ul class="need" aria-label="ต้องอ่านออกทั้ง 3 อย่าง"><li>ชื่อ-นามสกุล</li><li>สัญชาติ</li><li>วันเดือนปีเกิด</li></ul>
       <button class="btn">อ่านออกครบ ใช้รูปนี้</button>
@@ -84,7 +89,7 @@
   </form>
 
   <form id="step3" class="step" hidden novalidate>
-    <h1 tabindex="-1">ตรวจข้อมูลแล้วส่ง</h1>
+    <h1 tabindex="-1" aria-describedby="step-no">ตรวจข้อมูลแล้วส่ง</h1>
     <div id="chosen" hidden>
       <div class="chosen"><p class="small">ชื่อที่จะแสดงใน WCA</p><p id="chosen-name" class="who"></p></div>
       <fieldset id="spelling" aria-describedby="spelling-error">

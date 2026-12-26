@@ -14,16 +14,65 @@ const show = (id) => {
   put($("prev-to"), back && T(back));
   const n = { step1: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
+  put($("step-no"), n && id !== "done" ? T("ขั้นที่ {n} จาก 3", { n }) : null);
   scrollTo(0, 0);
   [...$(id).querySelectorAll("h1")].find((el) => el.checkVisibility()).focus(); // the second step has two
   if (id === "step1") $("pick")?.scrollIntoView({ block: "center" }); // back from the photo
+  if (id === "step2" || id === "step3") keep();
+  else if (id !== "step1") forget();
   sync();
 };
 history.scrollRestoration = "manual"; // show() does it
 // The phone's back button does the same as the bar at the top.
-const goBack = () => show(step === "step3" ? "step2" : "step1");
+const goBack = () => {
+  if (step === "step2") forget(); // someone else may be next
+  show(step === "step3" ? "step2" : "step1");
+};
 const sync = followBack(() => ({ step2: 1, step3: 2 }[step] ?? 0), goBack);
 $("prev").onclick = goBack;
+
+// A reload, or a phone that drops the page while its camera is open, must not
+// lose what was typed. It stays in this tab's own storage until it is sent, and
+// is not filled in again after half an hour. The photo is never kept there.
+const FIELDS = ["docName", "email", "phone"], KEEP = 30 * 60_000;
+function keep() {
+  const typed = Object.fromEntries(FIELDS.map((id) => [id, $(id).value]));
+  if (!person && !FIELDS.some((id) => typed[id].trim())) return forget();
+  try {
+    sessionStorage.setItem("form", JSON.stringify({
+      comp: compId, at: Date.now(), typed, spelling: spelling(),
+      person: person && { wcaUserId: person.wcaUserId, name: person.name },
+    }));
+  } catch { /* storage is blocked: a reload starts over */ }
+}
+function forget() {
+  try { sessionStorage.removeItem("form"); } catch { /* nothing was kept */ }
+}
+function kept() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("form"));
+    if (saved?.comp === compId && Date.now() - saved.at < KEEP) return saved;
+  } catch { /* the same as nothing kept */ }
+  forget();
+}
+function restore(saved) {
+  if (!saved || step !== "step1" || person) return;
+  if (saved.person) {
+    // WCA's list may have changed. Without the list, trust what was kept.
+    person = people.length ? people.find((p) => p.wcaUserId === saved.person.wcaUserId) : saved.person;
+    if (!person) return forget();
+    list();
+  }
+  photoFor(person ? plainName(person) : "");
+  if (saved.spelling) $("spelling").querySelector(`[value=${saved.spelling}]`).checked = true;
+  $("name-field").hidden = !!person && saved.spelling !== "wrong";
+  for (const id of FIELDS) $(id).value = saved.typed[id];
+  keep();
+  const name = $("docName").value.trim();
+  put($("kept"), name ? T("เก็บข้อมูลของ {name} ไว้ให้แล้ว เหลือแค่ถ่ายรูป", { name }) : T("เก็บข้อมูลที่กรอกไว้ให้แล้ว เหลือแค่ถ่ายรูป"));
+  $("kept").hidden = false;
+}
+$("step3").addEventListener("input", keep);
 
 async function home() {
   $("home").hidden = false;
@@ -54,6 +103,7 @@ async function start() {
   }
   if (comp.country_iso2 && comp.country_iso2 !== "TH") return home(); // the server refuses these
   $("form").hidden = false;
+  $("wca-page").href = `https://www.worldcubeassociation.org/competitions/${comp.id}`;
   $("comp").textContent = $("done-comp").textContent = comp.name;
   $("later").hidden = !comp.end_date;
   if (comp.end_date) put($("later-until"), T("แจ้งเจ้าหน้าที่ที่หน้างานก่อนลงแข่ง แล้วกลับมาส่งในหน้านี้ภายในวันที่ {date}", { date: () => dates(dayAfter(comp.end_date)) }));
@@ -69,12 +119,13 @@ async function start() {
     say("people-note", "โหลดรายชื่อจาก WCA ไม่ได้ กด “ไม่พบชื่อของฉัน” เพื่อกรอกชื่อเองได้เลย");
   }
   list();
+  restore(kept());
 }
 
 function list() {
   const q = $("q").value.trim().toLowerCase();
   const found = people.filter((p) => p.name.toLowerCase().includes(q));
-  if (person && !found.includes(person)) person = undefined;
+  if (person && people.length && !found.includes(person)) person = undefined;
   $("people").replaceChildren(
     ...found.map((p) => h("div.person", h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name))),
     ...(people.length && !found.length ? [h("p", T("ไม่มีชื่อที่ตรงกับคำค้น"))] : []),
@@ -99,20 +150,22 @@ function choose(p, row) {
 }
 $("q").oninput = list;
 
+// "Somchai Jaidee (สมชาย ใจดี)" is how WCA writes a name with its local form.
+const plainName = (p) => p.name.replace(/\s*\(.*\)\s*$/, "");
+
 // Someone who chose a name has said who they are. Only the others type it.
 function photoFor(name) {
   $("docName").value = $("chosen-name").textContent = name;
   $("chosen").hidden = !name;
   $("name-field").hidden = !!name;
   for (const radio of $("spelling").querySelectorAll("input")) radio.checked = false;
-  $("spelling-error").hidden = true;
+  $("spelling-error").hidden = $("kept").hidden = true;
   show("step2");
 }
 $("step1").onsubmit = (e) => {
   e.preventDefault();
   if (!person) return;
-  // "Somchai Jaidee (สมชาย ใจดี)" is how WCA writes a name with its local form.
-  photoFor(person.name.replace(/\s*\(.*\)\s*$/, ""));
+  photoFor(plainName(person));
 };
 for (const el of document.querySelectorAll(".manual")) {
   el.onclick = () => {
@@ -189,12 +242,15 @@ const problems = {
 };
 $("step3").onsubmit = async (e) => {
   e.preventDefault();
-  if (person && !spelling()) {
-    $("spelling-error").hidden = false;
-    return $("spelling").querySelector("input").focus();
+  // Everything that is wrong shows at once, and the page goes to the first.
+  const unsure = person && !spelling();
+  $("spelling-error").hidden = !unsure;
+  const wrong = ["docName", "email"].filter((id) => !valid(id)).map($);
+  if (unsure) wrong.unshift($("spelling").querySelector("input"));
+  if (wrong.length) {
+    wrong[0].focus({ preventScroll: true });
+    return (unsure ? $("chosen") : wrong[0].closest(".field")).scrollIntoView();
   }
-  const wrong = ["docName", "email"].filter((id) => !valid(id));
-  if (wrong.length) return $(wrong[0]).focus();
   const body = new FormData();
   body.set("competition", comp.id);
   body.set("userId", person?.wcaUserId ?? "");
@@ -219,6 +275,7 @@ $("step3").onsubmit = async (e) => {
 $("change").onclick = (e) => {
   const unsent = photo && $("done").hidden;
   if (unsent && !confirm(t("รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม"))) e.preventDefault();
+  else forget();
 };
 $("again").onclick = () => {
   // The next person may use the same phone: leave nothing of the last one.

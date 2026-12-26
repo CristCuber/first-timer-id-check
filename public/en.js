@@ -16,6 +16,9 @@ export const EN = {
   "งานนี้ปิดรับข้อมูลแล้ว": "This form is closed",
   "ถ้ายังไม่ได้ส่งเอกสาร กรุณาติดต่อ Delegate ของงานนี้ทางอีเมล": "If you have not sent your document yet, please email the delegate of this competition.",
   "ดูงานอื่น": "See other competitions",
+  "ดูว่าใครเป็น Delegate ได้ในหน้างานของ WCA": "You can see who the delegates are on the WCA competition page.",
+  "เปิดหน้างานใน WCA": "Open the competition on WCA",
+  "ขั้นที่ {n} จาก 3": "Step {n} of 3",
 
   // ฟอร์มผู้แข่ง: ขั้นที่ 1 เลือกชื่อ
   "ยืนยันตัวตน – {name}": "Identity check – {name}",
@@ -53,6 +56,8 @@ export const EN = {
   "เลือกจากคลังรูป": "Choose from your photos",
   "กลับไปเลือกชื่อ": "Back to the names",
   "ยังไม่มีเอกสารตอนนี้": "No document right now?",
+  "เก็บข้อมูลของ {name} ไว้ให้แล้ว เหลือแค่ถ่ายรูป": "We kept the details of {name}. You only need to take the photo.",
+  "เก็บข้อมูลที่กรอกไว้ให้แล้ว เหลือแค่ถ่ายรูป": "We kept what you typed. You only need to take the photo.",
   "แจ้งเจ้าหน้าที่ที่หน้างานก่อนลงแข่ง แล้วกลับมาส่งในหน้านี้ภายในวันที่ {date}": "Tell a staff member at the venue before you compete, then come back and send it here by {date}.",
   "เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น": "Could not open this photo. Take a new one or choose another.",
 
@@ -101,6 +106,7 @@ export const EN = {
   "เก็บไว้นานแค่ไหน": "How long we keep it",
   "รูป ข้อมูลที่กรอก วันเกิดจาก WCA และหมายเหตุ: ลบภายใน 30 วันหลังจบงาน": "Photo, details you entered, date of birth from WCA and remarks: deleted within 30 days after the competition",
   "ไฟล์รายชื่อที่เจ้าหน้าที่ดาวน์โหลด: เจ้าหน้าที่ลบภายใน 30 วันหลังจบงาน": "Lists that staff have downloaded: deleted by them within 30 days after the competition",
+  "ข้อความในฟอร์มที่ยังไม่ส่ง: จำไว้ในแท็บของเครื่องคุณเท่านั้น และลบเมื่อส่งแล้วหรือปิดแท็บ ไม่รวมรูป": "What you typed but have not sent: remembered only in this tab on your own device, and deleted when you send it or close the tab. Photos are not included.",
   "ผลตรวจ เหตุผลที่เลือก ผู้ตรวจ และเวลา: ลบภายใน 90 วันหลังจบงาน": "Result of the check, the reasons chosen, who checked and when: deleted within 90 days after the competition",
   "ใครเห็นข้อมูล": "Who can see it",
   "Delegate ผู้จัด และผู้ช่วยของงานที่คุณสมัคร โดยผู้ช่วยไม่เห็นอีเมลและเบอร์โทร": "The delegates, organizers and helpers of your competition. Helpers do not see your email or phone number.",
@@ -176,6 +182,7 @@ export const EN = {
   "อื่น ๆ": "Other",
   "ถาม Delegate หรือผู้จัด": "Ask a delegate or organizer",
   "ข้อมูลที่ผู้แข่งกรอก": "What the competitor entered",
+  "ติดต่อผู้แข่ง": "Contact the competitor",
   "ชื่อตามเอกสาร": "Name on the document",
   "โทรศัพท์": "Phone",
   "ชื่อที่กรอกไม่ตรงกับชื่อใน WCA": "The name entered is not the same as the one on WCA",

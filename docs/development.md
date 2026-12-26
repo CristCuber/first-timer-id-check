@@ -95,6 +95,7 @@ Managers are the delegates and organizers of a competition.
 **Access**
 - Access is decided by WCA's list of competitions that the person manages (`managed_by_me`). Do not decide it by requesting the private WCIF: WCA answers people who may not see it with status 200 and the public version.
 - Helpers are looked up on every request, so that removing one works at once.
+- What someone typed in the form but has not sent stays in their tab's `sessionStorage`, so that a reload does not lose it. It goes when they send it, go back to choose another name or close the tab. What is older than 30 minutes is not filled in again: it is deleted the next time the form opens. The photo is never stored there. The privacy notice says so too.
 - The staff member's WCA token is kept only in an encrypted cookie in their browser, never in the database.
 
 **What people send**

@@ -450,3 +450,15 @@
 | 396 | ถอนสิทธิ์ {name} ไหม | Remove {name}? |
 | 397 | เครื่องที่ใช้อยู่จะเข้าไม่ได้ทันที | They are signed out at once. |
 | 398 | ไม่ถอน | Keep |
+
+## แก้ UI รอบที่ 2
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 399 | ดูว่าใครเป็น Delegate ได้ในหน้างานของ WCA | You can see who the delegates are on the WCA competition page. |
+| 400 | เปิดหน้างานใน WCA | Open the competition on WCA |
+| 401 | ขั้นที่ {n} จาก 3 | Step {n} of 3 |
+| 402 | เก็บข้อมูลของ {name} ไว้ให้แล้ว เหลือแค่ถ่ายรูป | We kept the details of {name}. You only need to take the photo. |
+| 403 | เก็บข้อมูลที่กรอกไว้ให้แล้ว เหลือแค่ถ่ายรูป | We kept what you typed. You only need to take the photo. |
+| 404 | ข้อความในฟอร์มที่ยังไม่ส่ง: จำไว้ในแท็บของเครื่องคุณเท่านั้น และลบเมื่อส่งแล้วหรือปิดแท็บ ไม่รวมรูป | What you typed but have not sent: remembered only in this tab on your own device, and deleted when you send it or close the tab. Photos are not included. |
+| 405 | ติดต่อผู้แข่ง | Contact the competitor |

@@ -55,7 +55,7 @@
           <button id="export" type="button" hidden>ดาวน์โหลด Excel</button>
         </div>
       </div>
-      <h1 id="left"></h1>
+      <h1 id="left" tabindex="-1"></h1>
       <p id="facts" class="small"></p>
       <div id="tabs" role="group" aria-label="กรองตามสถานะ"></div>
       <input id="q" type="search" autocomplete="off" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ">
@@ -64,6 +64,7 @@
         <tbody id="rows"></tbody>
       </table>
       <p id="none" hidden></p>
+      <p id="gone" class="small"></p>
     </main>
     <aside id="panel" aria-label="รายละเอียดผู้แข่ง" hidden></aside>
   </div>
