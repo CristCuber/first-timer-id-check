@@ -49,8 +49,8 @@ export const dateFormat = (options) => {
 const regions = formatter(Intl.DisplayNames, { type: "region" });
 export const country = (code) => regions().of(code);
 
-const nodes = () => {
-  const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+const nodes = (root) => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   const list = [];
   while (walker.nextNode()) list.push(walker.currentNode);
   return list;
@@ -60,29 +60,32 @@ function choose(to) {
   lang = to;
   try { localStorage.setItem("lang", to); } catch { /* it lasts until the page closes */ }
   document.documentElement.lang = to;
-  for (const node of nodes()) for (const update of updates.get(node) ?? []) update();
+  for (const node of nodes(document.documentElement)) for (const update of updates.get(node) ?? []) update();
 }
 
-// What is in the page itself. data-both: always in both languages.
-// data-other: in the language that was not chosen.
-for (const node of nodes()) {
-  const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
-  if (el.closest("[data-both]")) continue;
-  if (node === el) {
-    for (const name of ["placeholder", "aria-label", "alt"]) {
-      const key = el.getAttribute(name);
-      if (key && THAI.test(key)) liveAttr(el, name, T(key));
+// For what is written in HTML: the page itself, or a part that is added later.
+// data-both: always in both languages. data-other: in the one not chosen.
+export function adopt(root) {
+  for (const node of nodes(root)) {
+    const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    if (el.closest("[data-both]")) continue;
+    if (node === el) {
+      for (const name of ["placeholder", "aria-label", "alt"]) {
+        const key = el.getAttribute(name);
+        if (key && THAI.test(key)) liveAttr(el, name, T(key));
+      }
+    } else if (THAI.test(node.data)) {
+      const [, before, key, after] = node.data.match(/^(\s*)(.*?)(\s*)$/s);
+      const other = el.closest("[data-other]");
+      keep(node, () => {
+        const to = other ? (lang === "th" ? "en" : "th") : lang;
+        if (other) other.lang = to;
+        node.data = before + t(key, {}, to) + after;
+      });
     }
-  } else if (THAI.test(node.data)) {
-    const [, before, key, after] = node.data.match(/^(\s*)(.*?)(\s*)$/s);
-    const other = el.closest("[data-other]");
-    keep(node, () => {
-      const to = other ? (lang === "th" ? "en" : "th") : lang;
-      if (other) other.lang = to;
-      node.data = before + t(key, {}, to) + after;
-    });
   }
 }
+adopt(document.documentElement);
 for (const box of document.querySelectorAll(".lang")) {
   box.role = "group";
   box.ariaLabel = "ภาษา / Language";

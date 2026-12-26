@@ -17,6 +17,7 @@ main { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex
 .go { display: grid; place-items: center; min-height: 54px; margin-top: 8px; padding: 8px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 600; text-align: center; }
 #form { flex: 1; display: flex; flex-direction: column; }
 header { padding: 0 20px 16px; background: var(--head); color: #fff; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 10px; } /* privacy.html */
 html { scroll-padding-top: 76px; } /* the bar */
 #form .backbar { padding: 8px 20px 8px 4px; }
 #home .tools { width: fit-content; margin: -20px 0 20px auto; }

@@ -265,7 +265,7 @@ test("every Thai text has English, and the other way round", () => {
   const thai = /[\u0E00-\u0E7F]/;
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
   const used = new Set();
-  for (const name of ["index.html", "privacy.html", "staff.html"]) {
+  for (const name of ["index.html", "privacy.html", "staff.html", "guide.html"]) {
     const page = read(name).replace(/<(\w+)[^>]* data-both[^>]*>.*?<\/\1>/gs, "");
     for (const [, text, attr] of page.matchAll(/>([^<>]+)<|(?:placeholder|aria-label|alt)="([^"]+)"/g)) {
       if (thai.test(text ?? attr)) used.add((text ?? attr).trim());
@@ -282,6 +282,18 @@ test("every Thai text has English, and the other way round", () => {
   for (const [th, en] of Object.entries(EN)) {
     assert.deepEqual(holes(en), holes(th), th);
     assert.ok(!thai.test(en), en);
+  }
+});
+
+test("the guide names buttons as they are on the pages", () => {
+  const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
+  const pages = ["index.html", "staff.html", "form.js", "staff.js"].map(read).join();
+  const named = (s) => [...s.matchAll(/“([^”]+)”/g)].map(([, label]) => label);
+  const texts = [...read("guide.html").matchAll(/>([^<>]+)</g)].map(([, s]) => s.trim()).filter((s) => EN[s]);
+  assert.ok(texts.flatMap(named).length > 10);
+  for (const text of texts) {
+    for (const label of named(text)) assert.ok(pages.includes(`"${label}"`) || pages.includes(`>${label}<`), label);
+    assert.deepEqual(named(EN[text]), named(text).map((label) => EN[label]), text);
   }
 });
 

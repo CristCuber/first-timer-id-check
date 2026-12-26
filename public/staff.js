@@ -1,4 +1,5 @@
 import { $, api, dates, dayAfter, followBack, h, newcomers, thaiDay } from "./dom.js";
+import { load, show } from "./guide.js";
 import { T, country, dateFormat, put, say, t } from "./lang.js";
 import { xlsx } from "./xlsx.js";
 
@@ -67,9 +68,10 @@ async function start() {
 
 // The phone's back button does the same as the bar at the top.
 const sync = followBack(
-  () => ($("app").hidden ? 0 : (open ? 1 : 0) + ($("qr").open ? 1 : 0) + ($("helpers").open ? ($("helpers-main").hidden ? 2 : 1) : 0)),
+  () => ($("guide").open ? 1 : 0) + ($("app").hidden ? 0 : (open ? 1 : 0) + ($("qr").open ? 1 : 0) + ($("helpers").open ? ($("helpers-main").hidden ? 2 : 1) : 0)),
   () => {
-    if ($("qr").open) $("qr").close();
+    if ($("guide").open) $("guide").close();
+    else if ($("qr").open) $("qr").close();
     else if (!$("helpers").open) toList();
     else if (!helperBack()) $("helpers").close();
   },
@@ -238,6 +240,7 @@ function drawPanel() {
         p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(p.status, p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
         p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("ยกเลิกผลตรวจ")),
       ]),
+      h("button.guide-link", { type: "button", onclick: () => openGuide("checker") }, T("วิธีตรวจเอกสาร")),
     ].filter(Boolean),
   );
   if (draft) draft.sent = p.sent.length;
@@ -506,6 +509,29 @@ $("qr-open").onclick = () => {
   sync();
 };
 $("qr").onclose = sync;
+
+// The guide opens over the page, so that whoever is checking comes back to the
+// same person with everything they typed.
+let guide;
+async function openGuide(kind) {
+  $("account-menu").hidePopover();
+  $("guide").showModal();
+  sync();
+  say("guide-error", "");
+  try {
+    const page = await (guide ??= load());
+    show(page, kind);
+    $("guide").append(page);
+    $("guide").scrollTop = 0;
+  } catch {
+    guide = null;
+    say("guide-error", "โหลดคู่มือไม่ได้ ลองอีกครั้ง");
+  }
+}
+$("login").querySelector(".guide-link").onclick = () => openGuide("checker");
+$("menu-guide").onclick = () => openGuide(data?.manager ? "manager" : "checker");
+$("guide-back").onclick = () => $("guide").close();
+$("guide").onclose = sync;
 $("qr-close").onclick = () => $("qr").close();
 $("qr-print").onclick = () => print();
 addEventListener("hashchange", () => location.hash.startsWith("#code=") && location.reload());

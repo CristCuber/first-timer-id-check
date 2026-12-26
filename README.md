@@ -16,8 +16,8 @@ Photos and details are deleted automatically within 30 days after the competitio
 
 | You are | Read |
 |---|---|
-| Checking documents at the venue | [Guide for checkers](docs/checker.md) |
-| A delegate or organizer | [Guide for delegates and organizers](docs/manager.md) |
+| Checking documents at the venue | [Guide for checkers](https://first-timer.thailand-check-in.workers.dev/guide) |
+| A delegate or organizer | [Guide for delegates and organizers](https://first-timer.thailand-check-in.workers.dev/guide#manager) |
 | Changing the code | [Development](docs/development.md) |
 | Looking after the live site | [Operations](docs/operations.md) |
 

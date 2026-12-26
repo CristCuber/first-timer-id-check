@@ -16,8 +16,8 @@
 
 | คุณคือ | อ่าน |
 |---|---|
-| คนตรวจเอกสารหน้างาน | [คู่มือคนตรวจเอกสาร](docs/checker.th.md) |
-| Delegate หรือผู้จัด | [คู่มือ Delegate และผู้จัด](docs/manager.th.md) |
+| คนตรวจเอกสารหน้างาน | [คู่มือคนตรวจเอกสาร](https://first-timer.thailand-check-in.workers.dev/guide) |
+| Delegate หรือผู้จัด | [คู่มือ Delegate และผู้จัด](https://first-timer.thailand-check-in.workers.dev/guide#manager) |
 | คนที่จะแก้โค้ด | [คู่มือผู้พัฒนา](docs/development.th.md) |
 | คนที่ดูแลเว็บจริง | [คู่มือผู้ดูแลระบบ](docs/operations.th.md) |
 

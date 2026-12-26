@@ -300,3 +300,137 @@
 | 247 | กลับไปที่ผู้ช่วยตรวจ | Back to the helpers |
 | 248 | ข้อมูลที่ไม่ตรง | Does not match |
 | 249 | 2. แจ้งให้ส่งเอกสารให้ Delegate ทางอีเมล เพราะฟอร์มปิดแล้ว | 2. Tell them to email the document to the delegate, because the form is closed. |
+
+## คู่มือในเว็บ (/guide)
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 250 | ก่อนวันงาน | Before the day |
+| 251 | เข้าสู่ระบบ แล้วดูว่าเห็นงานและรายชื่อผู้แข่งใหม่ | Sign in, and see that the competition and the names of the first-timers are there. |
+| 252 | กด “QR ของงานนี้” แล้วพิมพ์ป้าย หรือส่งลิงก์ให้ผู้แข่งใหม่กรอกล่วงหน้า | Press “Competition QR” and print the poster, or send the link so that first-timers can fill the form in early. |
+| 253 | เพิ่มผู้ช่วยตรวจ รหัสต้องใช้ภายใน 24 ชั่วโมงหลังสร้าง | Add helpers. A code has to be used within 24 hours after it was made. |
+| 254 | ส่งคู่มือนี้ให้ทุกคนที่ตรวจ | Send this guide to everyone who will check. |
+| 255 | เปิดเป็นหน้าเว็บเพื่อคัดลอกลิงก์ | Open it as a page to copy the link |
+| 256 | ชื่อมาจาก WCA เฉพาะคนที่การสมัครได้รับการยืนยันแล้วและยังไม่มี WCA ID | The names come from WCA: only people whose registration has been accepted and who have no WCA ID. |
+| 257 | วันงาน | On the day |
+| 258 | เปิดหน้าตรวจ 1 ครั้งหลังมีคนสมัครเพิ่ม ผู้ช่วยจึงจะเห็นวันเกิด | Open the staff page once after new people have registered. Only then do helpers see their birth dates. |
+| 259 | ดูตัวกรอง “รอตรวจ” และ “ยังไม่ส่ง” ว่าเหลือใคร | Use the “To check” and “Not sent” filters to see who is left. |
+| 260 | ตัดสินใจ เมื่อคนตรวจแจ้งว่าตัวจริงไม่ใช่คนเดียวกับในเอกสาร | Decide what to do when a checker reports that a person is not the one on the document. |
+| 261 | หลังงาน | Afterwards |
+| 262 | ตามเอกสารของคนที่ “รอเอกสาร” ก่อนฟอร์มปิดสิ้นวันถัดจากวันแข่งวันสุดท้าย | Get the documents of everyone with “Awaiting ID” before the form closes, at the end of the day after the competition. |
+| 263 | แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล” ก่อนส่งผลการแข่ง | Correct the WCA details of everyone with “Needs a fix” before the results are submitted. |
+| 264 | ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล ภายใน 30 วันหลังจบงาน | Delete the Excel files and any documents you received by email within 30 days after the competition. |
+| 265 | วิธีตรวจเอกสาร | How to check documents |
+| 266 | หน้าเจ้าหน้าที่ | Staff page |
+| 267 | คู่มือสำหรับ | Guide for |
+| 268 | คนตรวจ | Checkers |
+| 269 | Delegate และผู้จัด | Delegates and organizers |
+| 270 | ดูเอกสาร | Look at the document |
+| 271 | ขอเอกสารตัวจริง แล้วดูว่าคนตรงหน้าเป็นคนเดียวกับในเอกสาร ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้ | Ask for the original document, and see that the person in front of you is the one on it. If they did not bring it but have sent a photo, check the photo. |
+| 272 | เทียบ 3 อย่าง | Compare 3 things |
+| 273 | ชื่อ สัญชาติ วันเกิด กับข้อมูล WCA บนหน้าจอ ไม่ต้องตรวจเพศ | Name, nationality and date of birth, with the WCA details on the screen. You do not check gender. |
+| 274 | กดผลตรวจ | Press the result |
+| 275 | ตรงครบ กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน” | If all match, press “Seen in person, details match”. |
+| 276 | ตัวจริงไม่ใช่คนเดียวกับในเอกสาร | The person is not the one on the document |
+| 277 | อย่ากดว่าข้อมูลตรงกัน แจ้ง Delegate ทันที | Do not press that the details match. Tell the delegate at once. |
+| 278 | เจอแบบนี้ ทำอย่างไร | What to do when… |
+| 279 | ข้อมูลไม่ตรงกับเอกสาร | Something does not match |
+| 280 | ลงแข่งได้ | Can compete |
+| 281 | กด “ไม่ตรง ต้องแก้ข้อมูล” | Press “Does not match, needs a fix”. |
+| 282 | ติ๊กข้อที่ไม่ตรง และใส่ค่าที่อยู่ในเอกสาร | Tick what does not match, and enter what the document says. |
+| 283 | กด “บันทึก” Delegate จะแก้ข้อมูลใน WCA ทีหลัง | Press “Save”. The delegate corrects the details on WCA later. |
+| 284 | ไม่มีเอกสารมา และยังไม่ได้ส่งรูป | No document with them, and no photo sent |
+| 285 | กด “ไม่มีเอกสารมา” ปุ่มนี้มีเฉพาะคนที่ยังไม่ได้ส่งข้อมูล | Press “No document with them”. The button is there only for people who have not sent the form. |
+| 286 | ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ อย่าอ่านให้ฟังก่อน | Have the competitor say their name and birth date, and compare them with the screen. Do not read them out first. |
+| 287 | ย้ำให้ส่งเอกสารในเว็บภายในวันที่บนหน้าจอ ถ้าฟอร์มปิดแล้ว ให้ส่งทางอีเมลถึง Delegate | Tell them to send the document on the site by the date on the screen. Once the form is closed, they email it to the delegate. |
+| 288 | กด “ยืนยันแล้ว” | Press “Confirmed”. |
+| 289 | มีแต่สูติบัตร หรือไม่มีชื่อภาษาอังกฤษ | Only a birth certificate, or no name in English |
+| 290 | ให้ผู้แข่งหรือผู้ปกครองดูชื่อภาษาอังกฤษบนหน้าจอ และยืนยันว่าสะกดถูกทุกตัว | Show the competitor or a parent the English name on the screen, and have them confirm that every letter is correct. |
+| 291 | กดว่าข้อมูลตรงกัน แล้วกด “เพิ่มหมายเหตุ” จดไว้ | Press that the details match, then use “Add a remark” to note it. |
+| 292 | ส่งรูปแล้ว แต่ไม่ได้พกตัวจริงมา | Sent a photo, but did not bring the original |
+| 293 | ตรวจจากรูปได้ ดูว่าคนตรงหน้าเป็นคนเดียวกับในรูป แล้วกดผลตรวจตามปกติ | Check the photo. See that the person in front of you is the one in it, then press the result as usual. |
+| 294 | มีเอกสาร แต่ยังไม่ได้ส่งฟอร์ม | Has a document, but has not sent the form |
+| 295 | ตรวจจากเอกสารตัวจริง แล้วกดผลตรวจได้เลย | Check the original document and press the result right away. |
+| 296 | ผู้แข่งพิมพ์ชื่อเอง จึงไม่มีข้อมูลให้เทียบ ให้ Delegate หรือผู้จัดดูในเว็บ WCA | They typed the name themselves, so there is nothing to compare with. Ask a delegate or organizer to look on the WCA website. |
+| 297 | ส่งมาหลายครั้ง | Sent several times |
+| 298 | กดดูทุกครั้ง และดูให้แน่ใจว่าเป็นคนเดียวกัน | Look at each one, and make sure that it is the same person. |
+| 299 | ไม่เห็นวันเกิด | The date of birth is missing |
+| 300 | คนนี้เพิ่งสมัคร ให้ Delegate หรือผู้จัดเปิดหน้าตรวจ 1 ครั้ง แล้ววันเกิดจะขึ้นเอง | The person registered recently. Once a delegate or organizer opens the staff page, the date appears. |
+| 301 | กดผลผิด | Pressed the wrong result |
+| 302 | กด “ยกเลิกผลตรวจ” แล้วตรวจใหม่ | Press “Undo the check”, and check again. |
+| 303 | เรื่องอื่น | Other things to know |
+| 304 | สถานะในรายชื่อ | Statuses in the list |
+| 305 | ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังตรวจ | Sent and not checked yet, or a new document came after the check |
+| 306 | ตรวจแล้ว มีข้อมูลไม่ตรงกับเอกสาร | Checked, and something does not match the document |
+| 307 | มาโดยไม่มีเอกสาร ต้องส่งตามมา | Came without a document, and has to send it later |
+| 308 | ยังไม่ได้ส่งข้อมูลในฟอร์ม | Has not sent the form |
+| 309 | รายชื่ออัปเดตเองทุก 20 วินาที ตรวจพร้อมกันหลายคนได้ | The list updates by itself every 20 seconds. Several people can check at the same time. |
+| 310 | การเข้าสู่ระบบ | Signing in |
+| 311 | เข้าด้วยบัญชี WCA | With a WCA account |
+| 312 | กด “เข้าสู่ระบบด้วย WCA” ถ้าไม่เห็นงาน แปลว่ายังไม่ได้รับสิทธิ์ ให้แจ้ง Delegate หรือผู้จัด | Press “Sign in with WCA”. If you do not see the competition, you have not been given access yet: tell a delegate or organizer. |
+| 313 | เข้าด้วยรหัสผู้ช่วย | With a helper code |
+| 314 | เปิดลิงก์หรือสแกน QR ที่ได้รับ แล้วกด “เข้าตรวจเอกสาร” รหัสใช้ได้ครั้งเดียว ภายใน 24 ชั่วโมงหลังสร้าง | Open the link or scan the QR code you were given, then press “Start checking”. The code works once, within 24 hours after it was made. |
+| 315 | ใช้เครื่องไหน | Which device |
+| 316 | ใช้มือถือและเบราว์เซอร์ที่จะใช้จริงในวันงาน เครื่องนั้นเข้าได้ถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย | Use the code in the phone and browser that you will use at the venue. That device stays signed in until the end of the day after the competition. |
+| 317 | อย่าออกจากระบบ | Do not sign out |
+| 318 | ถ้าเข้าด้วยรหัสแล้วออก ต้องขอรหัสใหม่ | If you signed in with a code, you would need a new one. |
+| 319 | เขียนหมายเหตุอย่างไร | Writing a remark |
+| 320 | เขียนเฉพาะที่ช่วยให้แก้ข้อมูลได้ เช่น ใช้สูติบัตร ผู้ปกครองยืนยันตัวสะกดแล้ว | Write only what helps to correct the details, such as: birth certificate, spelling confirmed by a parent. |
+| 321 | ผลตรวจใหม่แทนผลเดิม รวมถึงหมายเหตุ ระบบไม่เก็บประวัติ | A new result replaces the one before it, with its remark. There is no history. |
+| 322 | ระบบมีปัญหา | Something goes wrong |
+| 323 | ไม่มีอินเทอร์เน็ต | No internet |
+| 324 | ข้อมูลที่เห็นอาจไม่ล่าสุด และบันทึกไม่ได้ เปลี่ยนไปใช้เน็ตอื่น | What you see may be out of date, and nothing can be saved. Use another connection. |
+| 325 | บันทึกไม่สำเร็จ | Not saved |
+| 326 | กดบันทึกอีกครั้ง อย่าโหลดหน้าใหม่ เพราะข้อความที่พิมพ์จะหาย | Press the button again. Do not reload the page, or what you typed is lost. |
+| 327 | หมดเวลาการเข้าสู่ระบบ | Signed out |
+| 328 | เข้าด้วย WCA อีกครั้ง | Sign in with WCA again. |
+| 329 | ไม่มีสิทธิ์ดูงานนี้แล้ว | No longer have access |
+| 330 | แจ้ง Delegate หรือผู้จัด | Tell a delegate or organizer. |
+| 331 | รหัสใช้ไม่ได้ | The code does not work |
+| 332 | ขอรหัสใหม่จาก Delegate หรือผู้จัด | Ask a delegate or organizer for a new one. |
+| 333 | เว็บใช้ไม่ได้เลย | The site does not work at all |
+| 334 | ตรวจเอกสารตัวจริงต่อไป จดชื่อคนที่ตรวจแล้ว และติดต่อผู้ทำ application | Keep checking original documents, write down who has been checked, and contact the maker of the application. |
+| 335 | ความเป็นส่วนตัว | Privacy |
+| 336 | อย่าถ่ายหน้าจอหรือส่งต่อรูปเอกสาร ระบบตามไปลบให้ไม่ได้ | Do not take screenshots or forward photos of documents. The system cannot delete those. |
+| 337 | ระบบลบรูปและข้อมูลเองภายใน 30 วันหลังจบงาน | The system deletes the photos and details by itself within 30 days after the competition. |
+| 338 | ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่ | Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that. |
+| 339 | กติกาการตรวจ | Rules for the check |
+| 340 | สิ่งที่ตรวจ | What is checked |
+| 341 | ชื่อ สัญชาติ วันเกิด ไม่ตรวจเพศ | Name, nationality and date of birth. Gender is not checked. |
+| 342 | ดูกฎ WCA ข้อ 2e | See WCA Regulation 2e |
+| 343 | เอกสารที่ใช้ได้ | Accepted documents |
+| 344 | บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตร และให้ผู้แข่งหรือผู้ปกครองยืนยันตัวสะกดภาษาอังกฤษ | An ID card, a passport or another document with the details in English. If there is none, a birth certificate, and the competitor or a parent confirms the English spelling. |
+| 345 | ข้อมูลไม่ตรง | Something does not match |
+| 346 | ลงแข่งได้ Delegate แก้ใน WCA ทีหลัง | They can compete. The delegate corrects it on WCA later. |
+| 347 | ตรวจจากรูปได้ | The photo can be checked instead. |
+| 348 | ไม่มีเอกสาร และยังไม่ได้ส่งรูป | No document, and no photo sent |
+| 349 | ลงแข่งได้หลังยืนยันปากเปล่า ส่งเอกสารในเว็บก่อนฟอร์มปิด หลังจากนั้นส่งทางอีเมลถึง Delegate | They can compete after confirming their details in words. They send the document on the site before the form closes, and by email to the delegate after that. |
+| 350 | คนตรวจแจ้ง Delegate และ Delegate เป็นคนตัดสินใจ | The checker tells the delegate, and the delegate decides. |
+| 351 | มีบัญชี WCA: ค้นหาชื่อแล้วเพิ่ม เข้าได้ถึงวันที่ 22 หลังวันแข่งวันสุดท้าย | With a WCA account: search for the name and add it. They have access until day 22 after the last day. |
+| 352 | ไม่มีบัญชี: ใส่ชื่อจริง แล้วส่ง QR หรือลิงก์ให้ ใช้ได้เครื่องเดียว ถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย | Without an account: enter their real name and give them the QR code or link. It works on one device, until the end of the day after the competition. |
+| 353 | ให้รหัสเฉพาะคนที่คุณรู้จัก ระบบไม่ได้ตรวจชื่อที่คุณใส่ | Give codes only to people you know. The system does not verify the name you enter. |
+| 354 | ผู้ช่วยไม่เห็นอีเมลและเบอร์โทร และดาวน์โหลด Excel ไม่ได้ | Helpers see no emails or phone numbers, and cannot download the Excel file. |
+| 355 | เปลี่ยนมือถือหรือรหัสหมดอายุ กด “สร้างรหัสใหม่” เครื่องเดิมจะเข้าไม่ได้ทันที | New phone, or the code has expired: press “New code”. The old device is signed out at once. |
+| 356 | เลิกช่วย กด “ถอนสิทธิ์” มีผลทันที | No longer helping: press “Remove”. It takes effect at once. |
+| 357 | ไฟล์ Excel | The Excel file |
+| 358 | มีรายชื่อ อีเมล เบอร์โทร สถานะ ข้อมูลที่ไม่ตรง หมายเหตุ และผู้ตรวจ ไม่มีรูปและวันเกิด | It has names, emails, phone numbers, statuses, what does not match, remarks and who checked. It has no photos or birth dates. |
+| 359 | ระบบลบไฟล์นี้ให้ไม่ได้ และเราบอกผู้แข่งไว้ว่าเจ้าหน้าที่จะลบภายใน 30 วันหลังจบงาน | The system cannot delete this file, and competitors are told that staff delete it within 30 days after the competition. |
+| 360 | ระบบลบอะไร เมื่อไร | What is deleted, and when |
+| 361 | วันที่ 22 หลังวันแข่งวันสุดท้าย | Day 22 after the last day |
+| 362 | รูป ข้อมูลที่กรอก วันเกิด ข้อความหมายเหตุ และผลตรวจของคนที่ไม่อยู่ในรายชื่อ WCA (บอกผู้แข่งไว้ว่าภายใน 30 วัน) | Photos, details entered, birth dates, the text of the remarks, and results for people not on WCA's list (competitors are told: within 30 days) |
+| 363 | วันที่ 82 หลังวันแข่งวันสุดท้าย | Day 82 after the last day |
+| 364 | ผลตรวจที่เหลือ ข้อที่ไม่ตรง ผู้ตรวจ และเวลา (บอกผู้แข่งไว้ว่าภายใน 90 วัน) | The other results, what did not match, who checked and when (competitors are told: within 90 days) |
+| 365 | ต้องลบเอง | Delete it yourself |
+| 366 | ไฟล์ Excel และเอกสารที่ได้ทางอีเมล | Excel files, and documents you received by email |
+| 367 | มีปัญหา | Something goes wrong |
+| 368 | ไม่เห็นงาน | You do not see the competition |
+| 369 | ดูในเว็บ WCA ว่าคุณเป็น Delegate หรือผู้จัดของงาน ระบบรับเฉพาะงานในไทยที่ไม่ถูกยกเลิก | See on the WCA website that you are a delegate or organizer of it. Only competitions in Thailand that are not cancelled are accepted. |
+| 370 | ผู้แข่งหาชื่อไม่เจอ | A competitor cannot find their name |
+| 371 | ดูว่าการสมัครได้รับการยืนยันแล้ว ถ้ารีบ ให้กด “ไม่พบชื่อของฉัน” แล้วพิมพ์ชื่อเอง | See that their registration has been accepted. If there is no time, they press “My name is not listed” and type it. |
+| 372 | ผู้แข่งขอดูหรือลบข้อมูล | A competitor asks to see or delete their data |
+| 373 | ให้ส่งอีเมลตามที่อยู่ในประกาศความเป็นส่วนตัว | Have them write to the address in the privacy notice. |
+| 374 | เว็บใช้ไม่ได้ | The site does not work |
+| 375 | ตรวจเอกสารตัวจริง จดชื่อไว้ และติดต่อผู้ทำ application | Check original documents, write the names down, and contact the maker of the application. |
+| 376 | กลับไปหน้าตรวจ | Back to checking |
+| 377 | อ่านวิธีตรวจก่อนเข้าสู่ระบบ | Read how to check before you sign in |
+| 378 | โหลดคู่มือไม่ได้ ลองอีกครั้ง | Could not load the guide. Try again. |

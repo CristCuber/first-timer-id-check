@@ -19,6 +19,7 @@ The demo is the whole app with made-up people and a stand-in for WCA. It needs n
 |---|---|
 | http://localhost:8787/?c=TestCubeOpen | The competitors' form |
 | http://localhost:8787/staff | The staff page. Signing in needs no password. |
+| http://localhost:8787/guide | The guide for checkers. `/guide#manager` is the one for managers. |
 | http://127.0.0.1:8790/be-helper | Makes the next sign-in the helper. `/be-delegate` switches back. |
 | http://localhost:8787/__scheduled | Runs the nightly job |
 
@@ -44,6 +45,7 @@ staff's phone      ──> /staff       ──> Worker ──> WCA (sign-in, com
 | `src/wca.js` | Every request to WCA |
 | `src/cleanup.js`, `src/dates.js` | What is deleted, and on which day |
 | `public/form.js`, `public/staff.js` | The two pages |
+| `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
 | `public/dom.js`, `public/lang.js`, `public/en.js` | Shared helpers, language switching, the English texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
 | `public/_headers` | Security headers |
@@ -126,6 +128,13 @@ Managers are the delegates and organizers of a competition.
 
 `npm test` fails when a text has no English, or when a key is not used. The poster with the QR code and the last page of the form always show both languages.
 
+### The guide on the site
+
+`public/guide.html` holds the text of both guides: the part `data-for="checker"` and the part `data-for="manager"`. Change it like any other text (see above). There is no other copy.
+
+- Write the name of a button in “ ”, exactly as it is on the page. `npm test` fails when no button has that name.
+- When you change how checking works, or how long data is kept, change the guide too.
+
 ### Database
 
 Add a new numbered file to `migrations/`. Never edit one that has been deployed. `npm run deploy` applies new files before it uploads the code, so the old code runs against the new tables for a moment: add columns with a default, and do not rename or drop what the live code still uses.
@@ -138,10 +147,11 @@ Whoever stores something new about a person has to change all of these together:
 2. `test/deletion.test.js`
 3. `public/privacy.html` and its English
 4. The table in [operations](operations.md#what-is-stored-and-for-how-long)
+5. What is deleted, and when, in `public/guide.html`
 
 ### These documents
 
-Every document exists in Thai (`.th.md`) and English (`.md`). Change both. Take pictures only from `npm run demo`, never from the live site.
+Every document exists in Thai (`.th.md`) and English (`.md`). Change both. The guides for checkers and managers are [on the site](#the-guide-on-the-site). If you add pictures, take them only from `npm run demo`, never from the live site.
 
 ## Tests
 

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="staff.css">
+<link rel="stylesheet" href="guide.css">
 <script type="module" src="staff.js"></script>
 </head>
 <body>
@@ -27,6 +28,7 @@
     <button id="code-go" class="btn dark">เข้าตรวจเอกสาร</button>
     <p class="note">รหัสใช้ได้ครั้งเดียว เครื่องนี้จะเข้าได้จนถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย ใช้เบราว์เซอร์ที่จะใช้จริงในวันงาน</p>
   </form>
+  <button type="button" class="guide-link">อ่านวิธีตรวจก่อนเข้าสู่ระบบ</button>
 </main>
 
 <div id="app" hidden>
@@ -37,6 +39,7 @@
     <div id="account-menu" popover>
       <p class="small">เข้าสู่ระบบในชื่อ</p>
       <p id="menu-name"></p>
+      <button id="menu-guide" type="button">วิธีตรวจเอกสาร</button>
       <button id="logout" type="button">ออกจากระบบ</button>
     </div>
   </header>
@@ -65,6 +68,11 @@
     <aside id="panel" aria-label="รายละเอียดผู้แข่ง" hidden></aside>
   </div>
 </div>
+
+<dialog id="guide" aria-label="วิธีตรวจเอกสาร">
+  <div class="backbar"><button id="guide-back" type="button"><span aria-hidden="true">‹</span><span>กลับไปหน้าตรวจ</span></button></div>
+  <p id="guide-error" class="error" role="alert" hidden></p>
+</dialog>
 
 <dialog id="qr" aria-labelledby="qr-name">
   <p class="qr-lead" data-both>แข่งครั้งแรก? สแกนเพื่อยืนยันตัวตน</p>
