@@ -25,6 +25,7 @@ function login(message) {
   $("panel").replaceChildren();
   $("rows").replaceChildren();
   $("helpers").close();
+  $("saved").hidden = true;
   $("login").hidden = false;
   $("login-link").href = "/auth/login" + (comp ?? query.get("c") ? `?c=${encodeURIComponent(comp?.id ?? query.get("c"))}` : "");
   say("login-error", message);
@@ -81,6 +82,7 @@ addEventListener("popstate", setUrl);
 
 async function choose(c) {
   comp = c;
+  $("saved").hidden = true;
   $("comp").value = c.id;
   $("job-name").textContent = c.name;
   setUrl();
@@ -159,11 +161,14 @@ function build() {
 
 function draw() {
   const count = (s) => people.filter((p) => p.status === s).length;
-  const left = people.length - count("ok");
-  put($("left"), T(!people.length ? "งานนี้ยังไม่มีผู้แข่งใหม่" : left ? "เหลือตรวจอีก {n} คน" : "ตรวจครบทุกคนแล้ว", { n: left }));
+  const [waiting, unsent, ok] = ["wait", "unsent", "ok"].map(count);
+  put($("left"), T(!people.length ? "งานนี้ยังไม่มีผู้แข่งใหม่" : waiting ? "รอตรวจ {n} คน" : ok === people.length ? "ตรวจครบทุกคนแล้ว" : "ตอนนี้ไม่มีคนรอตรวจ", { n: waiting }));
   const { length: n } = people, { deletedOn } = data;
   const gone = deletedOn > thaiDay() ? "รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date}" : "ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date}";
-  put($("facts"), () => `${t("ผู้แข่งใหม่ {n} คน", { n })} · ${t(gone, { date: dates(deletedOn) })}`);
+  put($("facts"), () => [
+    n && t("ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน", { unsent, follow: n - waiting - unsent - ok, ok, n }),
+    t(gone, { date: dates(deletedOn) }),
+  ].filter(Boolean).join("\n"));
   $("tabs").replaceChildren(...[["all", "ทั้งหมด"], ...Object.entries(STATUS)].map(([k, label]) =>
     h("button", { type: "button", "aria-pressed": String(filter === k), onclick: () => { filter = k; draw(); } }, () => `${t(label)} ${k === "all" ? n : count(k)}`)));
   const q = $("q").value.trim().toLowerCase();
@@ -184,6 +189,7 @@ function openPerson(p) {
   if (written) drafts.set(open.key, draft);
   document.activeElement?.blur(); // or drawPanel() would wait for the typing to end
   open = p;
+  if (p) $("saved").hidden = true; // it would cover the buttons
   draft = drafts.get(p?.key) ?? null;
   version = 0;
   draw();
@@ -213,6 +219,7 @@ function drawPanel() {
   if (draft && document.activeElement?.closest(".draft") && draft.sent === p.sent.length) return;
   $("panel").hidden = !p;
   if (!p) return $("panel").replaceChildren();
+  const fix = p.status === "bad" && data.manager; // helpers cannot change anything on WCA
   const s = p.sent[version];
   const differs = s && p.wca && plain(s.docName) !== plain(p.name);
   const typed = s && [[T("ชื่อตามเอกสาร"), typedName(p, s), differs], [T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]];
@@ -224,7 +231,7 @@ function drawPanel() {
       p.check && !!remarks(p.check).length && h("div.remark", h("p.small", T(p.status === "wait" ? "หมายเหตุก่อนส่งเอกสารใหม่" : "หมายเหตุ")),
         remarks(p.check).map(([detail, text]) => h("p", detail && h("b", detail), detail && text ? ": " : "", text))),
       p.sent.length > 1 && h("div", h("p", T("ส่งมา {n} ครั้ง ดูให้แน่ใจว่าเป็นคนเดียวกัน", { n: p.sent.length })),
-        h("div.versions", p.sent.map((x, i) => h("button", { type: "button", "aria-pressed": String(i === version), onclick: () => { version = i; drawPanel(); } }, () => when(x.at))))),
+        h("div.versions", p.sent.map((x, i) => h("button", { type: "button", "aria-pressed": String(i === version), onclick: () => { version = i; drawPanel(); } }, () => `${i ? t("ครั้งที่ {n}", { n: p.sent.length - i }) : t("ล่าสุด")} · ${when(x.at)}`)))),
       s && h("a.photo", { href: `/api/staff/photos/${s.id}`, target: "_blank", rel: "noopener" }, h("img", { src: `/api/staff/photos/${s.id}`, alt: T("รูปเอกสาร กดเพื่อดูขนาดเต็ม") })),
       p.wca && draft?.kind !== "bad" && h("div", h("p.small", T("ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร")),
         facts([[T("ชื่อ"), p.name], [T("สัญชาติ"), () => country(p.wca.countryIso2)], [T("วันเกิด"), p.wca.birthdate ? () => birthday(p.wca.birthdate) : T("ถาม Delegate หรือผู้จัด")]])),
@@ -234,7 +241,8 @@ function drawPanel() {
       !p.wca && h("p", T("คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง")),
       !s && h("p", T("ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย")),
       ...(draft ? [draftForm(p)] : [
-        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T("เห็นตัวจริงแล้ว ข้อมูลตรงกัน")),
+        fix && h("p", T("แก้ข้อมูลในเว็บ WCA ก่อน แล้วกดปุ่มนี้")),
+        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T(fix ? "แก้ใน WCA แล้ว" : "เห็นตัวจริงแล้ว ข้อมูลตรงกัน")),
         p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => startDraft("bad") }, T("ไม่ตรง ต้องแก้ข้อมูล")),
         p.status === "unsent" && h("button.btn.plain", { type: "button", onclick: () => startDraft("nodoc") }, T("ไม่มีเอกสารมา")),
         p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(p.status, p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
@@ -303,20 +311,54 @@ function detailRow(p, key) {
     more);
 }
 
+const sendCheck = (c, p, { status, reasons, remark }) => api(`/api/staff/competitions/${c.id}/checks`, {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ person: p.key, status, reasons, remark }),
+});
+
+let hiding;
+function showSaved(text, undo) {
+  put($("saved-text"), text);
+  $("undo").hidden = !undo;
+  $("undo").onclick = undo;
+  $("saved").hidden = false;
+  clearTimeout(hiding);
+  hiding = setTimeout(() => { $("saved").hidden = true; }, 12_000);
+}
+// p is the person as they were before the result.
+const undoCheck = (c, p) => async function undo() {
+  if (saving) return;
+  saving = true;
+  $("saved").hidden = true;
+  try {
+    await sendCheck(c, p, p.check ?? { status: null });
+  } catch (e) {
+    if (e.status === 401) return failed(e);
+    showSaved(T("เลิกทำไม่สำเร็จ ลองอีกครั้ง"), undo);
+  } finally {
+    saving = false;
+  }
+  await refresh();
+};
+
 async function mark(p, status, reasons = [], remark = {}) {
   if (saving) return;
   saving = true;
   for (const b of $("panel").querySelectorAll("button")) b.disabled = true;
   try {
-    await api(`/api/staff/competitions/${comp.id}/checks`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ person: p.key, status, reasons, remark }),
-    });
+    await sendCheck(comp, p, { status, reasons, remark });
     saving = false;
     drafts.delete(p.key);
     draft = null;
     await refresh();
+    if (!status || $("app").hidden) return;
+    // On a phone the person covers the list, and the next one is waiting.
+    if (open?.key === p.key && matchMedia("(max-width: 960px)").matches) toList();
+    const now = STATUS[reasons.includes("nodoc") ? "nodoc" : status];
+    // After a new document the old result cannot come back: it would count as newer.
+    const undo = p.check && p.status === "wait" ? null : undoCheck(comp, p);
+    showSaved(T("บันทึกแล้ว: {name} · {status}", { name: p.name, status: T(now) }), undo);
   } catch (e) {
     saving = false;
     if (e.status === 401) return failed(e);
@@ -344,6 +386,7 @@ function helperView(view, title = T("ผู้ช่วยตรวจ")) {
   $("add-bar").hidden = view !== "add";
   put($("helpers-title"), title);
   $("helper-error").hidden = true;
+  removing = null;
   if (view === "main") drawHelpers();
   sync();
 }
@@ -363,6 +406,7 @@ function codeState(p) {
   if (p.signedIn) return h("span.chip.ok", T("เข้าแล้ว"));
   return p.codeUntil > Date.now() ? h("span.chip.wait", T("รอใช้รหัส")) : h("span.chip.unsent", T("รหัสหมดอายุ"));
 }
+let removing; // the helper who is about to be removed
 function helperRow(p) {
   const byCode = p.userId < 0;
   const facts = () => [
@@ -371,11 +415,23 @@ function helperRow(p) {
       : [t("บัญชี WCA"), p.wcaId]),
     t("เพิ่มโดย {name}", { name: p.by }),
   ].filter(Boolean).join(" · ");
+  if (removing === p.userId) {
+    return h("li.ask",
+      h("span", h("b", T("ถอนสิทธิ์ {name} ไหม", { name: p.name })), h("div.small", T("เครื่องที่ใช้อยู่จะเข้าไม่ได้ทันที"))),
+      h("span.actions",
+        h("button", { type: "button", onclick: () => askToRemove(null) }, T("ไม่ถอน")),
+        h("button.danger", { type: "button", "aria-label": T("ถอนสิทธิ์ {name}", { name: p.name }), onclick: (e) => removeHelper(e.target, p) }, T("ถอนสิทธิ์"))));
+  }
   return h("li",
     h("span", h("b", p.name), " ", byCode && codeState(p), h("div.small", facts)),
     h("span.actions",
       byCode && h("button", { type: "button", "aria-label": T("สร้างรหัสใหม่ให้ {name}", { name: p.name }), onclick: (e) => renewCode(e.target, p) }, T("สร้างรหัสใหม่")),
-      h("button", { type: "button", "aria-label": T("ถอนสิทธิ์ {name}", { name: p.name }), onclick: (e) => removeHelper(e.target, p) }, T("ถอนสิทธิ์"))));
+      h("button", { type: "button", "aria-label": T("ถอนสิทธิ์ {name}", { name: p.name }), onclick: () => askToRemove(p.userId) }, T("ถอนสิทธิ์"))));
+}
+function askToRemove(id) {
+  removing = id;
+  drawHelpers();
+  $("helpers-list").querySelector(".ask button")?.focus();
 }
 function drawHelpers() {
   const { deletedOn } = data;

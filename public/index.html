@@ -53,30 +53,33 @@
   </form>
 
   <form id="step2" class="step" hidden novalidate>
-    <h1 tabindex="-1">ถ่ายรูปเอกสาร</h1>
-    <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตรได้</p>
-    <p>ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก</p>
-    <div id="frame" class="frame">วางเอกสารให้เต็มกรอบ</div>
-    <img id="preview" alt="รูปเอกสารที่เลือก" hidden>
-    <div class="note">
-      <p><b>ปิดเลขบัตรประชาชนได้</b> เราใช้แค่ชื่อ สัญชาติ และวันเกิด ใช้นิ้วหรือกระดาษบังเลขไว้ก่อนถ่ายได้เลย</p>
-      <p><b>ถ้าบัตรมีศาสนา ให้ปิดไว้ด้วย</b></p>
-      <p>รูปจะถูกลบภายใน 30 วันหลังจบงาน</p>
-    </div>
     <p id="photo-error" class="error" role="alert" hidden></p>
-    <div>
-      <p><b>ต้องอ่านออกทั้ง 3 อย่าง</b></p>
-      <ul>
-        <li>ชื่อ-นามสกุล (ภาษาอังกฤษ ถ้ามี)</li>
-        <li>สัญชาติ</li>
-        <li>วันเดือนปีเกิด</li>
-      </ul>
+    <div id="shoot" class="part">
+      <h1 tabindex="-1">ถ่ายรูปเอกสาร</h1>
+      <p>ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตรได้</p>
+      <p><b>ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย</b></p>
+      <label class="shoot"><span class="btn">ถ่ายรูป</span><span class="small">วางเอกสารให้เต็มกรอบ</span><input id="camera" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn plain">เลือกจากคลังรูป<input id="library" type="file" accept="image/*"></label>
+      <div>
+        <p><b>ต้องอ่านออกทั้ง 3 อย่าง</b></p>
+        <ul>
+          <li>ชื่อ-นามสกุล (ภาษาอังกฤษ ถ้ามี)</li>
+          <li>สัญชาติ</li>
+          <li>วันเดือนปีเกิด</li>
+        </ul>
+      </div>
+      <div id="later" class="note"><p><b>ยังไม่มีเอกสารตอนนี้</b></p><p id="later-until"></p></div>
+      <div class="small"><p>ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก</p><p>รูปจะถูกลบภายใน 30 วันหลังจบงาน</p></div>
     </div>
-    <div id="later" class="note"><p><b>ยังไม่มีเอกสารตอนนี้</b></p><p id="later-until"></p></div>
-    <div class="foot">
-      <button id="use" class="btn" hidden>อ่านออกครบ ใช้รูปนี้</button>
-      <label id="camera-label" class="btn">ถ่ายรูป<input id="camera" type="file" accept="image/*" capture="environment"></label>
-      <label class="btn plain"><span id="library-text">เลือกจากคลังรูป</span><input id="library" type="file" accept="image/*"></label>
+    <div id="look" class="part" hidden>
+      <h1 tabindex="-1">อ่านออกครบไหม</h1>
+      <img id="preview" alt="รูปเอกสารที่เลือก">
+      <ul class="need" aria-label="ต้องอ่านออกทั้ง 3 อย่าง"><li>ชื่อ-นามสกุล</li><li>สัญชาติ</li><li>วันเดือนปีเกิด</li></ul>
+      <button class="btn">อ่านออกครบ ใช้รูปนี้</button>
+      <div class="two">
+        <label class="btn plain">ถ่ายใหม่<input id="camera-again" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn plain">เลือกรูปอื่น<input id="library-again" type="file" accept="image/*"></label>
+      </div>
     </div>
   </form>
 
@@ -118,9 +121,10 @@
   </form>
 
   <section id="done" class="step done" hidden>
-    <h1 tabindex="-1">เหลืออีกอย่าง<br>โชว์เอกสารตัวจริงให้เจ้าหน้าที่</h1>
-    <p class="lead" data-other>กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง</p>
-    <div class="ticket"><p class="small">ได้รับข้อมูลแล้ว</p><p id="done-name" class="who"></p><p id="done-comp"></p></div>
+    <span class="tick" aria-hidden="true"></span>
+    <h1 tabindex="-1">ส่งข้อมูลแล้ว</h1>
+    <div class="ticket"><p id="done-name" class="who"></p><p id="done-comp"></p></div>
+    <div class="next"><p><b>ก่อนลงแข่ง นำเอกสารตัวจริงมาแสดงให้เจ้าหน้าที่</b></p><p data-other>กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง</p></div>
     <div class="foot"><button id="again" type="button" class="btn dark">กรอกให้อีกคน</button></div>
   </section>
 </div>

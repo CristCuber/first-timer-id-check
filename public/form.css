@@ -42,14 +42,24 @@ html { scroll-padding-top: 76px; } /* the bar */
 #pick { width: calc(100% - 20px); margin: 2px 10px 10px; border-radius: 8px; scroll-margin-bottom: 24px; }
 .link { align-self: flex-start; min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--link); font-weight: 500; text-align: left; text-decoration: underline; cursor: pointer; }
 .step h2 { margin-bottom: 4px; font-size: 18px; line-height: 26px; }
-.frame { display: grid; place-items: center; aspect-ratio: 1.58; padding: 20px; border: 2px dashed var(--edge); border-radius: 12px; background: var(--pale); color: var(--sub); text-align: center; }
-#preview { width: 100%; max-height: 60dvh; object-fit: contain; border-radius: 12px; background: var(--pale); }
+.part { display: grid; gap: 14px; }
+.shoot { display: grid; align-content: center; justify-items: center; gap: 10px; aspect-ratio: 2; padding: 16px; border: 2px dashed var(--link); border-radius: 14px; background: var(--pale); text-align: center; cursor: pointer; }
+.shoot .btn { width: auto; padding: 8px 28px; }
+.shoot .btn::before { content: ""; width: 26px; height: 26px; background: currentColor; -webkit-mask: url(camera.svg) center / contain; mask: url(camera.svg) center / contain; }
+#preview { width: 100%; max-height: 44dvh; object-fit: contain; border-radius: 12px; background: var(--pale); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 ul { margin: 4px 0 0; padding-left: 20px; }
-label.btn { position: relative; }
-label.btn input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-label.btn:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
-.done { background: var(--done); padding-top: 40px; }
+.need { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-weight: 600; }
+.need li { padding: 4px 12px; border-radius: 8px; background: var(--pale); }
+label.btn, .shoot { position: relative; }
+label.btn input, .shoot input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+label.btn:focus-within, .shoot:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+.done { background: var(--done); padding-top: 28px; }
 .done h1 { color: var(--done-title); font-size: 36px; line-height: 48px; }
+.tick { width: 72px; height: 72px; border-radius: 50%; background: var(--done-title); }
+.tick::before { content: ""; display: block; height: 100%; background: var(--done); -webkit-mask: url(check.svg) center / 48px no-repeat; mask: url(check.svg) center / 48px no-repeat; }
+.next { display: grid; gap: 4px; font-size: 17px; line-height: 26px; }
+.next b { font-size: 20px; line-height: 30px; }
 .ticket { padding: 18px; border-radius: 14px; background: var(--card); }
 .chosen { padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; }
 fieldset { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; }

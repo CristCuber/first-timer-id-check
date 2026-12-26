@@ -15,7 +15,7 @@ const show = (id) => {
   const n = { step1: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
   scrollTo(0, 0);
-  $(id).querySelector("h1").focus();
+  [...$(id).querySelectorAll("h1")].find((el) => el.checkVisibility()).focus(); // the second step has two
   if (id === "step1") $("pick")?.scrollIntoView({ block: "center" }); // back from the photo
   sync();
 };
@@ -141,13 +141,10 @@ function setPhoto(blob) {
   photo = blob;
   preview = blob && URL.createObjectURL(blob);
   if (blob) $("preview").src = preview;
-  $("preview").hidden = $("use").hidden = !blob;
-  $("frame").hidden = !!blob;
-  $("later").hidden = !!blob || !comp.end_date;
-  $("camera-label").hidden = !!blob;
-  put($("library-text"), T(blob ? "เปลี่ยนรูป" : "เลือกจากคลังรูป"));
+  $("shoot").hidden = !!blob;
+  $("look").hidden = !blob;
 }
-for (const id of ["camera", "library"]) {
+for (const id of ["camera", "library", "camera-again", "library-again"]) {
   $(id).onchange = async (e) => {
     const file = e.target.files[0];
     e.target.value = "";
@@ -155,9 +152,11 @@ for (const id of ["camera", "library"]) {
     say("photo-error", "");
     try {
       setPhoto(await shrink(file));
+      $("look").querySelector("h1").focus();
     } catch {
       say("photo-error", "เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น");
     }
+    scrollTo(0, 0); // the whole photo, or the message
   };
 }
 $("step2").onsubmit = (e) => {

@@ -40,15 +40,12 @@
 | 22 | ถ่ายรูปเอกสาร | Photo of your ID |
 | 24 | วางเอกสารให้เต็มกรอบ | Fill the frame with your document |
 | 25 | รูปเอกสารที่เลือก | The photo you chose |
-| 26 | ปิดเลขบัตรประชาชนได้ | You may cover your ID number. |
-| 27 | เราใช้แค่ชื่อ สัญชาติ และวันเกิด ใช้นิ้วหรือกระดาษบังเลขไว้ก่อนถ่ายได้เลย | We only need your name, nationality and date of birth. Hide the number with a finger or a piece of paper before you take the photo. |
 | 28 | ต้องอ่านออกทั้ง 3 อย่าง | All three must be readable |
 | 30 | สัญชาติ | Nationality |
 | 31 | วันเดือนปีเกิด | Date of birth |
 | 32 | อ่านออกครบ ใช้รูปนี้ | All readable, use this photo |
 | 33 | ถ่ายรูป | Take a photo |
 | 34 | เลือกจากคลังรูป | Choose from your photos |
-| 35 | เปลี่ยนรูป | Change the photo |
 | 37 | เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น | Could not open this photo. Take a new one or choose another. |
 
 ## ฟอร์มผู้แข่ง: ขั้นที่ 3 ตรวจแล้วส่ง
@@ -73,10 +70,7 @@
 
 | ข้อ | ไทย | English |
 |---|---|---|
-| 53 | เหลืออีกอย่าง | One more thing |
-| 54 | โชว์เอกสารตัวจริงให้เจ้าหน้าที่ | Show your ID to a staff member |
 | 55 | กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง | Please show your ID to a staff member before you compete. |
-| 56 | ได้รับข้อมูลแล้ว | Details received |
 | 57 | กรอกให้อีกคน | Fill in for another person |
 
 ## หน้าเจ้าหน้าที่: เข้าสู่ระบบ
@@ -119,9 +113,7 @@
 | 87 | ตรวจแล้ว | Checked |
 | 88 | กำลังโหลด… | Loading… |
 | 89 | งานนี้ยังไม่มีผู้แข่งใหม่ | No first-timers yet |
-| 90 | เหลือตรวจอีก {n} คน | {n} left to check |
 | 91 | ตรวจครบทุกคนแล้ว | Everyone is checked |
-| 92 | ผู้แข่งใหม่ {n} คน | First-timers: {n} |
 | 93 | รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date} | Photos and details will be deleted on {date} |
 | 94 | ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date} | Photos and details were deleted on {date} |
 | 95 | ไม่อยู่ในรายชื่อของ WCA | Not on WCA's list |
@@ -235,7 +227,6 @@
 | 179 | รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม | The photo and details you entered will be lost. Go back and choose another competition? |
 | 180 | โหมดมืด | Dark mode |
 | 181 | ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก | If the competitor is a child, a parent or guardian should help fill this in. |
-| 182 | ถ้าบัตรมีศาสนา ให้ปิดไว้ด้วย | If your card shows your religion, cover that too. |
 | 183 | รูปจะถูกลบภายใน 30 วันหลังจบงาน | The photo is deleted within 30 days after the competition. |
 | 185 | อีเมลและเบอร์โทรใช้ติดต่อกลับ เมื่อต้องสอบถามข้อมูลเพิ่มเติมหรือมีข้อสงสัย | We use your email and phone number only to contact you if we need more information or have a question. |
 | 186 | อ่านประกาศความเป็นส่วนตัว | Read the privacy notice |
@@ -318,7 +309,7 @@
 | 260 | ตัดสินใจ เมื่อคนตรวจแจ้งว่าตัวจริงไม่ใช่คนเดียวกับในเอกสาร | Decide what to do when a checker reports that a person is not the one on the document. |
 | 261 | หลังงาน | Afterwards |
 | 262 | ตามเอกสารของคนที่ “รอเอกสาร” ก่อนฟอร์มปิดสิ้นวันถัดจากวันแข่งวันสุดท้าย | Get the documents of everyone with “Awaiting ID” before the form closes, at the end of the day after the competition. |
-| 263 | แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล” ก่อนส่งผลการแข่ง | Correct the WCA details of everyone with “Needs a fix” before the results are submitted. |
+| 263 | แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล” ก่อนส่งผลการแข่ง แล้วกด “แก้ใน WCA แล้ว” | Correct the WCA details of everyone with “Needs a fix” before the results are submitted, then press “Corrected on WCA”. |
 | 264 | ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล ภายใน 30 วันหลังจบงาน | Delete the Excel files and any documents you received by email within 30 days after the competition. |
 | 265 | วิธีตรวจเอกสาร | How to check documents |
 | 266 | หน้าเจ้าหน้าที่ | Staff page |
@@ -346,7 +337,7 @@
 | 288 | กด “ยืนยันแล้ว” | Press “Confirmed”. |
 | 289 | มีแต่สูติบัตร หรือไม่มีชื่อภาษาอังกฤษ | Only a birth certificate, or no name in English |
 | 290 | ให้ผู้แข่งหรือผู้ปกครองดูชื่อภาษาอังกฤษบนหน้าจอ และยืนยันว่าสะกดถูกทุกตัว | Show the competitor or a parent the English name on the screen, and have them confirm that every letter is correct. |
-| 291 | กดว่าข้อมูลตรงกัน แล้วกด “เพิ่มหมายเหตุ” จดไว้ | Press that the details match, then use “Add a remark” to note it. |
+| 291 | กดว่าข้อมูลตรงกัน เปิดชื่อนั้นอีกครั้ง แล้วกด “เพิ่มหมายเหตุ” จดไว้ | Press that the details match, open the name again, then press “Add a remark” to note it. |
 | 292 | ส่งรูปแล้ว แต่ไม่ได้พกตัวจริงมา | Sent a photo, but did not bring the original |
 | 293 | ตรวจจากรูปได้ ดูว่าคนตรงหน้าเป็นคนเดียวกับในรูป แล้วกดผลตรวจตามปกติ | Check the photo. See that the person in front of you is the one in it, then press the result as usual. |
 | 294 | มีเอกสาร แต่ยังไม่ได้ส่งฟอร์ม | Has a document, but has not sent the form |
@@ -357,7 +348,7 @@
 | 299 | ไม่เห็นวันเกิด | The date of birth is missing |
 | 300 | คนนี้เพิ่งสมัคร ให้ Delegate หรือผู้จัดเปิดหน้าตรวจ 1 ครั้ง แล้ววันเกิดจะขึ้นเอง | The person registered recently. Once a delegate or organizer opens the staff page, the date appears. |
 | 301 | กดผลผิด | Pressed the wrong result |
-| 302 | กด “ยกเลิกผลตรวจ” แล้วตรวจใหม่ | Press “Undo the check”, and check again. |
+| 302 | กด “เลิกทำ” ที่ขึ้นหลังบันทึก หรือเปิดชื่อนั้น กด “ยกเลิกผลตรวจ” แล้วตรวจใหม่ | Press “Undo” right after saving, or open the name, press “Undo the check”, and check again. |
 | 303 | เรื่องอื่น | Other things to know |
 | 304 | สถานะในรายชื่อ | Statuses in the list |
 | 305 | ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังตรวจ | Sent and not checked yet, or a new document came after the check |
@@ -411,7 +402,7 @@
 | 353 | ให้รหัสเฉพาะคนที่คุณรู้จัก ระบบไม่ได้ตรวจชื่อที่คุณใส่ | Give codes only to people you know. The system does not verify the name you enter. |
 | 354 | ผู้ช่วยไม่เห็นอีเมลและเบอร์โทร และดาวน์โหลด Excel ไม่ได้ | Helpers see no emails or phone numbers, and cannot download the Excel file. |
 | 355 | เปลี่ยนมือถือหรือรหัสหมดอายุ กด “สร้างรหัสใหม่” เครื่องเดิมจะเข้าไม่ได้ทันที | New phone, or the code has expired: press “New code”. The old device is signed out at once. |
-| 356 | เลิกช่วย กด “ถอนสิทธิ์” มีผลทันที | No longer helping: press “Remove”. It takes effect at once. |
+| 356 | เลิกช่วย กด “ถอนสิทธิ์” แล้วยืนยัน มีผลทันที | No longer helping: press “Remove” and confirm. It takes effect at once. |
 | 357 | ไฟล์ Excel | The Excel file |
 | 358 | มีรายชื่อ อีเมล เบอร์โทร สถานะ ข้อมูลที่ไม่ตรง หมายเหตุ และผู้ตรวจ ไม่มีรูปและวันเกิด | It has names, emails, phone numbers, statuses, what does not match, remarks and who checked. It has no photos or birth dates. |
 | 359 | ระบบลบไฟล์นี้ให้ไม่ได้ และเราบอกผู้แข่งไว้ว่าเจ้าหน้าที่จะลบภายใน 30 วันหลังจบงาน | The system cannot delete this file, and competitors are told that staff delete it within 30 days after the competition. |
@@ -434,3 +425,28 @@
 | 376 | กลับไปหน้าตรวจ | Back to checking |
 | 377 | อ่านวิธีตรวจก่อนเข้าสู่ระบบ | Read how to check before you sign in |
 | 378 | โหลดคู่มือไม่ได้ ลองอีกครั้ง | Could not load the guide. Try again. |
+
+## แก้ UI 8 จุด
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 379 | ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย | You may cover the ID number. If the card shows a religion, cover that too. |
+| 380 | อ่านออกครบไหม | Can you read everything? |
+| 381 | ชื่อ-นามสกุล | Full name |
+| 382 | ถ่ายใหม่ | Retake |
+| 383 | เลือกรูปอื่น | Choose another |
+| 384 | ส่งข้อมูลแล้ว | Details sent |
+| 385 | ก่อนลงแข่ง นำเอกสารตัวจริงมาแสดงให้เจ้าหน้าที่ | Before you compete, show the original document to a staff member |
+| 386 | รอตรวจ {n} คน | {n} to check |
+| 387 | ตอนนี้ไม่มีคนรอตรวจ | Nobody to check right now |
+| 388 | ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน | Not sent {unsent} · To follow up {follow} · Checked {ok} of {n} |
+| 389 | ล่าสุด | Latest |
+| 390 | ครั้งที่ {n} | No. {n} |
+| 391 | แก้ข้อมูลในเว็บ WCA ก่อน แล้วกดปุ่มนี้ | Correct the details on the WCA website first, then press this. |
+| 392 | แก้ใน WCA แล้ว | Corrected on WCA |
+| 393 | บันทึกแล้ว: {name} · {status} | Saved: {name} · {status} |
+| 394 | เลิกทำ | Undo |
+| 395 | เลิกทำไม่สำเร็จ ลองอีกครั้ง | Could not undo. Try again. |
+| 396 | ถอนสิทธิ์ {name} ไหม | Remove {name}? |
+| 397 | เครื่องที่ใช้อยู่จะเข้าไม่ได้ทันที | They are signed out at once. |
+| 398 | ไม่ถอน | Keep |
