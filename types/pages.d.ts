@@ -50,3 +50,25 @@ interface Draft { kind: "bad" | "nodoc" | "ok"; reasons: Set<Reason>; remark: Re
 interface Erasing { comp: StaffCompetition; p: Person; forms: Set<string>; check: boolean }
 /** One part of a remark: which detail (empty for the note), and the text about it. */
 type Noted = [detail: Live, text: string | undefined];
+/** What the parts of the staff page share. */
+interface State {
+  /** The competition on the screen. */
+  comp: StaffCompetition;
+  /** What the server has about it. Empty until it has answered. */
+  data: Desk | null;
+  /** The first-timers on WCA's list, and whether that list has come. */
+  wcif: WcaPerson[];
+  listed: boolean;
+  /** One line for each, made from the two above. */
+  people: Person[];
+  filter: "all" | Status;
+  /** The person on the panel, and which of their forms: 0 is the newest. */
+  open: Person | null | undefined;
+  version: number;
+  /** What is being written about the open person. */
+  draft: Draft | null;
+  /** What was left unsaved about others. */
+  drafts: Map<PersonKey, Draft>;
+  /** A result is on its way to the server, so nothing else may load or save. */
+  saving: boolean;
+}

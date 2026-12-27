@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -8,6 +8,8 @@ import { EN } from "../public/en.js";
 import { xlsx } from "../public/xlsx.js";
 import { KEEP_CHECK_DAYS, addDays, deleteOn, today } from "../src/dates.js";
 import { startApp } from "./harness.js";
+
+const STAFF = readdirSync(join(import.meta.dirname, "../public")).filter((name) => /^staff.*\.js$/.test(name));
 
 let app;
 before(async () => { app = await startApp({ port: 8797, wcaPort: 8798 }); });
@@ -386,7 +388,7 @@ test("every Thai text has English, and the other way round", () => {
       if (thai.test(text ?? attr)) used.add((text ?? attr).trim());
     }
   }
-  for (const name of ["form.js", "staff.js"]) {
+  for (const name of ["form.js", ...STAFF]) {
     const code = read(name).replace(/^\s*\/\/.*$/gm, "");
     for (const [, text] of code.matchAll(/"([^"\n]*)"/g)) if (thai.test(text)) used.add(text);
     assert.ok(![...code.matchAll(/`[^`]*`/g)].some(([s]) => thai.test(s.replace(/"[^"]*"/g, ""))), `${name}: Thai in a template cannot be translated`);
@@ -402,7 +404,7 @@ test("every Thai text has English, and the other way round", () => {
 
 test("the guide names buttons as they are on the pages", () => {
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
-  const pages = ["index.html", "staff.html", "form.js", "staff.js"].map(read).join();
+  const pages = ["index.html", "staff.html", "form.js", ...STAFF].map(read).join();
   const named = (s) => [...s.matchAll(/“([^”]+)”/g)].map(([, label]) => label);
   const texts = [...read("guide.html").matchAll(/>([^<>]+)</g)].map(([, s]) => s.trim()).filter((s) => EN[s]);
   assert.ok(texts.flatMap(named).length > 10);

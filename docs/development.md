@@ -62,7 +62,10 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `src/deletions.js` | Deleting what one person sent, for delegates |
 | `src/alert.js` | Messages to the maintainer in Discord |
 | `src/cleanup.js`, `src/dates.js` | What is deleted, and on which day |
-| `public/form.js`, `public/staff.js` | The two pages |
+| `public/form.js` | The competitors' form |
+| `public/staff.js` | The staff page: signing in, loading, the back button, QR code, Excel and guide |
+| `public/staff-state.js` | What the parts of the staff page share: the state and small helpers |
+| `public/staff-list.js`, `staff-person.js`, `staff-erase.js`, `staff-helpers.js` | Its parts: the list, one person and their result, deleting, the helpers |
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
 | `public/dom.js`, `public/lang.js`, `public/en.js` | Shared helpers, language switching, the English texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
@@ -294,7 +297,7 @@ sequenceDiagram
 - `DISCORD_WEBHOOK` is optional. Without it nothing is sent.
 - A message goes out when a competition reaches 200, 500, 900 and `MAX_PER_COMPETITION` forms, once for each, and whenever a delegate asks for a deletion. `competitions.alerted` holds the last step.
 - Messages never say anything about a competitor. What people do on the site does not wait for Discord, and does not fail with it.
-- The bar on the staff page is worked out in the browser (`drawFlood` in `public/staff.js`): more than 50 forms, and more than 3 for each first-timer.
+- The bar on the staff page is worked out in the browser (`drawFlood` in `public/staff-list.js`): more than 50 forms, and more than 3 for each first-timer.
 
 **Limits**
 - WCA's large answers are passed to the browser unread, because parsing them could go over the free plan's 10 ms of CPU time per request.
@@ -367,6 +370,12 @@ Rules for every page:
 - The staff page refreshes every 20 seconds. Anything that is being typed must survive that.
 
 ## Common changes
+
+### The staff page
+
+What several parts need to know, such as the competition or the person on the screen, is in the object `state` in `public/staff-state.js`. `types/pages.d.ts` says what each field means. What only one part uses stays in that part.
+
+The parts call each other, for example the list opens a person. So code that runs while a file is loading may only use its own file, `staff-state.js`, `dom.js` and `lang.js`: the other parts may not be ready yet. Inside a function or a button's handler everything can be used. `npm run test:pages` fails if this goes wrong.
 
 ### Data that the server and the pages share
 
