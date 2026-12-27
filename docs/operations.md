@@ -83,7 +83,7 @@ If one competition cannot be deleted, the others still are, the run shows as fai
 | Problem | Likely cause, and what to do |
 |---|---|
 | The whole site is down | Look at https://www.cloudflarestatus.com and the logs. If it began with a deployment, roll back. |
-| Names or competitions do not load | WCA is down or has changed its API. Competitors can type their name, and staff can check original documents. |
+| Names or competitions do not load | WCA is down or has changed its API. Competitors can type their name. While WCA is down, their form is accepted only if the site already knows the competition: someone has sent a form for it before, or opened it on the staff page. Staff can always check original documents. |
 | Nobody can sign in with WCA | The logs say `WCA refused the login`. `invalid_client`: the ID or secret is wrong. Otherwise check the redirect URI. Helpers with a code can still sign in. |
 | "Sign-in has not been set up on this site yet" | `WCA_CLIENT_ID` or `WCA_CLIENT_SECRET` is missing. |
 | "Many people are sending at once" | More than 40 forms in a minute from one IP address. It passes after a minute. The limit is `SUBMIT_LIMIT` in `wrangler.jsonc`. |
@@ -117,13 +117,25 @@ The unwanted forms are deleted with everything else of the competition.
 
 ## Restore the database
 
-D1 can go back to any moment in the last 7 days:
+D1 can go back to any moment in the last 7 days. First save the list of what delegates asked to delete, because the restore changes it too:
+
+```
+npx wrangler d1 execute first-timer --remote --command "SELECT competition_id, asked_by_name, forms, person_key, datetime(asked_at / 1000, 'unixepoch', '+7 hours') AS asked FROM deletions ORDER BY asked_at"
+```
+
+Then restore:
 
 ```
 npx wrangler d1 time-travel restore first-timer --timestamp=<time, such as 2027-01-24T03:00:00Z>
 ```
 
-This replaces the whole database. Everything sent and checked after that moment is lost, and personal data that had been deleted comes back. The nightly job deletes it again at 01:00: make sure that it did. **Photos cannot be restored.**
+This replaces the whole database. Everything sent and checked after that moment is lost, and personal data that had been deleted comes back. **Photos cannot be restored.**
+
+The nightly job deletes again, at 01:00, the data of competitions whose time is up. Make sure that it did. It does not put these right, so do them the same day:
+
+- **Deletions asked for after that moment are forgotten.** The person's data is shown again, and stays until day 22. Ask the delegates who, on the saved list, asked after that moment to delete it again.
+- **Deletions cancelled after that moment are waiting again.** Ask the delegates to look at “Waiting to be deleted” on the staff page and cancel those before 01:00.
+- **Helpers removed after that moment have access again.** Ask the managers to check their list of helpers.
 
 ## When someone asks for their data, or to delete it
 
@@ -187,7 +199,7 @@ The two delete commands have not been tried yet. Try them on a form that you sen
    - `npx wrangler secret put SESSION_SECRET` (any long random text, such as the output of `openssl rand -base64 32`)
 7. [Set up Discord](#set-up-discord) if you want alerts.
 
-If the address changes, change it in `docs/` too, and print the QR codes again.
+If the address changes, change it in `README.md`, `README.th.md` and `docs/` too, and print the QR codes again.
 
 ## Known risks
 

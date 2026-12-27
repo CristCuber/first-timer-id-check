@@ -58,7 +58,7 @@
 | 42 | กรุณากรอกอีเมลให้ถูกต้อง | Enter a valid email address |
 | 43 | เบอร์โทรศัพท์ | Phone number |
 | 44 | (ไม่บังคับ) | (optional) |
-| 45 | รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนและติดต่อกลับ เห็นเฉพาะเจ้าหน้าที่ของงานนี้ และจะถูกลบภายใน 30 วันหลังจบงาน ส่วนผลตรวจจะถูกลบภายใน 90 วัน | Your photo and details are used to verify your identity and to contact you, are seen only by the staff of this competition, and are deleted within 30 days after it. The result of the check is deleted within 90 days. |
+| 45 | รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนและติดต่อกลับ เห็นเฉพาะเจ้าหน้าที่ของงานนี้และผู้ดูแลระบบ และจะถูกลบภายใน 30 วันหลังจบงาน ส่วนผลตรวจจะถูกลบภายใน 90 วัน | Your photo and details are used to verify your identity and to contact you, are seen only by the staff of this competition and the maintainer of this site, and are deleted within 30 days after it. The result of the check is deleted within 90 days. |
 | 46 | ส่งข้อมูล | Submit |
 | 47 | กำลังส่ง… | Sending… |
 | 48 | ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง | Not sent: there is no internet connection. Press Submit again. |
@@ -242,6 +242,7 @@
 | 197 | ไฟล์รายชื่อที่เจ้าหน้าที่ดาวน์โหลด: เจ้าหน้าที่ลบภายใน 30 วันหลังจบงาน | Lists that staff have downloaded: deleted by them within 30 days after the competition |
 | 199 | ใครเห็นข้อมูล | Who can see it |
 | 200 | Delegate ผู้จัด และผู้ช่วยของงานที่คุณสมัคร โดยผู้ช่วยไม่เห็นอีเมลและเบอร์โทร | The delegates, organizers and helpers of your competition. Helpers do not see your email or phone number. |
+| 470 | ผู้ดูแลระบบเปิดดูได้ เมื่อต้องดูแลระบบหรือทำตามคำขอเรื่องข้อมูลของคุณ | The maintainer of this site can open it when looking after the system or answering a request about your data. |
 | 201 | ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ | WCA publishes only your name, nationality and gender. |
 | 202 | ข้อมูลเก็บกับ Cloudflare ในภูมิภาคเอเชียแปซิฟิก ซึ่งอาจอยู่นอกประเทศไทย | The data is stored with Cloudflare in the Asia-Pacific region, which may be outside Thailand. |
 | 203 | ถ้าไม่ส่งข้อมูล | If you do not send it |
@@ -402,7 +403,7 @@
 | 355 | เปลี่ยนมือถือหรือรหัสหมดอายุ กด “สร้างรหัสใหม่” เครื่องเดิมจะเข้าไม่ได้ทันที | New phone, or the code has expired: press “New code”. The old device is signed out at once. |
 | 356 | เลิกช่วย กด “ถอนสิทธิ์” แล้วยืนยัน มีผลทันที | No longer helping: press “Remove” and confirm. It takes effect at once. |
 | 357 | ไฟล์ Excel | The Excel file |
-| 358 | มีรายชื่อ อีเมล เบอร์โทร สถานะ ข้อมูลที่ไม่ตรง หมายเหตุ และผู้ตรวจ ไม่มีรูปและวันเกิด | It has names, emails, phone numbers, statuses, what does not match, remarks and who checked. It has no photos or birth dates. |
+| 358 | มีรายชื่อ อีเมล เบอร์โทร สถานะ ข้อมูลที่ไม่ตรง หมายเหตุ และผู้ตรวจ ไม่มีรูป ส่วนวันเกิดมีเฉพาะที่คนตรวจพิมพ์ไว้ในหมายเหตุ | It has names, emails, phone numbers, statuses, what does not match, remarks and who checked. It has no photos, and a birth date only where a checker typed one in a remark. |
 | 359 | ระบบลบไฟล์นี้ให้ไม่ได้ และเราบอกผู้แข่งไว้ว่าเจ้าหน้าที่จะลบภายใน 30 วันหลังจบงาน | The system cannot delete this file, and competitors are told that staff delete it within 30 days after the competition. |
 | 360 | ระบบลบอะไร เมื่อไร | What is deleted, and when |
 | 361 | วันที่ 22 หลังวันแข่งวันสุดท้าย | Day 22 after the last day |
