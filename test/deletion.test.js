@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, test } from "node:test";
 import { deleteOldData } from "../src/cleanup.js";
-import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays } from "../src/dates.js";
+import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays, deleteAfterWait } from "../src/dates.js";
 
 const root = join(import.meta.dirname, "..");
 const END = "2027-01-10";
@@ -59,7 +59,7 @@ const n = (table, where = "1") => db.prepare(`SELECT COUNT(*) AS n FROM ${table}
 const photos = (id) => [...env.PHOTOS.keys].filter((k) => k.startsWith(id + "/")).length;
 const job = (days) => deleteOldData(env, night(days));
 function competition(id, end = END, { rows = true } = {}) {
-  db.prepare("INSERT INTO competitions VALUES (?, ?, ?, 0)").run(id, id, end);
+  db.prepare("INSERT INTO competitions (id, name, end_date, refreshed_at) VALUES (?, ?, ?, 0)").run(id, id, end);
   if (!rows) return;
   for (const [sid, user] of [[id + "-a", 101], [id + "-b", null]]) {
     const key = `${id}/${sid}.jpg`;
@@ -70,7 +70,13 @@ function competition(id, end = END, { rows = true } = {}) {
   db.prepare("INSERT INTO helpers (competition_id, user_id, name, added_by_name, added_at) VALUES (?, 3, 'Secret Helper', 'Secret Staff', 0)").run(id);
   db.prepare("INSERT INTO birthdates VALUES (?, 101, '2011-01-11')").run(id);
 }
-const access = (user, expires) => db.prepare("INSERT INTO staff_access VALUES (?, 'Cube', ?)").run(user, expires);
+const access = (user, expires) => db.prepare("INSERT INTO staff_access (user_id, competition_id, expires_at) VALUES (?, 'Cube', ?)").run(user, expires);
+// A delegate asked to delete some forms of a person, as src/deletions.js does.
+function asked(id, person, forms, at, withCheck = false) {
+  const deletion = `${id} ${person} ${at}`;
+  db.prepare("INSERT INTO deletions VALUES (?, ?, ?, ?, ?, 1, 'Test Delegate', ?, ?)").run(deletion, id, person, forms.length, withCheck ? 1 : 0, at, deleteAfterWait(at));
+  for (const f of forms) db.prepare("UPDATE submissions SET deletion_id = ? WHERE id = ?").run(deletion, f);
+}
 // What is left of one competition: photos, submissions, birth dates, helpers, typed and chosen people's checks.
 const left = (id) => [photos(id), n("submissions", `competition_id='${id}'`), n("birthdates", `competition_id='${id}'`), n("helpers", `competition_id='${id}'`),
   n("checks", `competition_id='${id}' AND person_key LIKE 's%'`), n("checks", `competition_id='${id}' AND person_key LIKE 'u%'`)];
@@ -93,11 +99,13 @@ test("A1–A4: what people sent goes on day 22, the results of the checks on day
 test("A5: after day 82 every table is empty, except the names and dates of competitions", async () => {
   competition("Cube");
   access(1, night(0));
+  asked("Cube", "u101", ["Cube-a"], night(-1));
+  asked("Cube", "u102", [], night(80));
   await job(82);
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((t) => t.name);
   assert.ok(tables.length >= 6);
   assert.deepEqual(tables.filter((t) => n(t)), ["competitions"]);
-  assert.deepEqual(db.prepare("SELECT * FROM competitions").columns().map((c) => c.name), ["id", "name", "end_date", "refreshed_at"]);
+  assert.deepEqual(db.prepare("SELECT * FROM competitions").columns().map((c) => c.name), ["id", "name", "end_date", "refreshed_at", "alerted"]);
 });
 
 test("A6: a competition whose time is not up keeps everything", async () => {
@@ -213,3 +221,74 @@ for (const [name, breakIt, mend] of [
     assert.deepEqual(left("Bad"), ONLY_CHECKS, "D3: the next night");
   });
 }
+
+test("G1: there is a whole day to take a deletion back, and never two", () => {
+  const at = (s) => Date.parse(s + "+07:00");
+  for (const [ask, due] of [
+    ["2027-01-10T10:20:00", "2027-01-12T01:00:00"], ["2027-01-10T00:59:59", "2027-01-11T01:00:00"],
+    ["2027-01-10T01:00:00", "2027-01-11T01:00:00"], ["2027-01-10T01:00:01", "2027-01-12T01:00:00"],
+  ]) assert.equal(deleteAfterWait(at(ask)), at(due), ask);
+});
+
+test("G2: what a delegate deletes goes when the wait is over, and nothing else does", async () => {
+  competition("Cube");
+  competition("Other");
+  asked("Cube", "u101", ["Cube-a"], night(-3) + 60_000);
+  await job(-2);
+  assert.deepEqual(left("Cube"), ALL, "not yet");
+  await job(-1);
+  assert.deepEqual(left("Cube"), [1, 1, 0, 1, 1, 1], "the other person's form, the helper and the results");
+  assert.deepEqual({ ...db.prepare("SELECT status, reasons, remark FROM checks WHERE competition_id = 'Cube' AND person_key = 'u101'").get() }, { status: "bad", reasons: "name", remark: "" });
+  assert.equal(n("checks", "competition_id = 'Cube' AND person_key LIKE 's%' AND remark <> ''"), 1);
+  assert.deepEqual(left("Other"), ALL);
+});
+
+test("G3: the record says who deleted how much, but not whose data it was", async () => {
+  competition("Cube");
+  asked("Cube", "u101", ["Cube-a"], night(-3));
+  await job(0);
+  const row = db.prepare("SELECT * FROM deletions").get();
+  assert.deepEqual([row.person_key, row.forms, row.asked_by_name], [null, 1, "Test Delegate"]);
+  await job(81);
+  assert.equal(n("deletions"), 1);
+  await job(82);
+  assert.equal(n("deletions"), 0);
+});
+
+test("G4: the result goes too when asked, but not one from after that", async () => {
+  competition("Cube");
+  asked("Cube", "u101", ["Cube-a"], night(-3), true);
+  asked("Cube", "sCube-b", ["Cube-b"], night(-3), true);
+  await job(0);
+  assert.deepEqual(left("Cube"), [0, 0, 0, 1, 0, 0]);
+  competition("New");
+  asked("New", "u101", ["New-a"], night(-3), true);
+  db.prepare("UPDATE checks SET checked_at = ? WHERE competition_id = 'New' AND person_key = 'u101'").run(night(-2));
+  await job(0);
+  assert.equal(n("checks", "competition_id = 'New' AND person_key = 'u101' AND remark <> ''"), 1);
+});
+
+test("G5: a photo that cannot be deleted keeps its row, holds up nobody, and goes the next night", async () => {
+  competition("Bad");
+  competition("Cube");
+  competition("Old", addDays(END, -60));
+  asked("Bad", "u101", ["Bad-a"], night(-3));
+  asked("Cube", "u101", ["Cube-a"], night(-3));
+  env.PHOTOS.stuck = "Bad/";
+  const { failure } = await badNight(0);
+  assert.match(failure.message, /Bad/);
+  assert.doesNotMatch(failure.message, /Cube|u101|secret/i);
+  assert.deepEqual([left("Bad")[1], left("Cube")[1], left("Old")[1]], [2, 1, 0]);
+  env.PHOTOS.stuck = "";
+  await job(1);
+  assert.deepEqual([photos("Bad"), left("Bad")[1]], [1, 1]);
+});
+
+test("G6: day 22 does not wait for a deletion", async () => {
+  competition("Cube");
+  asked("Cube", "u101", ["Cube-a"], night(21) + 60_000, true);
+  await job(22);
+  assert.deepEqual(left("Cube"), ONLY_CHECKS);
+  await job(23);
+  assert.deepEqual(left("Cube"), NOTHING);
+});

@@ -6,7 +6,7 @@ import { xlsx } from "./xlsx.js";
 const STATUS = { wait: "รอตรวจ", bad: "ต้องแก้ข้อมูล", nodoc: "รอเอกสาร", unsent: "ยังไม่ส่ง", ok: "ตรวจแล้ว" };
 const DETAILS = { name: "ชื่อ", country: "สัญชาติ", birthdate: "วันเกิด", other: "อื่น ๆ" };
 const query = new URLSearchParams(location.search);
-let comps = [], comp, wcif = [], data, people = [], filter = "all", open, version = 0, saving = false, byCode = false;
+let comps = [], comp, wcif = [], listed = false, data, people = [], filter = "all", open, version = 0, saving = false, byCode = false;
 // What is being written about the open person, and what was left unsaved about
 // others. It is only in the page's memory.
 let draft = null;
@@ -24,7 +24,9 @@ function login(message) {
   $("app").hidden = $("panel").hidden = true;
   $("panel").replaceChildren();
   $("rows").replaceChildren();
+  $("held-list").replaceChildren();
   $("helpers").close();
+  $("erase").close();
   $("saved").hidden = true;
   $("login").hidden = false;
   $("login-link").href = "/auth/login" + (comp ?? query.get("c") ? `?c=${encodeURIComponent(comp?.id ?? query.get("c"))}` : "");
@@ -69,10 +71,11 @@ async function start() {
 
 // The phone's back button does the same as the bar at the top.
 const sync = followBack(
-  () => ($("guide").open ? 1 : 0) + ($("app").hidden ? 0 : (open ? 1 : 0) + ($("qr").open ? 1 : 0) + ($("helpers").open ? ($("helpers-main").hidden ? 2 : 1) : 0)),
+  () => ($("guide").open ? 1 : 0) + ($("app").hidden ? 0 : (open ? 1 : 0) + ($("qr").open ? 1 : 0) + ($("helpers").open ? ($("helpers-main").hidden ? 2 : 1) : 0) + ($("erase").open ? ($("erase-ask").hidden ? 2 : 1) : 0)),
   () => {
     if ($("guide").open) $("guide").close();
     else if ($("qr").open) $("qr").close();
+    else if ($("erase").open) eraseBack();
     else if (!$("helpers").open) toList();
     else if (!helperBack()) $("helpers").close();
   },
@@ -86,7 +89,7 @@ async function choose(c) {
   $("comp").value = c.id;
   $("job-name").textContent = c.name;
   setUrl();
-  [data, open, draft, wcif, people, filter] = [null, null, null, [], [], "all"];
+  [data, open, draft, wcif, listed, people, filter] = [null, null, null, [], false, [], "all"];
   drafts.clear();
   sync();
   $("q").value = "";
@@ -96,7 +99,7 @@ async function choose(c) {
   $("rows").replaceChildren();
   $("none").hidden = true;
   drawPanel();
-  $("helpers-open").hidden = $("export").hidden = true;
+  $("helpers-open").hidden = $("export").hidden = $("flood").hidden = $("held").hidden = true;
   await refresh(true);
 }
 $("comp").onchange = () => choose(comps.find((c) => c.id === $("comp").value));
@@ -114,6 +117,7 @@ async function refresh(all = false) {
     data = d;
     if (w) {
       wcif = newcomers(w);
+      listed = true;
       shareBirthdates();
     }
     $("helpers-open").hidden = $("export").hidden = !d.manager;
@@ -170,7 +174,34 @@ function redraw(box, ...children) {
   (same || box.querySelector("h2"))?.focus({ preventScroll: true });
 }
 
+// Many more forms than first-timers: someone may be sending them on purpose.
+// Only for managers: a helper cannot do anything about it.
+const MANY = 50, TIMES = 3;
+function drawFlood() {
+  const forms = data.submissions.length;
+  const many = data.manager && listed && forms > MANY && forms > TIMES * wcif.length;
+  put($("flood"), many && T("ได้รับฟอร์ม {forms} ใบ แต่มีผู้แข่งใหม่ {people} คน อาจมีคนส่งก่อกวน ให้ตรวจจากคนในรายชื่อ WCA ซึ่งอยู่ด้านบน", { forms, people: wcif.length }));
+  $("flood").hidden = !many;
+}
+
+// What waits to be deleted, for delegates only.
+function drawHeld() {
+  const held = data.deletions ?? [];
+  $("held").hidden = !held.length;
+  put($("held-title"), T("รอลบ {n} รายการ", { n: held.length }));
+  redraw($("held-list"), ...held.map((d) => {
+    const name = wcif.find((p) => `u${p.wcaUserId}` === d.person)?.name ?? d.name ?? d.person;
+    return h("li",
+      h("span", h("b", name),
+        h("div.small", T("ฟอร์ม {n} ใบ · สั่งโดย {name} {when}", { n: d.forms, name: d.by, when: () => when(d.at) })),
+        h("div", T("ลบถาวร {when}", { when: () => when(d.deleteAt) }))),
+      h("button", { type: "button", "data-key": d.id, "aria-label": T("ยกเลิกการลบ {name}", { name }), onclick: (e) => keep(e.target, d.id) }, T("ยกเลิกการลบ")));
+  }));
+}
+
 function draw() {
+  drawFlood();
+  drawHeld();
   const count = (s) => people.filter((p) => p.status === s).length;
   const [waiting, unsent, ok] = ["wait", "unsent", "ok"].map(count);
   put($("left"), T(!people.length ? "งานนี้ยังไม่มีผู้แข่งใหม่" : waiting ? "รอตรวจ {n} คน" : ok === people.length ? "ตรวจครบทุกคนแล้ว" : "ตอนนี้ไม่มีคนรอตรวจ", { n: waiting }));
@@ -275,6 +306,7 @@ function drawPanel() {
       ]),
       contact?.some((r) => r[1]) && h("div", h("p.small", T("ติดต่อผู้แข่ง")), facts(contact)),
       h("button.guide-link", { type: "button", onclick: () => openGuide("checker") }, T("วิธีตรวจเอกสาร")),
+      data.delegate && (s || p.check) && h("button.guide-link.erase-open", { type: "button", onclick: () => openErase(p) }, T("ลบข้อมูลของคนนี้")),
     ].filter(Boolean),
   );
   if (draft) draft.sent = p.sent.length;
@@ -411,6 +443,109 @@ async function mark(p, status, reasons = [], remark = {}) {
     $("panel").append(error); // next to the buttons
     error.scrollIntoView({ block: "nearest" });
   }
+}
+
+// Deleting what one person sent, for delegates. The dialog keeps the person as
+// they were when it opened: the server refuses when a form has changed since.
+let erasing;
+const bare = (name) => name.replace(/\s*\(.*\)\s*$/, "").trim() || name;
+const typedAs = (name) => plain(bare(name)).normalize("NFC").replace(/[’‘`´]/g, "'"); // phones type curly ones
+const deletionsUrl = (c) => `/api/staff/competitions/${c.id}/deletions`;
+
+function openErase(p) {
+  erasing = { comp, p, forms: new Set(), check: false };
+  const row = (label, small, onchange) => h("label.check", h("input", { type: "checkbox", onchange: (e) => onchange(e.target.checked) }), h("span", label, small && h("span.small", small)));
+  $("erase-forms").replaceChildren(...[
+    ...p.sent.map((s) => row(() => t("ฟอร์มที่ส่ง {when}", { when: when(s.at) }), [s.email, s.phone, typedName(p, s)].filter(Boolean).join(" · "),
+      (on) => erasing.forms[on ? "add" : "delete"](s.id))),
+    // Without a place on WCA's list, the result always goes with the form.
+    p.key[0] === "u" && p.check && row(T("ลบผลตรวจด้วย"), comp.end >= thaiDay() && T("ต้องตรวจคนนี้ใหม่"), (on) => { erasing.check = on; }),
+  ].filter(Boolean));
+  $("erase-emails").hidden = new Set(p.sent.map((s) => s.email.toLowerCase())).size < 2;
+  $("erase-known").checked = false;
+  eraseView("ask");
+  $("erase").showModal();
+  $("erase-title").focus();
+  sync();
+}
+function eraseView(view) {
+  for (const v of ["ask", "sure"]) $(`erase-${v}`).hidden = v !== view;
+  put($("erase-title"), view === "ask" ? T("ลบข้อมูลของ {name}", { name: erasing.p.name }) : T("ยืนยันการลบ"));
+  say("erase-error", "");
+}
+function eraseBack() {
+  if (!$("erase-ask").hidden) return $("erase").close();
+  eraseView("ask");
+  $("erase-title").focus();
+  sync();
+}
+function eraseFailed(key) {
+  say("erase-error", key);
+  $("erase").scrollTop = 0;
+}
+$("erase-ask").onsubmit = (e) => {
+  e.preventDefault();
+  const { p, forms, check } = erasing;
+  if (!forms.size && !check) return eraseFailed("เลือกสิ่งที่จะลบอย่างน้อย 1 ข้อ");
+  if (!$("erase-known").checked) return eraseFailed("ยืนยันตัวผู้ขอก่อน แล้วติ๊กข้อสุดท้าย");
+  const result = p.check && (check || p.key[0] === "s");
+  put($("erase-goes"), T(result ? "จะลบรูปและฟอร์ม {n} ใบ วันเกิด หมายเหตุ และผลตรวจ" : "จะลบรูปและฟอร์ม {n} ใบ วันเกิด และหมายเหตุ", { n: forms.size }));
+  $("erase-stays").hidden = result || !p.check;
+  $("erase-early").hidden = comp.end < thaiDay();
+  put($("erase-type"), T("พิมพ์ {name} เพื่อยืนยัน", { name: bare(p.name) }));
+  $("erase-name").value = "";
+  $("erase-go").disabled = true;
+  eraseView("sure");
+  $("erase-name").focus();
+  sync();
+};
+const nameTyped = () => typedAs($("erase-name").value) === typedAs(erasing.p.name);
+$("erase-name").oninput = () => { $("erase-go").disabled = !nameTyped(); };
+$("erase-sure").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!nameTyped() || $("erase-go").disabled) return;
+  $("erase-go").disabled = true;
+  const { comp: c, p, forms, check } = erasing;
+  try {
+    const { id, deleteAt } = await post(deletionsUrl(c), { person: p.key, forms: [...forms], withCheck: check });
+    drafts.delete(p.key);
+    draft = null;
+    $("erase").close();
+    if (phone.matches) toList();
+    await refresh();
+    showSaved(T("ซ่อนข้อมูลของ {name} แล้ว จะลบถาวร {when}", { name: p.name, when: () => when(deleteAt) }), () => keep($("undo"), id));
+  } catch (e) {
+    if (e.status === 401) return failed(e);
+    $("erase-go").disabled = !nameTyped();
+    eraseFailed({ delegates_only: "ลบได้เฉพาะ Delegate ของงานนี้", wca_down: "ติดต่อ WCA ไม่ได้ จึงยังลบไม่ได้ ลองอีกครั้ง", changed: "ข้อมูลของคนนี้เปลี่ยนไปแล้ว ปิดหน้านี้แล้วเปิดใหม่" }[e.code] ?? "บันทึกไม่สำเร็จ ลองอีกครั้ง");
+  }
+};
+for (const b of $("erase").querySelectorAll(".plain")) b.onclick = () => $("erase").close();
+$("erase").oncancel = (e) => { // Esc, and Android's back button
+  if ($("erase-ask").hidden) {
+    e.preventDefault();
+    eraseBack();
+  }
+};
+$("erase").onclose = () => {
+  $("erase-forms").replaceChildren();
+  $("erase-name").value = "";
+  sync();
+};
+
+async function keep(button, id) {
+  button.disabled = true;
+  say("held-error", "");
+  try {
+    await api(`${deletionsUrl(comp)}/${id}`, { method: "DELETE" });
+    $("saved").hidden = true;
+  } catch (e) {
+    if (e.status === 401) return failed(e);
+    say("held-error", e.code === "too_late" ? "รายการนี้ลบถาวรหรือถูกยกเลิกไปแล้ว" : "ยกเลิกการลบไม่สำเร็จ ลองอีกครั้ง");
+  } finally {
+    button.disabled = false;
+  }
+  await refresh();
 }
 
 // Helpers cannot get birth dates from WCA, so a manager's browser leaves a

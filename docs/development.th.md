@@ -20,8 +20,9 @@ demo คือระบบทั้งหมดที่ใช้ข้อมู
 | http://localhost:8787/?c=TestCubeOpen | ฟอร์มผู้แข่ง |
 | http://localhost:8787/staff | หน้าเจ้าหน้าที่ เข้าสู่ระบบได้โดยไม่ต้องใช้รหัสผ่าน |
 | http://localhost:8787/guide | คู่มือคนตรวจ ส่วนของ Delegate และผู้จัดคือ `/guide#manager` |
-| http://127.0.0.1:8790/be-helper | ให้การเข้าสู่ระบบครั้งต่อไปเป็นผู้ช่วย ส่วน `/be-delegate` เปลี่ยนกลับ |
+| http://127.0.0.1:8790/be-helper | ให้การเข้าสู่ระบบครั้งต่อไปเป็นผู้ช่วย `/be-organizer` และ `/be-delegate` ใช้แบบเดียวกัน |
 | http://localhost:8787/__scheduled | สั่งงานลบข้อมูลประจำคืน |
+| http://127.0.0.1:8790/messages | ข้อความที่จะส่งเข้า Discord |
 
 `npm run dev` ใช้กับ WCA จริง ต้องมีไฟล์ `.dev.vars` ที่คัดลอกจาก `.dev.vars.example` และ application ใน WCA ที่ตั้ง redirect URI เป็น `http://localhost:8787/auth/callback`
 
@@ -45,6 +46,7 @@ flowchart LR
   worker --> d1
   worker --> r2
   worker -->|"งาน รายชื่อ สิทธิ์"| wca
+  worker -->|"แจ้งเตือน"| discord["Discord"]
 ```
 
 หน้าเว็บไม่เรียก API ของ WCA เอง ทุกคำขอผ่าน Worker เส้นประคือการเปิดหน้าเข้าสู่ระบบของ WCA ในเบราว์เซอร์
@@ -57,6 +59,8 @@ flowchart LR
 | `src/helpers.js`, `src/codes.js` | ผู้ช่วยตรวจ และรหัสของผู้ช่วยที่ไม่มีบัญชี WCA |
 | `src/session.js` | คุกกี้ session ที่เข้ารหัสไว้ |
 | `src/wca.js` | ทุกคำขอที่ส่งไป WCA |
+| `src/deletions.js` | การลบข้อมูลรายคนโดย Delegate |
+| `src/alert.js` | ข้อความถึงผู้ดูแลระบบใน Discord |
 | `src/cleanup.js`, `src/dates.js` | ลบอะไร วันไหน |
 | `public/form.js`, `public/staff.js` | หน้าเว็บทั้งสองหน้า |
 | `public/guide.html`, `public/guide.js` | คู่มือ เป็นทั้งหน้าของตัวเองและหน้าต่างในหน้าเจ้าหน้าที่ |
@@ -91,8 +95,10 @@ flowchart LR
 | `DELETE /api/staff/competitions/:id/helpers/:user` | ผู้ดูแลงาน | ถอนผู้ช่วย |
 | `POST /api/staff/competitions/:id/helpers/:user/code` | ผู้ดูแลงาน | สร้างรหัสใหม่ |
 | `PUT /api/staff/competitions/:id/birthdates` | ผู้ดูแลงาน | เก็บวันเกิดให้ผู้ช่วยเห็น |
+| `POST /api/staff/competitions/:id/deletions` | Delegate | ซ่อนข้อมูลของคนหนึ่ง เพื่อรอลบ |
+| `DELETE /api/staff/competitions/:id/deletions/:id` | Delegate | ยกเลิกการลบ |
 
-ผู้ดูแลงานคือ Delegate และผู้จัดของงานนั้น
+ผู้ดูแลงานคือ Delegate และผู้จัดของงานนั้น ส่วน Delegate ในตารางนี้คือคนที่ WCA ระบุเป็น Delegate ของงาน ไม่รวม Trainee
 
 ## ฐานข้อมูล
 
@@ -104,6 +110,7 @@ flowchart LR
 | `staff_access` | งานที่คนที่เข้าสู่ระบบดูแล จนกว่าการเข้าสู่ระบบจะหมดเวลา |
 | `helpers` | ผู้ช่วยของ 1 งาน คนที่ใช้รหัสมี `user_id` ติดลบ |
 | `birthdates` | วันเกิดที่ให้ผู้ช่วยเห็น มีเฉพาะตอนที่งานมีผู้ช่วย |
+| `deletions` | การลบที่ Delegate สั่ง เมื่อลบแล้ว `person_key` จะว่าง ที่เหลือเก็บเป็นบันทึก |
 
 ```mermaid
 erDiagram
@@ -111,13 +118,16 @@ erDiagram
   competitions ||--o{ helpers : "competition_id"
   competitions ||--o{ birthdates : "competition_id"
   competitions ||..o{ checks : "competition_id"
+  competitions ||--o{ deletions : "competition_id"
   competitions |o..o{ staff_access : "competition_id"
+  deletions |o..o{ submissions : "deletion_id"
   checks |o..o{ submissions : "person_key"
   competitions {
     TEXT id PK
     TEXT name
     TEXT end_date
     INTEGER refreshed_at
+    INTEGER alerted
   }
   submissions {
     TEXT id PK
@@ -129,6 +139,7 @@ erDiagram
     TEXT phone
     TEXT photo_key
     INTEGER submitted_at
+    TEXT deletion_id "ว่างถ้าไม่ได้รอลบ"
   }
   checks {
     TEXT competition_id PK
@@ -144,6 +155,7 @@ erDiagram
     INTEGER user_id PK
     TEXT competition_id PK
     INTEGER expires_at
+    INTEGER delegate "0 หรือ 1"
   }
   helpers {
     TEXT competition_id PK, FK
@@ -161,6 +173,17 @@ erDiagram
     INTEGER wca_user_id PK
     TEXT birthdate
   }
+  deletions {
+    TEXT id PK
+    TEXT competition_id FK
+    TEXT person_key "ว่างเมื่อลบแล้ว"
+    INTEGER forms
+    INTEGER with_check "0 หรือ 1"
+    INTEGER asked_by_id
+    TEXT asked_by_name
+    INTEGER asked_at
+    INTEGER delete_at
+  }
 ```
 
 เส้นทึบคือ foreign key ที่ประกาศไว้ในฐานข้อมูล เส้นประคือความสัมพันธ์ที่มีแต่ในโค้ด ฐานข้อมูลไม่ได้ตรวจให้ `staff_access` มีงานที่ยังไม่อยู่ใน `competitions` ได้ เวลาทั้งหมดเป็นมิลลิวินาที (Unix)
@@ -177,6 +200,7 @@ erDiagram
 | บันทึกและยกเลิกผลตรวจ | – | ได้ | ได้ | ได้ |
 | ดูวันเกิด | – | จากสำเนาใน D1 | จากสำเนาใน D1 | จาก WCA |
 | ดูอีเมลและเบอร์โทร และดาวน์โหลด Excel | – | – | – | ได้ |
+| ลบข้อมูลรายคน และยกเลิกการลบ | – | – | – | เฉพาะ Delegate |
 | เพิ่มและถอนผู้ช่วย และสร้างรหัส | – | – | – | ได้ |
 | งานไหน | งานในไทย | งานเดียว | ทุกงานที่ถูกเพิ่มไว้ | ทุกงานที่ดูแลใน WCA |
 | ถึงเมื่อไร | สิ้นวันถัดจากวันแข่งวันสุดท้าย (ฟอร์มปิด) | สิ้นวันถัดจากวันแข่งวันสุดท้าย | วันที่ 22 หลังวันแข่งวันสุดท้าย | 45 วันหลังวันแข่งวันแรก (`managed` ใน `src/wca.js`) |
@@ -222,6 +246,25 @@ flowchart TD
 - ตรวจจากเอกสารตัวจริงได้แม้ยังไม่ส่งฟอร์ม "ยังไม่ส่ง" และ "รอเอกสาร" จึงเปลี่ยนเป็น "ตรวจแล้ว" หรือ "ต้องแก้ข้อมูล" ได้เลย "ยกเลิกผลตรวจ" พากลับไป "รอตรวจ" หรือ "ยังไม่ส่ง"
 - ผลใหม่แทนผลเดิมรวมถึงหมายเหตุ ไม่มีประวัติ
 
+**ลบข้อมูลรายคน**
+
+```mermaid
+flowchart LR
+  ask["Delegate สั่งลบ"] --> hidden["ซ่อนจากทุกคน<br>อย่างน้อย 24 ชั่วโมง"]
+  hidden -->|"Delegate ยกเลิก"| back["กลับเหมือนเดิม"]
+  hidden -->|"ตี 1"| gone["ลบถาวร"]
+  classDef hold fill:#ffd91a,stroke:#14182b,color:#14182b
+  classDef red fill:#b3261e,stroke:#b3261e,color:#ffffff
+  class hidden hold
+  class gone red
+```
+
+- เซิร์ฟเวอร์ถามรายชื่อ Delegate จาก WCA ใหม่ทุกครั้งที่สั่งลบ (`delegateIds` ใน `src/wca.js`) เพราะการเข้าสู่ระบบอาจผ่านมาแล้ว 2 ชั่วโมง ถ้า WCA ไม่ตอบ จะไม่ลบอะไร ส่วนการยกเลิกไม่ต้องใช้ WCA
+- การซ่อนทำใน query ถ้าเพิ่ม query ที่แสดงข้อมูลจาก `submissions` ต้องมี `deletion_id IS NULL` และ query จาก `checks` ต้องตัดสิ่งที่ `HIDDEN` ใน `src/staff.js` หาเจอออก
+- ผลตรวจที่บันทึกหลังจากสั่งลบถือเป็นผลใหม่ จึงแสดงตามปกติและไม่ถูกลบ
+- ฟอร์มที่ส่งมาทีหลังก็ไม่ถูกลบไปด้วย
+- วันเกิดและข้อความหมายเหตุถูกลบไปด้วยเสมอ ส่วนผลตรวจถูกลบเมื่อ Delegate เลือก หรือเมื่อคนนั้นไม่อยู่ในรายชื่อ WCA
+
 **ผู้ช่วย**
 
 ```mermaid
@@ -245,6 +288,12 @@ sequenceDiagram
 
 - รหัสใช้ได้ครั้งเดียว ภายใน 24 ชั่วโมง ในลิงก์ รหัสอยู่หลัง `#` จึงไม่ไปอยู่ใน log ของเซิร์ฟเวอร์ และถูกใช้เมื่อผู้ช่วยกดปุ่มเท่านั้น การแสดงตัวอย่างลิงก์ในแอปแชตจึงไม่ทำให้รหัสถูกใช้ไป
 - WCA ให้วันเกิดเฉพาะผู้ดูแลงาน เมื่อผู้ดูแลเปิดหน้านี้หรือเพิ่มผู้ช่วย เบราว์เซอร์ของเขาจะบันทึกสำเนาไว้ให้ผู้ช่วย การรีเฟรชทุก 20 วินาทีไม่ได้ดึงวันเกิดใหม่ คนที่สมัครทีหลังจึงไม่มีวันเกิดให้ผู้ช่วยเห็น จนกว่าผู้ดูแลจะเปิดหน้านี้อีกครั้ง
+
+**การแจ้งเตือน**
+- `DISCORD_WEBHOOK` ไม่ใส่ก็ได้ ถ้าไม่มีจะไม่ส่งข้อความ
+- ส่งเมื่องานหนึ่งมีฟอร์มครบ 200, 500, 900 และ `MAX_PER_COMPETITION` ใบ ขั้นละ 1 ครั้ง และทุกครั้งที่ Delegate สั่งลบ `competitions.alerted` เก็บขั้นล่าสุดที่แจ้งแล้ว
+- ข้อความไม่มีข้อมูลของผู้แข่ง การใช้งานเว็บไม่ต้องรอ Discord และไม่ล้มเหลวตาม
+- แถบบนหน้าเจ้าหน้าที่คำนวณในเบราว์เซอร์ (`drawFlood` ใน `public/staff.js`) ขึ้นเมื่อฟอร์มเกิน 50 ใบ และเกิน 3 เท่าของจำนวนผู้แข่งใหม่
 
 **ข้อจำกัด**
 - คำตอบขนาดใหญ่จาก WCA ส่งต่อให้เบราว์เซอร์โดยไม่อ่าน เพราะการอ่านอาจใช้ CPU เกิน 10 ms ต่อคำขอของแผนฟรี
@@ -290,9 +339,14 @@ flowchart TD
   main["ผู้ช่วยตรวจ<br>helpers-main"]
   add["เพิ่มผู้ช่วย<br>helpers-add"]
   code["รหัสของผู้ช่วย<br>helpers-code"]
+  ask["เลือกสิ่งที่จะลบ<br>erase-ask"]
+  sure["พิมพ์ชื่อยืนยัน<br>erase-sure"]
   login -->|"WCA หรือรหัส"| list
   list --> person
   person -->|"ไม่ตรง ไม่มีเอกสาร หมายเหตุ"| draft
+  person -->|"Delegate"| ask
+  ask --> sure
+  sure -->|"รอลบ"| list
   list --> qr
   list -->|"ผู้ดูแลงาน"| main
   main --> add
@@ -343,6 +397,7 @@ flowchart TD
 3. `public/privacy.html` และภาษาอังกฤษของหน้านี้
 4. ตารางใน[คู่มือผู้ดูแลระบบ](operations.th.md#เก็บอะไร-นานแค่ไหน)
 5. หัวข้อ "ระบบลบอะไร เมื่อไร" ใน `public/guide.html`
+6. `deleteAsked` ใน `src/cleanup.js` เพื่อให้ลบเมื่อ Delegate สั่งลบข้อมูลของคนนั้น
 
 ### แก้เอกสารชุดนี้
 

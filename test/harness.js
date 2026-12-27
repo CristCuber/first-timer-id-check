@@ -15,7 +15,7 @@ export async function startApp({ port = 8787, wcaPort = 8790, quiet = true } = {
   d1("migrations", "apply", "first-timer");
   const wca = mockWca(wcaPort);
   const child = spawn(wrangler, ["dev", "--port", port, "--ip", "127.0.0.1", "--persist-to", store, "--env-file", "test/test.vars",
-    "--var", `WCA_ORIGIN:http://127.0.0.1:${wcaPort}`, "--test-scheduled", "--show-interactive-dev-session=false"],
+    "--var", `WCA_ORIGIN:http://127.0.0.1:${wcaPort}`, "--var", `DISCORD_WEBHOOK:http://127.0.0.1:${wcaPort}/discord`, "--test-scheduled", "--show-interactive-dev-session=false"],
   { cwd: root, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = "";
   for (const s of [child.stdout, child.stderr]) s.on("data", (d) => { log += d; if (!quiet) process.stdout.write(d); });

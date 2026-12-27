@@ -47,6 +47,7 @@
     </div>
   </header>
   <p id="problem" class="error" role="alert" hidden></p>
+  <p id="flood" class="error" role="status" hidden></p>
   <div id="desk">
     <main>
       <div class="job">
@@ -60,6 +61,12 @@
       </div>
       <h1 id="left" tabindex="-1"></h1>
       <p id="facts" class="small"></p>
+      <section id="held" aria-labelledby="held-title" hidden>
+        <h2 id="held-title"></h2>
+        <p class="small">รูปและข้อมูลที่ส่งมาถูกซ่อนจากทุกคนแล้ว ยกเลิกได้ก่อนเวลาที่บอกไว้</p>
+        <ul id="held-list"></ul>
+        <p id="held-error" class="error" role="alert" hidden></p>
+      </section>
       <div id="tabs" role="group" aria-label="กรองตามสถานะ"></div>
       <input id="q" type="search" autocomplete="off" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ">
       <table>
@@ -87,6 +94,27 @@
   <h2 id="qr-name"></h2>
   <p id="qr-link" class="small"></p>
   <div class="qr-buttons"><button id="qr-print" type="button" class="btn">พิมพ์</button><button id="qr-close" type="button" class="btn plain">ปิด</button></div>
+</dialog>
+
+<dialog id="erase" aria-labelledby="erase-title">
+  <h2 id="erase-title" tabindex="-1"></h2>
+  <p id="erase-error" class="error" role="alert" hidden></p>
+  <form id="erase-ask">
+    <p id="erase-emails" hidden>ฟอร์มเหล่านี้ใช้อีเมลต่างกัน เลือกเฉพาะใบของคนที่ขอ</p>
+    <div id="erase-forms" class="details" role="group" aria-label="เลือกฟอร์มที่จะลบ"></div>
+    <label class="check"><input id="erase-known" type="checkbox"><span>ผู้ขอใช้อีเมลเดียวกับในฟอร์ม หรือฉันยืนยันตัวผู้ขอแล้ว</span></label>
+    <button class="btn">ต่อไป</button>
+    <button type="button" class="btn plain">ยกเลิก</button>
+  </form>
+  <form id="erase-sure" hidden>
+    <div class="error"><p id="erase-goes"></p><p id="erase-stays" hidden>เก็บไว้: ผลตรวจ</p></div>
+    <p id="erase-early" hidden>งานนี้ยังไม่จบ ผู้แข่งอาจต้องแสดงเอกสารตัวจริงอีกครั้ง</p>
+    <label for="erase-name" id="erase-type"></label>
+    <input id="erase-name" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="small">ระบบซ่อนข้อมูลทันที และรออย่างน้อย 24 ชั่วโมงก่อนลบถาวร</p>
+    <button id="erase-go" class="btn danger" disabled>ลบข้อมูล</button>
+    <button type="button" class="btn plain">ยกเลิก</button>
+  </form>
 </dialog>
 
 <dialog id="helpers" aria-labelledby="helpers-title">

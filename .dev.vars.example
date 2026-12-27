@@ -2,3 +2,5 @@
 WCA_CLIENT_ID=
 WCA_CLIENT_SECRET=
 SESSION_SECRET=
+# Optional: where alerts go. Leave it empty to send none.
+DISCORD_WEBHOOK=
