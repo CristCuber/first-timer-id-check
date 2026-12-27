@@ -25,12 +25,16 @@
 <div class="kinds" role="group" aria-label="คู่มือสำหรับ"><button type="button" data-kind="checker">คนตรวจ</button><button type="button" data-kind="manager">Delegate และผู้จัด</button></div>
 
 <section data-for="checker">
-<ol class="sum">
-  <li><b>ดูเอกสาร</b><span>ขอเอกสารตัวจริง แล้วดูว่าคนตรงหน้าเป็นคนเดียวกับในเอกสาร ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้</span></li>
-  <li><b>เทียบ 3 อย่าง</b><span>ชื่อ สัญชาติ วันเกิด กับข้อมูล WCA บนหน้าจอ ไม่ต้องตรวจเพศ</span></li>
-  <li><b>กดผลตรวจ</b><span>ตรงครบ กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน”</span></li>
+<ol class="path">
+  <li><b>ดูเอกสาร</b><p>ขอเอกสารตัวจริง ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้</p>
+    <div class="out"><p class="if">ไม่มีเอกสาร และยังไม่ได้ส่งรูป</p><b>กด “ไม่มีเอกสารมา”</b><p>ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ</p><div class="tags"><em>ลงแข่งได้</em><span class="chip nodoc">รอเอกสาร</span></div></div>
+    <div class="out stop"><p class="if">ตัวจริงไม่ใช่คนเดียวกับในเอกสาร</p><b>อย่ากดว่าข้อมูลตรงกัน แจ้ง Delegate ทันที</b></div>
+    <p class="go">เป็นคนเดียวกัน</p></li>
+  <li><b>เทียบ 3 อย่าง</b><p>ชื่อ สัญชาติ วันเกิด กับข้อมูล WCA บนหน้าจอ ไม่ต้องตรวจเพศ</p>
+    <div class="out"><p class="if">ไม่ตรงบางข้อ</p><b>กด “ไม่ตรง ต้องแก้ข้อมูล”</b><p>ติ๊กข้อที่ไม่ตรง แล้วกด “บันทึก”</p><div class="tags"><em>ลงแข่งได้</em><span class="chip bad">ต้องแก้ข้อมูล</span></div></div>
+    <p class="go">ตรงครบ</p></li>
+  <li><b>กดผลตรวจ</b><p>กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน”</p><div class="tags"><span class="chip ok">ตรวจแล้ว</span></div></li>
 </ol>
-<div class="stop"><b>ตัวจริงไม่ใช่คนเดียวกับในเอกสาร</b><p>อย่ากดว่าข้อมูลตรงกัน แจ้ง Delegate ทันที</p></div>
 <h2>เจอแบบนี้ ทำอย่างไร</h2>
 <details>
   <summary><span>ข้อมูลไม่ตรงกับเอกสาร</span><em>ลงแข่งได้</em></summary>
@@ -96,7 +100,7 @@
 <details>
   <summary><span>สถานะในรายชื่อ</span></summary>
   <dl>
-    <dt><span class="chip wait">รอตรวจ</span></dt><dd>ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังตรวจ</dd>
+    <dt><span class="chip wait">รอตรวจ</span></dt><dd>ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังได้ผล “ต้องแก้ข้อมูล” หรือ “รอเอกสาร”</dd>
     <dt><span class="chip bad">ต้องแก้ข้อมูล</span></dt><dd>ตรวจแล้ว มีข้อมูลไม่ตรงกับเอกสาร</dd>
     <dt><span class="chip nodoc">รอเอกสาร</span></dt><dd>มาโดยไม่มีเอกสาร ต้องส่งตามมา</dd>
     <dt><span class="chip unsent">ยังไม่ส่ง</span></dt><dd>ยังไม่ได้ส่งข้อมูลในฟอร์ม</dd>
@@ -143,6 +147,16 @@
 </section>
 
 <section data-for="manager" hidden>
+<h2>ทั้งงานในหน้าเดียว</h2>
+<ol class="line">
+  <li><b>ก่อนวันงาน</b><div class="who"><span class="you">คุณทำ</span><p>ส่งลิงก์หรือพิมพ์ QR และเพิ่มผู้ช่วยตรวจ</p></div></li>
+  <li class="day"><b>วันงาน</b><div class="who"><span class="you">คุณทำ</span><p>ดูว่าเหลือใครใน “รอตรวจ” และ “ยังไม่ส่ง”</p></div></li>
+  <li><b>ก่อนส่งผลการแข่ง</b><div class="who"><span class="you">คุณทำ</span><p>แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล”</p></div></li>
+  <li><b>สิ้นวันถัดจากวันแข่งวันสุดท้าย</b><div class="who"><span class="you">คุณทำ</span><p>ตามเอกสารของคนที่ “รอเอกสาร” ให้ทันเวลานี้</p></div><div class="who"><span class="sys">ระบบ</span><p>ฟอร์มปิด และผู้ช่วยที่ใช้รหัสหมดสิทธิ์</p></div></li>
+  <li><b>วันที่ 22 หลังวันแข่งวันสุดท้าย</b><div class="who"><span class="sys">ระบบ</span><p>ลบรูป ข้อมูลที่กรอก วันเกิด และหมายเหตุ ผู้ช่วยทุกคนหมดสิทธิ์</p></div></li>
+  <li><b>ภายในวันที่ 30</b><div class="who"><span class="you">คุณทำ</span><p>ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล</p></div></li>
+  <li><b>วันที่ 82 หลังวันแข่งวันสุดท้าย</b><div class="who"><span class="sys">ระบบ</span><p>ลบผลตรวจที่เหลือ</p></div></li>
+</ol>
 <h2>ก่อนวันงาน</h2>
 <ul>
   <li>เข้าสู่ระบบ แล้วดูว่าเห็นงานและรายชื่อผู้แข่งใหม่</li>
