@@ -14,7 +14,9 @@ export async function startApp({ port = 8787, wcaPort = 8790, quiet = true } = {
   const d1 = (...args) => execFileSync(wrangler, ["d1", ...args, "--local", "--persist-to", store], { cwd: root, env, encoding: "utf8" });
   d1("migrations", "apply", "first-timer");
   const wca = mockWca(wcaPort);
-  const child = spawn(wrangler, ["dev", "--port", port, "--ip", "127.0.0.1", "--persist-to", store, "--env-file", "test/test.vars",
+  // Several apps can start at once. Left to itself, each would take the same
+  // port for its inspector.
+  const child = spawn(wrangler, ["dev", "--port", port, "--inspector-port", port + 1000, "--ip", "127.0.0.1", "--persist-to", store, "--env-file", "test/test.vars",
     "--var", `WCA_ORIGIN:http://127.0.0.1:${wcaPort}`, "--var", `DISCORD_WEBHOOK:http://127.0.0.1:${wcaPort}/discord`, "--test-scheduled", "--show-interactive-dev-session=false"],
   { cwd: root, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = "";

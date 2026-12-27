@@ -7,10 +7,13 @@
     "db:remote": "wrangler d1 migrations apply first-timer --remote",
     "dev": "npm run db:local && wrangler dev",
     "demo": "node test/demo.js",
-    "test": "node --test test/app.test.js test/deletion.test.js",
+    "test": "npm run test:server && npm run test:pages",
+    "test:server": "node --test test/app.test.js test/deletion.test.js",
+    "test:pages": "playwright test",
     "deploy": "npm run db:remote && wrangler deploy"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "wrangler": "^4.177.0"
   },
   "dependencies": {

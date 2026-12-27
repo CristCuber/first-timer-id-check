@@ -405,12 +405,29 @@ Every document exists in Thai (`.th.md`) and English (`.md`). Change both. The g
 
 ## Tests
 
-`npm test` runs the real Worker on your computer against made-up data. It uses the same ports as the demo, so stop the demo first.
+Once on each computer, and again after Playwright is updated:
 
-| File | What it checks |
-|---|---|
-| `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
-| `test/deletion.test.js` | What is deleted on which day |
-| `test/data-deletion.md`, `test/dark-mode.md` | Lists of cases with results, in Thai |
+```
+npx playwright install chromium webkit
+```
 
-There are no automated tests of the pages. After changing one, go through it in the demo: Thai and English, light and dark, 320 px wide, and the phone's back button.
+`npm test` runs the real Worker on your computer against made-up data. It uses its own ports, so the demo may stay open.
+
+| Command | File | What it checks |
+|---|---|---|
+| `npm run test:server` | `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
+| | `test/deletion.test.js` | What is deleted on which day |
+| `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to sending |
+| | `test/pages/staff.spec.js` | The staff page: results, helpers, deleting, the refresh every 20 seconds |
+| | `test/pages/looks.spec.js` | Every screen in Thai and English, light and dark: nothing sticks out at 320 px, nothing is untranslated, and text can be read against its background |
+
+`test/data-deletion.md` and `test/dark-mode.md` are lists of cases with results, in Thai.
+
+The tests of the pages use Chromium and WebKit, with the sizes of an Android phone, an iPhone and a computer. They fail on any error in a page, also when the security headers block something.
+
+- To run one: `npm run test:pages -- staff -g "undone" --project=iphone`
+- When one fails, its output names a `trace.zip`. `npx playwright show-trace <file>` shows every step.
+- Write a new screen into `looks.spec.js` as well.
+- `test.fail()` marks a known bug. When the bug is fixed, that test fails until you remove the mark.
+
+Still try these on a real phone: taking a photo with the camera, and Safari on an iPhone. The WebKit of the tests is close to it, but not the same.
