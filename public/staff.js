@@ -28,6 +28,7 @@ function login(message) {
   $("helpers").close();
   $("erase").close();
   $("saved").hidden = true;
+  for (const id of ["saved-text", "erase-title", "erase-type"]) put($(id)); // these hold a name
   $("login").hidden = false;
   $("login-link").href = "/auth/login" + (comp ?? query.get("c") ? `?c=${encodeURIComponent(comp?.id ?? query.get("c"))}` : "");
   say("login-error", message);
@@ -513,6 +514,7 @@ $("erase-sure").onsubmit = async (e) => {
     $("erase").close();
     if (phone.matches) toList();
     await refresh();
+    if ($("app").hidden) return; // signed out meanwhile
     showSaved(T("ซ่อนข้อมูลของ {name} แล้ว จะลบถาวร {when}", { name: p.name, when: () => when(deleteAt) }), () => keep($("undo"), id));
   } catch (e) {
     if (e.status === 401) return failed(e);

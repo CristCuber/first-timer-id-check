@@ -16,7 +16,7 @@ const show = (id) => {
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
   put($("step-no"), n && id !== "done" ? T("ขั้นที่ {n} จาก 3", { n }) : null);
   scrollTo(0, 0);
-  [...$(id).querySelectorAll("h1")].find((el) => el.checkVisibility()).focus(); // the second step has two
+  [...$(id).querySelectorAll("h1")].find((el) => !el.closest("[hidden]")).focus(); // the second step has two. Safari may not have drawn it yet.
   if (id === "step1") $("pick")?.scrollIntoView({ block: "center" }); // back from the photo
   if (id === "step2" || id === "step3") keep();
   else if (id !== "step1") forget();
