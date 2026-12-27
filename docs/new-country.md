@@ -6,7 +6,7 @@ For a delegate who wants this site for their own country, and whoever helps them
 
 You may use, change and share the code under the [MIT licence](../LICENSE): keep the file `LICENSE` in your copy. There is no warranty. You are responsible for your own site and its data.
 
-> **[TO DECIDE BY THE MAKER: how to get access to the repository, and whom to ask for help.]**
+If you need help, contact the maker through their GitHub account, [CristCuber](https://github.com/CristCuber), or ask in the [issues](https://github.com/CristCuber/wca-first-timer/issues) of the repository. Never put personal data or secrets there.
 
 ## 1. Is it for you?
 
