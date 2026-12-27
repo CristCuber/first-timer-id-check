@@ -48,6 +48,7 @@ staff's phone      ──> /staff       ──> Worker ──> WCA (sign-in, com
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
 | `public/dom.js`, `public/lang.js`, `public/en.js` | Shared helpers, language switching, the English texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
+| `public/icon.svg` | The site's icon. `favicon.ico` (16 and 32 px) and `apple-touch-icon.png` (180 px, square corners) are made from it: change all three together. |
 | `public/_headers` | Security headers |
 | `migrations/` | The database, in numbered steps |
 | `test/` | Automated tests, the demo and its stand-in for WCA |

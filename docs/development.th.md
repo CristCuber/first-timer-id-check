@@ -48,6 +48,7 @@ Cloudflare Worker ตัวเดียวให้บริการทั้�
 | `public/guide.html`, `public/guide.js` | คู่มือ เป็นทั้งหน้าของตัวเองและหน้าต่างในหน้าเจ้าหน้าที่ |
 | `public/dom.js`, `public/lang.js`, `public/en.js` | ส่วนที่ใช้ร่วมกัน การสลับภาษา และข้อความอังกฤษ |
 | `public/xlsx.js` | สร้างไฟล์ Excel ในเบราว์เซอร์ |
+| `public/icon.svg` | ไอคอนของเว็บ `favicon.ico` (16 และ 32 px) กับ `apple-touch-icon.png` (180 px มุมไม่โค้ง) ทำมาจากไฟล์นี้ ต้องแก้พร้อมกันทั้งสามไฟล์ |
 | `public/_headers` | security headers |
 | `migrations/` | ฐานข้อมูล เรียงเป็นขั้นตามเลข |
 | `test/` | เทสต์อัตโนมัติ demo และ WCA จำลอง |
