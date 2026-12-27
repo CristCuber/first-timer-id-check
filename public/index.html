@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ยืนยันตัวตนผู้แข่งใหม่</title>
+<!-- Apps show this title for a link, as it is written here. See docs/development.md, "Texts". -->
+<title data-key="First-timer identity check">ยืนยันตัวตนผู้แข่งใหม่</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,17 +20,17 @@
 <main>
 
 <section id="home" hidden>
-  <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
-  <h1>แข่งครั้งแรก<br>มายืนยันตัวตนกัน</h1>
-  <p class="lead">เลือกงานที่คุณสมัครไว้</p>
-  <div id="comps" aria-live="polite"><p>กำลังโหลดรายการ…</p></div>
+  <div class="tools"><button type="button" class="theme" aria-label="Dark mode"></button><div class="lang"></div></div>
+  <h1>First competition?<br>Verify your identity</h1>
+  <p class="lead">Choose the competition you registered for</p>
+  <div id="comps" aria-live="polite"><p>Loading competitions…</p></div>
 </section>
 
 <div id="form" hidden>
   <div class="backbar">
-    <a id="change" href="/"><span aria-hidden="true">‹</span><span>เลือกงานใหม่</span></a>
+    <a id="change" href="/"><span aria-hidden="true">‹</span><span>Change competition</span></a>
     <button id="prev" type="button" hidden><span aria-hidden="true">‹</span><span id="prev-to"></span></button>
-    <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
+    <div class="tools"><button type="button" class="theme" aria-label="Dark mode"></button><div class="lang"></div></div>
   </div>
   <header>
     <div class="line"><p id="when" class="when"></p><p id="step-no" class="when"></p></div>
@@ -38,102 +39,102 @@
   </header>
 
   <section id="closed" class="step" hidden>
-    <h1 tabindex="-1">งานนี้ปิดรับข้อมูลแล้ว</h1>
-    <p>ถ้ายังไม่ได้ส่งเอกสาร กรุณาติดต่อ Delegate ของงานนี้ทางอีเมล</p>
-    <p>ดูว่าใครเป็น Delegate ได้ในหน้างานของ WCA</p>
+    <h1 tabindex="-1">This form is closed</h1>
+    <p>If you have not sent your document yet, please email the delegate of this competition.</p>
+    <p>You can see who the delegates are on the WCA competition page.</p>
     <div class="foot">
-      <a id="wca-page" class="btn" target="_blank" rel="noopener">เปิดหน้างานใน WCA</a>
-      <a class="btn plain" href="/">ดูงานอื่น</a>
+      <a id="wca-page" class="btn" target="_blank" rel="noopener">Open the competition on WCA</a>
+      <a class="btn plain" href="/">See other competitions</a>
     </div>
   </section>
 
   <form id="step1" class="step" hidden novalidate>
-    <h1 tabindex="-1" aria-describedby="step-no">คุณคือใคร</h1>
+    <h1 tabindex="-1" aria-describedby="step-no">Who are you?</h1>
     <div class="field">
-      <label for="q">ค้นหาชื่อภาษาอังกฤษ</label>
-      <input id="q" type="search" autocomplete="off" placeholder="ชื่อที่ใช้สมัครใน WCA">
+      <label for="q">Search for your name in English</label>
+      <input id="q" type="search" autocomplete="off" placeholder="The name you registered with on WCA">
     </div>
-    <button id="manual-top" type="button" class="manual link" hidden>ไม่พบชื่อของฉัน</button>
-    <div id="people" role="group" aria-label="รายชื่อผู้แข่งใหม่"></div>
-    <p id="people-note" class="small">รายชื่อมาจากระบบสมัครของ WCA และมีเฉพาะผู้แข่งที่ยังไม่มี WCA ID</p>
-    <div class="foot"><button type="button" class="manual btn plain">ไม่พบชื่อของฉัน</button></div>
+    <button id="manual-top" type="button" class="manual link" hidden>My name is not listed</button>
+    <div id="people" role="group" aria-label="First-time competitors"></div>
+    <p id="people-note" class="small">The list comes from WCA registration and shows only competitors without a WCA ID.</p>
+    <div class="foot"><button type="button" class="manual btn plain">My name is not listed</button></div>
   </form>
 
   <form id="step2" class="step" hidden novalidate>
     <p id="photo-error" class="error" role="alert" hidden></p>
     <div id="shoot" class="part">
       <p id="kept" class="note" role="status" hidden></p>
-      <h1 tabindex="-1" aria-describedby="step-no">ถ่ายรูปเอกสาร</h1>
+      <h1 tabindex="-1" aria-describedby="step-no">Photo of your ID</h1>
       <p data-text="documents"></p>
       <p><b data-text="cover"></b></p>
-      <label class="shoot"><span class="btn">ถ่ายรูป</span><span class="small">วางเอกสารให้เต็มกรอบ</span><input id="camera" type="file" accept="image/*" capture="environment"></label>
-      <label class="btn plain">เลือกจากคลังรูป<input id="library" type="file" accept="image/*"></label>
+      <label class="shoot"><span class="btn">Take a photo</span><span class="small">Fill the frame with your document</span><input id="camera" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn plain">Choose from your photos<input id="library" type="file" accept="image/*"></label>
       <div>
-        <p><b>ต้องอ่านออกทั้ง 3 อย่าง</b></p>
+        <p><b>All three must be readable</b></p>
         <ul>
-          <li>ชื่อ-นามสกุล (ภาษาอังกฤษ ถ้ามี)</li>
-          <li>สัญชาติ</li>
-          <li>วันเดือนปีเกิด</li>
+          <li>Full name (in English, if it is there)</li>
+          <li>Nationality</li>
+          <li data-key="Date of birth#document">Date of birth</li>
         </ul>
       </div>
-      <div id="later" class="note"><p><b>ยังไม่มีเอกสารตอนนี้</b></p><p id="later-until"></p></div>
-      <div class="small"><p>ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก</p><p>รูปจะถูกลบภายใน 30 วันหลังจบงาน</p></div>
+      <div id="later" class="note"><p><b>No document right now?</b></p><p id="later-until"></p></div>
+      <div class="small"><p>If the competitor is a child, a parent or guardian should help fill this in.</p><p>The photo is deleted within 30 days after the competition.</p></div>
     </div>
     <div id="look" class="part" hidden>
-      <h1 tabindex="-1" aria-describedby="step-no">อ่านออกครบไหม</h1>
-      <img id="preview" alt="รูปเอกสารที่เลือก">
-      <ul class="need" aria-label="ต้องอ่านออกทั้ง 3 อย่าง"><li>ชื่อ-นามสกุล</li><li>สัญชาติ</li><li>วันเดือนปีเกิด</li></ul>
-      <button class="btn">อ่านออกครบ ใช้รูปนี้</button>
+      <h1 tabindex="-1" aria-describedby="step-no">Can you read everything?</h1>
+      <img id="preview" alt="The photo you chose">
+      <ul class="need" aria-label="All three must be readable"><li>Full name</li><li>Nationality</li><li data-key="Date of birth#document">Date of birth</li></ul>
+      <button class="btn">All readable, use this photo</button>
       <div class="two">
-        <label class="btn plain">ถ่ายใหม่<input id="camera-again" type="file" accept="image/*" capture="environment"></label>
-        <label class="btn plain">เลือกรูปอื่น<input id="library-again" type="file" accept="image/*"></label>
+        <label class="btn plain">Retake<input id="camera-again" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn plain">Choose another<input id="library-again" type="file" accept="image/*"></label>
       </div>
     </div>
   </form>
 
   <form id="step3" class="step" hidden novalidate>
-    <h1 tabindex="-1" aria-describedby="step-no">ตรวจข้อมูลแล้วส่ง</h1>
+    <h1 tabindex="-1" aria-describedby="step-no">Check and submit</h1>
     <div id="chosen" hidden>
-      <div class="chosen"><p class="small">ชื่อที่จะแสดงใน WCA</p><p id="chosen-name" class="who"></p></div>
+      <div class="chosen"><p class="small">Your name as WCA will show it</p><p id="chosen-name" class="who"></p></div>
       <fieldset id="spelling" aria-describedby="spelling-error">
-        <legend>ชื่อนี้สะกดถูกต้องทุกตัวอักษรไหม</legend>
-        <p class="small">ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองเป็นคนยืนยัน</p>
-        <label><input type="radio" name="spelling" value="right"> <span>ถูกต้อง</span></label>
-        <label><input type="radio" name="spelling" value="wrong"> <span>ไม่ถูกต้อง ขอแก้</span></label>
-        <p id="spelling-error" class="bad" hidden>กรุณายืนยันตัวสะกดก่อนส่ง</p>
+        <legend>Is every letter of this name correct?</legend>
+        <p class="small">If the competitor is a child, a parent or guardian should confirm it.</p>
+        <label><input type="radio" name="spelling" value="right"> <span>Yes, it is correct</span></label>
+        <label><input type="radio" name="spelling" value="wrong"> <span>No, I want to correct it</span></label>
+        <p id="spelling-error" class="bad" hidden>Confirm the spelling before you submit</p>
       </fieldset>
     </div>
     <div id="name-field" class="field">
-      <label for="docName">ชื่อ-นามสกุลภาษาอังกฤษที่ถูกต้อง</label>
+      <label for="docName">Correct full name in English</label>
       <input id="docName" autocomplete="name" maxlength="200" aria-describedby="docName-error">
-      <p id="docName-error" class="bad" hidden>กรุณากรอกชื่อ-นามสกุล</p>
+      <p id="docName-error" class="bad" hidden>Enter your full name</p>
     </div>
     <div class="field">
-      <label for="email">อีเมล</label>
+      <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" maxlength="200" placeholder="name@example.com" aria-describedby="email-error">
-      <p id="email-error" class="bad" hidden>กรุณากรอกอีเมลให้ถูกต้อง</p>
+      <p id="email-error" class="bad" hidden>Enter a valid email address</p>
     </div>
     <div class="field">
-      <label for="phone">เบอร์โทรศัพท์ <span class="small">(ไม่บังคับ)</span></label>
+      <label for="phone">Phone number <span class="small">(optional)</span></label>
       <input id="phone" type="tel" autocomplete="tel" maxlength="40">
     </div>
-    <p>อีเมลและเบอร์โทรใช้ติดต่อกลับ เมื่อต้องสอบถามข้อมูลเพิ่มเติมหรือมีข้อสงสัย</p>
+    <p>We use your email and phone number only to contact you if we need more information or have a question.</p>
     <div class="note">
-      <p>รูปและข้อมูลที่กรอกใช้ยืนยันตัวตนและติดต่อกลับ เห็นเฉพาะเจ้าหน้าที่ของงานนี้และผู้ดูแลระบบ และจะถูกลบภายใน 30 วันหลังจบงาน ส่วนผลตรวจจะถูกลบภายใน 90 วัน</p>
-      <p><a href="/privacy" target="_blank" rel="noopener">อ่านประกาศความเป็นส่วนตัว</a></p>
+      <p>Your photo and details are used to verify your identity and to contact you, are seen only by the staff of this competition and the maintainer of this site, and are deleted within 30 days after it. The result of the check is deleted within 90 days.</p>
+      <p><a href="/privacy" target="_blank" rel="noopener">Read the privacy notice</a></p>
     </div>
     <p id="send-error" class="error" role="alert" hidden></p>
     <div class="foot">
-      <button id="send" class="btn">ส่งข้อมูล</button>
+      <button id="send" class="btn">Submit</button>
     </div>
   </form>
 
   <section id="done" class="step done" hidden>
     <span class="tick" aria-hidden="true"></span>
-    <h1 tabindex="-1">ส่งข้อมูลแล้ว</h1>
+    <h1 tabindex="-1">Details sent</h1>
     <div class="ticket"><p id="done-name" class="who"></p><p id="done-comp"></p></div>
-    <div class="next"><p><b>ก่อนลงแข่ง นำเอกสารตัวจริงมาแสดงให้เจ้าหน้าที่</b></p><p data-other>กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง</p></div>
-    <div class="foot"><button id="again" type="button" class="btn dark">กรอกให้อีกคน</button></div>
+    <div class="next"><p><b>Before you compete, show the original document to a staff member</b></p><p data-text="showOriginal" data-other></p></div>
+    <div class="foot"><button id="again" type="button" class="btn dark">Fill in for another person</button></div>
   </section>
 </div>
 

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>วิธีตรวจเอกสาร</title>
+<title>How to check documents</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,223 +17,223 @@
 <script type="module" src="guide.js"></script>
 </head>
 <body>
-<div class="backbar"><a href="/staff"><span aria-hidden="true">‹</span><span>หน้าเจ้าหน้าที่</span></a><div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div></div>
+<div class="backbar"><a href="/staff"><span aria-hidden="true">‹</span><span>Staff page</span></a><div class="tools"><button type="button" class="theme" aria-label="Dark mode"></button><div class="lang"></div></div></div>
 
 <!-- The staff page shows this part in a window. Buttons are named in “ ”, as they are on the page. -->
 <article class="guide">
-<h1>วิธีตรวจเอกสาร</h1>
-<div class="kinds" role="group" aria-label="คู่มือสำหรับ"><button type="button" data-kind="checker">คนตรวจ</button><button type="button" data-kind="manager">Delegate และผู้จัด</button></div>
+<h1>How to check documents</h1>
+<div class="kinds" role="group" aria-label="Guide for"><button type="button" data-kind="checker">Checkers</button><button type="button" data-kind="manager">Delegates and organizers</button></div>
 
 <section data-for="checker">
 <ol class="path">
-  <li><b>ดูเอกสาร</b><p>ขอเอกสารตัวจริง ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้</p>
-    <div class="out"><p class="if">ไม่มีเอกสาร และยังไม่ได้ส่งรูป</p><b>กด “ไม่มีเอกสารมา”</b><p>ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ</p><div class="tags"><em>ลงแข่งได้</em><span class="chip nodoc">รอเอกสาร</span></div></div>
-    <div class="out stop"><p class="if">ตัวจริงไม่ใช่คนเดียวกับในเอกสาร</p><b>อย่ากดว่าข้อมูลตรงกัน แจ้ง Delegate ทันที</b></div>
-    <p class="go">เป็นคนเดียวกัน</p></li>
-  <li><b>เทียบ 3 อย่าง</b><p>ชื่อ สัญชาติ วันเกิด กับข้อมูล WCA บนหน้าจอ ไม่ต้องตรวจเพศ</p>
-    <div class="out"><p class="if">ไม่ตรงบางข้อ</p><b>กด “ไม่ตรง ต้องแก้ข้อมูล”</b><p>ติ๊กข้อที่ไม่ตรง แล้วกด “บันทึก”</p><div class="tags"><em>ลงแข่งได้</em><span class="chip bad">ต้องแก้ข้อมูล</span></div></div>
-    <p class="go">ตรงครบ</p></li>
-  <li><b>กดผลตรวจ</b><p>กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน”</p><div class="tags"><span class="chip ok">ตรวจแล้ว</span></div></li>
+  <li><b>Look at the document</b><p>Ask for the original. If they did not bring it but have sent a photo, check the photo.</p>
+    <div class="out"><p class="if">No document, and no photo sent</p><b>Press “No document with them”.</b><p>Have the competitor say their name and birth date, and compare them with the screen.</p><div class="tags"><em>Can compete</em><span class="chip nodoc">Awaiting ID</span></div></div>
+    <div class="out stop"><p class="if">The person is not the one on the document</p><b>Do not press that the details match. Tell the delegate at once.</b></div>
+    <p class="go">Same person</p></li>
+  <li><b>Compare 3 things</b><p>Name, nationality and date of birth, with the WCA details on the screen. You do not check gender.</p>
+    <div class="out"><p class="if" data-key="Something does not match#some">Something does not match</p><b>Press “Does not match, needs a fix”.</b><p>Tick what does not match, then press “Save”.</p><div class="tags"><em>Can compete</em><span class="chip bad">Needs a fix</span></div></div>
+    <p class="go">All match</p></li>
+  <li><b>Press the result</b><p>Press “Seen in person, details match”.</p><div class="tags"><span class="chip ok">Checked</span></div></li>
 </ol>
-<h2>เจอแบบนี้ ทำอย่างไร</h2>
+<h2>What to do when…</h2>
 <details>
-  <summary><span>ข้อมูลไม่ตรงกับเอกสาร</span><em>ลงแข่งได้</em></summary>
+  <summary><span data-key="Something does not match#document">Something does not match</span><em>Can compete</em></summary>
   <ol>
-    <li>กด “ไม่ตรง ต้องแก้ข้อมูล”</li>
-    <li>ติ๊กข้อที่ไม่ตรง และใส่ค่าที่อยู่ในเอกสาร</li>
-    <li>กด “บันทึก” Delegate จะแก้ข้อมูลใน WCA ทีหลัง</li>
+    <li>Press “Does not match, needs a fix”.</li>
+    <li>Tick what does not match, and enter what the document says.</li>
+    <li>Press “Save”. The delegate corrects the details on WCA later.</li>
   </ol>
 </details>
 <details>
-  <summary><span>ไม่มีเอกสารมา และยังไม่ได้ส่งรูป</span><em>ลงแข่งได้</em></summary>
+  <summary><span>No document with them, and no photo sent</span><em>Can compete</em></summary>
   <ol>
-    <li>กด “ไม่มีเอกสารมา” ปุ่มนี้มีเฉพาะคนที่ยังไม่ได้ส่งข้อมูล</li>
-    <li>ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ อย่าอ่านให้ฟังก่อน</li>
-    <li>ย้ำให้ส่งเอกสารในเว็บภายในวันที่บนหน้าจอ ถ้าฟอร์มปิดแล้ว ให้ส่งทางอีเมลถึง Delegate</li>
-    <li>กด “ยืนยันแล้ว”</li>
+    <li>Press “No document with them”. The button is there only for people who have not sent the form.</li>
+    <li>Have the competitor say their name and birth date, and compare them with the screen. Do not read them out first.</li>
+    <li>Tell them to send the document on the site by the date on the screen. Once the form is closed, they email it to the delegate.</li>
+    <li>Press “Confirmed”.</li>
   </ol>
 </details>
 <details>
-  <summary><span>มีแต่สูติบัตร หรือไม่มีชื่อภาษาอังกฤษ</span></summary>
+  <summary><span>Only a birth certificate, or no name in English</span></summary>
   <ol>
-    <li>ให้ผู้แข่งหรือผู้ปกครองดูชื่อภาษาอังกฤษบนหน้าจอ และยืนยันว่าสะกดถูกทุกตัว</li>
-    <li>กดว่าข้อมูลตรงกัน เปิดชื่อนั้นอีกครั้ง แล้วกด “เพิ่มหมายเหตุ” จดไว้</li>
+    <li>Show the competitor or a parent the English name on the screen, and have them confirm that every letter is correct.</li>
+    <li>Press that the details match, open the name again, then press “Add a remark” to note it.</li>
   </ol>
 </details>
 <details>
-  <summary><span>ส่งรูปแล้ว แต่ไม่ได้พกตัวจริงมา</span><em>ลงแข่งได้</em></summary>
+  <summary><span>Sent a photo, but did not bring the original</span><em>Can compete</em></summary>
   <ul>
-    <li>ตรวจจากรูปได้ ดูว่าคนตรงหน้าเป็นคนเดียวกับในรูป แล้วกดผลตรวจตามปกติ</li>
+    <li>Check the photo. See that the person in front of you is the one in it, then press the result as usual.</li>
   </ul>
 </details>
 <details>
-  <summary><span>มีเอกสาร แต่ยังไม่ได้ส่งฟอร์ม</span></summary>
+  <summary><span>Has a document, but has not sent the form</span></summary>
   <ul>
-    <li>ตรวจจากเอกสารตัวจริง แล้วกดผลตรวจได้เลย</li>
+    <li>Check the original document and press the result right away.</li>
   </ul>
 </details>
 <details>
-  <summary><span>ไม่อยู่ในรายชื่อของ WCA</span></summary>
+  <summary><span>Not on WCA's list</span></summary>
   <ul>
-    <li>ผู้แข่งพิมพ์ชื่อเอง จึงไม่มีข้อมูลให้เทียบ ให้ Delegate หรือผู้จัดดูในเว็บ WCA</li>
+    <li>They typed the name themselves, so there is nothing to compare with. Ask a delegate or organizer to look on the WCA website.</li>
   </ul>
 </details>
 <details>
-  <summary><span>ส่งมาหลายครั้ง</span></summary>
+  <summary><span>Sent several times</span></summary>
   <ul>
-    <li>กดดูทุกครั้ง และดูให้แน่ใจว่าเป็นคนเดียวกัน</li>
+    <li>Look at each one, and make sure that it is the same person.</li>
   </ul>
 </details>
 <details>
-  <summary><span>ไม่เห็นวันเกิด</span></summary>
+  <summary><span>The date of birth is missing</span></summary>
   <ul>
-    <li>คนนี้เพิ่งสมัคร ให้ Delegate หรือผู้จัดเปิดหน้าตรวจ 1 ครั้ง แล้ววันเกิดจะขึ้นเอง</li>
+    <li>The person registered recently. Once a delegate or organizer opens the staff page, the date appears.</li>
   </ul>
 </details>
 <details>
-  <summary><span>กดผลผิด</span></summary>
+  <summary><span>Pressed the wrong result</span></summary>
   <ul>
-    <li>กด “เลิกทำ” ที่ขึ้นหลังบันทึก หรือเปิดชื่อนั้น กด “ยกเลิกผลตรวจ” แล้วตรวจใหม่</li>
+    <li>Press “Undo” right after saving, or open the name, press “Undo the check”, and check again.</li>
   </ul>
 </details>
-<h2>เรื่องอื่น</h2>
+<h2>Other things to know</h2>
 <details>
-  <summary><span>สถานะในรายชื่อ</span></summary>
+  <summary><span>Statuses in the list</span></summary>
   <dl>
-    <dt><span class="chip wait">รอตรวจ</span></dt><dd>ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังได้ผล “ต้องแก้ข้อมูล” หรือ “รอเอกสาร”</dd>
-    <dt><span class="chip bad">ต้องแก้ข้อมูล</span></dt><dd>ตรวจแล้ว มีข้อมูลไม่ตรงกับเอกสาร</dd>
-    <dt><span class="chip nodoc">รอเอกสาร</span></dt><dd>มาโดยไม่มีเอกสาร ต้องส่งตามมา</dd>
-    <dt><span class="chip unsent">ยังไม่ส่ง</span></dt><dd>ยังไม่ได้ส่งข้อมูลในฟอร์ม</dd>
-    <dt><span class="chip ok">ตรวจแล้ว</span></dt><dd>เห็นตัวจริงแล้ว ข้อมูลตรงกัน</dd>
+    <dt><span class="chip wait">To check</span></dt><dd>Sent and not checked yet, or a new document came after “Needs a fix” or “Awaiting ID”</dd>
+    <dt><span class="chip bad">Needs a fix</span></dt><dd>Checked, and something does not match the document</dd>
+    <dt><span class="chip nodoc">Awaiting ID</span></dt><dd>Came without a document, and has to send it later</dd>
+    <dt><span class="chip unsent">Not sent</span></dt><dd>Has not sent the form</dd>
+    <dt><span class="chip ok">Checked</span></dt><dd>Seen in person, details match</dd>
   </dl>
-  <p>รายชื่ออัปเดตเองทุก 20 วินาที ตรวจพร้อมกันหลายคนได้</p>
+  <p>The list updates by itself every 20 seconds. Several people can check at the same time.</p>
 </details>
 <details>
-  <summary><span>การเข้าสู่ระบบ</span></summary>
+  <summary><span>Signing in</span></summary>
   <dl>
-    <dt>เข้าด้วยบัญชี WCA</dt><dd>กด “เข้าสู่ระบบด้วย WCA” ถ้าไม่เห็นงาน แปลว่ายังไม่ได้รับสิทธิ์ ให้แจ้ง Delegate หรือผู้จัด</dd>
-    <dt>เข้าด้วยรหัสผู้ช่วย</dt><dd>เปิดลิงก์หรือสแกน QR ที่ได้รับ แล้วกด “เข้าตรวจเอกสาร” รหัสใช้ได้ครั้งเดียว ภายใน 24 ชั่วโมงหลังสร้าง</dd>
-    <dt>ใช้เครื่องไหน</dt><dd>ใช้มือถือและเบราว์เซอร์ที่จะใช้จริงในวันงาน เครื่องนั้นเข้าได้ถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย</dd>
-    <dt>อย่าออกจากระบบ</dt><dd>ถ้าเข้าด้วยรหัสแล้วออก ต้องขอรหัสใหม่</dd>
-  </dl>
-</details>
-<details>
-  <summary><span>เขียนหมายเหตุอย่างไร</span></summary>
-  <ul>
-    <li>เขียนเฉพาะที่ช่วยให้แก้ข้อมูลได้ เช่น ใช้สูติบัตร ผู้ปกครองยืนยันตัวสะกดแล้ว</li>
-    <li>อย่าใส่เลขบัตรหรือเบอร์โทร ผู้แข่งขอดูข้อความนี้ได้</li>
-    <li>ผลตรวจใหม่แทนผลเดิม รวมถึงหมายเหตุ ระบบไม่เก็บประวัติ</li>
-  </ul>
-</details>
-<details>
-  <summary><span>ระบบมีปัญหา</span></summary>
-  <dl>
-    <dt>ไม่มีอินเทอร์เน็ต</dt><dd>ข้อมูลที่เห็นอาจไม่ล่าสุด และบันทึกไม่ได้ เปลี่ยนไปใช้เน็ตอื่น</dd>
-    <dt>บันทึกไม่สำเร็จ</dt><dd>กดบันทึกอีกครั้ง อย่าโหลดหน้าใหม่ เพราะข้อความที่พิมพ์จะหาย</dd>
-    <dt>หมดเวลาการเข้าสู่ระบบ</dt><dd>เข้าด้วย WCA อีกครั้ง</dd>
-    <dt>ไม่มีสิทธิ์ดูงานนี้แล้ว</dt><dd>แจ้ง Delegate หรือผู้จัด</dd>
-    <dt>รหัสใช้ไม่ได้</dt><dd>ขอรหัสใหม่จาก Delegate หรือผู้จัด</dd>
-    <dt>เว็บใช้ไม่ได้เลย</dt><dd>ตรวจเอกสารตัวจริงต่อไป จดชื่อคนที่ตรวจแล้ว และติดต่อผู้ทำ application</dd>
+    <dt>With a WCA account</dt><dd>Press “Sign in with WCA”. If you do not see the competition, you have not been given access yet: tell a delegate or organizer.</dd>
+    <dt>With a helper code</dt><dd>Open the link or scan the QR code you were given, then press “Start checking”. The code works once, within 24 hours after it was made.</dd>
+    <dt>Which device</dt><dd>Use the code in the phone and browser that you will use at the venue. That device stays signed in until the end of the day after the competition.</dd>
+    <dt>Do not sign out</dt><dd>If you signed in with a code, you would need a new one.</dd>
   </dl>
 </details>
 <details>
-  <summary><span>ความเป็นส่วนตัว</span></summary>
+  <summary><span>Writing a remark</span></summary>
   <ul>
-    <li>อย่าถ่ายหน้าจอหรือส่งต่อรูปเอกสาร ระบบตามไปลบให้ไม่ได้</li>
-    <li>ระบบลบรูปและข้อมูลเองภายใน 30 วันหลังจบงาน</li>
+    <li>Write only what helps to correct the details, such as: birth certificate, spelling confirmed by a parent.</li>
+    <li>No ID or phone numbers. The competitor can ask to see this text.</li>
+    <li>A new result replaces the one before it, with its remark. There is no history.</li>
+  </ul>
+</details>
+<details>
+  <summary><span>Something goes wrong</span></summary>
+  <dl>
+    <dt>No internet</dt><dd>What you see may be out of date, and nothing can be saved. Use another connection.</dd>
+    <dt>Not saved</dt><dd>Press the button again. Do not reload the page, or what you typed is lost.</dd>
+    <dt>Signed out</dt><dd>Sign in with WCA again.</dd>
+    <dt>No longer have access</dt><dd>Tell a delegate or organizer.</dd>
+    <dt>The code does not work</dt><dd>Ask a delegate or organizer for a new one.</dd>
+    <dt>The site does not work at all</dt><dd>Keep checking original documents, write down who has been checked, and contact the maker of the application.</dd>
+  </dl>
+</details>
+<details>
+  <summary><span>Privacy</span></summary>
+  <ul>
+    <li>Do not take screenshots or forward photos of documents. The system cannot delete those.</li>
+    <li>The system deletes the photos and details by itself within 30 days after the competition.</li>
     <li data-text="checkerCover"></li>
   </ul>
 </details>
 </section>
 
 <section data-for="manager" hidden>
-<h2>ทั้งงานในหน้าเดียว</h2>
+<h2>The whole competition at a glance</h2>
 <ol class="line">
-  <li><b>ก่อนวันงาน</b><div class="who"><span class="you">คุณทำ</span><p>ส่งลิงก์หรือพิมพ์ QR และเพิ่มผู้ช่วยตรวจ</p></div></li>
-  <li class="day"><b>วันงาน</b><div class="who"><span class="you">คุณทำ</span><p>ดูว่าเหลือใครใน “รอตรวจ” และ “ยังไม่ส่ง”</p></div></li>
-  <li><b>ก่อนส่งผลการแข่ง</b><div class="who"><span class="you">คุณทำ</span><p>แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล”</p></div></li>
-  <li><b>สิ้นวันถัดจากวันแข่งวันสุดท้าย</b><div class="who"><span class="you">คุณทำ</span><p>ตามเอกสารของคนที่ “รอเอกสาร” ให้ทันเวลานี้</p></div><div class="who"><span class="sys">ระบบ</span><p>ฟอร์มปิด และผู้ช่วยที่ใช้รหัสหมดสิทธิ์</p></div></li>
-  <li><b>วันที่ 22 หลังวันแข่งวันสุดท้าย</b><div class="who"><span class="sys">ระบบ</span><p>ลบรูป ข้อมูลที่กรอก วันเกิด และหมายเหตุ ผู้ช่วยทุกคนหมดสิทธิ์</p></div></li>
-  <li><b>ภายในวันที่ 30</b><div class="who"><span class="you">คุณทำ</span><p>ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล</p></div></li>
-  <li><b>วันที่ 82 หลังวันแข่งวันสุดท้าย</b><div class="who"><span class="sys">ระบบ</span><p>ลบผลตรวจที่เหลือ</p></div></li>
+  <li><b>Before the day</b><div class="who"><span class="you">You</span><p>Send the link or print the QR code, and add helpers.</p></div></li>
+  <li class="day"><b>On the day</b><div class="who"><span class="you">You</span><p>See who is left in “To check” and “Not sent”.</p></div></li>
+  <li><b>Before the results are submitted</b><div class="who"><span class="you">You</span><p>Correct the WCA details of everyone with “Needs a fix”.</p></div></li>
+  <li><b>End of the day after the last day</b><div class="who"><span class="you">You</span><p>Get the documents of everyone with “Awaiting ID” by then.</p></div><div class="who"><span class="sys">System</span><p>The form closes, and helpers with a code lose access.</p></div></li>
+  <li><b>Day 22 after the last day</b><div class="who"><span class="sys">System</span><p>Deletes photos, details entered, birth dates and remarks. All helpers lose access.</p></div></li>
+  <li><b>By day 30</b><div class="who"><span class="you">You</span><p>Delete the Excel files and documents you received by email.</p></div></li>
+  <li><b>Day 82 after the last day</b><div class="who"><span class="sys">System</span><p>Deletes the other results.</p></div></li>
 </ol>
-<h2>ก่อนวันงาน</h2>
+<h2>Before the day</h2>
 <ul>
-  <li>เข้าสู่ระบบ แล้วดูว่าเห็นงานและรายชื่อผู้แข่งใหม่</li>
-  <li>กด “QR ของงานนี้” แล้วพิมพ์ป้าย หรือส่งลิงก์ให้ผู้แข่งใหม่กรอกล่วงหน้า</li>
-  <li>เพิ่มผู้ช่วยตรวจ รหัสต้องใช้ภายใน 24 ชั่วโมงหลังสร้าง</li>
-  <li>ส่งคู่มือนี้ให้ทุกคนที่ตรวจ <a href="/guide" target="_blank" rel="noopener">เปิดเป็นหน้าเว็บเพื่อคัดลอกลิงก์</a></li>
+  <li>Sign in, and see that the competition and the names of the first-timers are there.</li>
+  <li>Press “Competition QR” and print the poster, or send the link so that first-timers can fill the form in early.</li>
+  <li>Add helpers. A code has to be used within 24 hours after it was made.</li>
+  <li>Send this guide to everyone who will check. <a href="/guide" target="_blank" rel="noopener">Open it as a page to copy the link</a></li>
 </ul>
-<p class="small">ชื่อมาจาก WCA เฉพาะคนที่การสมัครได้รับการยืนยันแล้วและยังไม่มี WCA ID</p>
-<h2>วันงาน</h2>
+<p class="small">The names come from WCA: only people whose registration has been accepted and who have no WCA ID.</p>
+<h2>On the day</h2>
 <ul>
-  <li>เปิดหน้าตรวจ 1 ครั้งหลังมีคนสมัครเพิ่ม ผู้ช่วยจึงจะเห็นวันเกิด</li>
-  <li>ดูตัวกรอง “รอตรวจ” และ “ยังไม่ส่ง” ว่าเหลือใคร</li>
-  <li>ตัดสินใจ เมื่อคนตรวจแจ้งว่าตัวจริงไม่ใช่คนเดียวกับในเอกสาร</li>
+  <li>Open the staff page once after new people have registered. Only then do helpers see their birth dates.</li>
+  <li>Use the “To check” and “Not sent” filters to see who is left.</li>
+  <li>Decide what to do when a checker reports that a person is not the one on the document.</li>
 </ul>
-<h2>หลังงาน</h2>
+<h2>Afterwards</h2>
 <ul>
-  <li>ตามเอกสารของคนที่ “รอเอกสาร” ก่อนฟอร์มปิดสิ้นวันถัดจากวันแข่งวันสุดท้าย</li>
-  <li>แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล” ก่อนส่งผลการแข่ง แล้วกด “แก้ใน WCA แล้ว”</li>
-  <li>ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล ภายใน 30 วันหลังจบงาน</li>
+  <li>Get the documents of everyone with “Awaiting ID” before the form closes, at the end of the day after the competition.</li>
+  <li>Correct the WCA details of everyone with “Needs a fix” before the results are submitted, then press “Corrected on WCA”.</li>
+  <li>Delete the Excel files and any documents you received by email within 30 days after the competition.</li>
 </ul>
-<h2>เรื่องอื่น</h2>
+<h2>Other things to know</h2>
 <details>
-  <summary><span>กติกาการตรวจ</span></summary>
+  <summary><span>Rules for the check</span></summary>
   <dl>
-    <dt>สิ่งที่ตรวจ</dt><dd>ชื่อ สัญชาติ วันเกิด ไม่ตรวจเพศ <a href="https://www.worldcubeassociation.org/regulations/guidelines.html#2e" target="_blank" rel="noopener">ดูกฎ WCA ข้อ 2e</a></dd>
-    <dt>เอกสารที่ใช้ได้</dt><dd data-text="checkerDocuments"></dd>
-    <dt>ข้อมูลไม่ตรง</dt><dd>ลงแข่งได้ Delegate แก้ใน WCA ทีหลัง</dd>
-    <dt>ส่งรูปแล้ว แต่ไม่ได้พกตัวจริงมา</dt><dd>ตรวจจากรูปได้</dd>
-    <dt>ไม่มีเอกสาร และยังไม่ได้ส่งรูป</dt><dd>ลงแข่งได้หลังยืนยันปากเปล่า ส่งเอกสารในเว็บก่อนฟอร์มปิด หลังจากนั้นส่งทางอีเมลถึง Delegate</dd>
-    <dt>ตัวจริงไม่ใช่คนเดียวกับในเอกสาร</dt><dd>คนตรวจแจ้ง Delegate และ Delegate เป็นคนตัดสินใจ</dd>
+    <dt>What is checked</dt><dd>Name, nationality and date of birth. Gender is not checked. <a href="https://www.worldcubeassociation.org/regulations/guidelines.html#2e" target="_blank" rel="noopener">See WCA Regulation 2e</a></dd>
+    <dt>Accepted documents</dt><dd data-text="checkerDocuments"></dd>
+    <dt>Something does not match</dt><dd>They can compete. The delegate corrects it on WCA later.</dd>
+    <dt>Sent a photo, but did not bring the original</dt><dd>The photo can be checked instead.</dd>
+    <dt>No document, and no photo sent</dt><dd>They can compete after confirming their details in words. They send the document on the site before the form closes, and by email to the delegate after that.</dd>
+    <dt>The person is not the one on the document</dt><dd>The checker tells the delegate, and the delegate decides.</dd>
   </dl>
 </details>
 <details>
-  <summary><span>ผู้ช่วยตรวจ</span></summary>
+  <summary><span>Helpers</span></summary>
   <ul>
-    <li>มีบัญชี WCA: ค้นหาชื่อแล้วเพิ่ม เข้าได้ถึงวันที่ 22 หลังวันแข่งวันสุดท้าย</li>
-    <li>ไม่มีบัญชี: ใส่ชื่อจริง แล้วส่ง QR หรือลิงก์ให้ ใช้ได้เครื่องเดียว ถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย</li>
-    <li>ให้รหัสเฉพาะคนที่คุณรู้จัก ระบบไม่ได้ตรวจชื่อที่คุณใส่</li>
-    <li>ผู้ช่วยไม่เห็นอีเมลและเบอร์โทร และดาวน์โหลด Excel ไม่ได้</li>
-    <li>เปลี่ยนมือถือหรือรหัสหมดอายุ กด “สร้างรหัสใหม่” เครื่องเดิมจะเข้าไม่ได้ทันที</li>
-    <li>เลิกช่วย กด “ถอนสิทธิ์” แล้วยืนยัน มีผลทันที</li>
+    <li>With a WCA account: search for the name and add it. They have access until day 22 after the last day.</li>
+    <li>Without an account: enter their real name and give them the QR code or link. It works on one device, until the end of the day after the competition.</li>
+    <li>Give codes only to people you know. The system does not verify the name you enter.</li>
+    <li>Helpers see no emails or phone numbers, and cannot download the Excel file.</li>
+    <li>New phone, or the code has expired: press “New code”. The old device is signed out at once.</li>
+    <li>No longer helping: press “Remove” and confirm. It takes effect at once.</li>
   </ul>
 </details>
 <details>
-  <summary><span>ไฟล์ Excel</span></summary>
+  <summary><span>The Excel file</span></summary>
   <ul>
-    <li>มีรายชื่อ อีเมล เบอร์โทร สถานะ ข้อมูลที่ไม่ตรง หมายเหตุ และผู้ตรวจ ไม่มีรูป ส่วนวันเกิดมีเฉพาะที่คนตรวจพิมพ์ไว้ในหมายเหตุ</li>
-    <li>ระบบลบไฟล์นี้ให้ไม่ได้ และเราบอกผู้แข่งไว้ว่าเจ้าหน้าที่จะลบภายใน 30 วันหลังจบงาน</li>
+    <li>It has names, emails, phone numbers, statuses, what does not match, remarks and who checked. It has no photos, and a birth date only where a checker typed one in a remark.</li>
+    <li>The system cannot delete this file, and competitors are told that staff delete it within 30 days after the competition.</li>
   </ul>
 </details>
 <details>
-  <summary><span>ลบข้อมูลของผู้แข่ง 1 คน</span></summary>
+  <summary><span>Deleting one competitor’s data</span></summary>
   <ul>
-    <li>ลบได้เฉพาะ Delegate ของงาน ผู้จัดและ Trainee Delegate ลบไม่ได้</li>
-    <li>ลบเมื่อผู้ทำ application ส่งต่อคำขอมา หรือเมื่อคุณยืนยันตัวผู้ขอเองแล้ว</li>
-    <li>เปิดชื่อนั้น กด “ลบข้อมูลของคนนี้” เลือกเฉพาะฟอร์มของคนที่ขอ แล้วพิมพ์ชื่อเพื่อยืนยัน</li>
-    <li>ข้อมูลถูกซ่อนทันที และลบถาวรตอน{nightly} หลังครบ 24 ชั่วโมง ก่อนหน้านั้นกด “ยกเลิกการลบ” ได้</li>
-    <li>ให้ทุกคนที่มีไฟล์ Excel หรืออีเมลของผู้แข่งคนนั้น ลบด้วย</li>
-    <li>แจ้งผู้ขอว่าข้อมูลสำรองจะหมดไปเองภายใน 7 วันหลังลบถาวร รูปไม่มีข้อมูลสำรอง</li>
+    <li>Only a delegate of the competition can delete. Organizers and trainee delegates cannot.</li>
+    <li>Delete when the maker of the application passes on a request, or when you have confirmed who asked yourself.</li>
+    <li>Open the name, press “Delete this person’s data”, choose only the forms of the person who asked, and type the name to confirm.</li>
+    <li>The data is hidden at once and deleted for good at {nightly}, once 24 hours have passed. Until then you can press “Cancel the deletion”.</li>
+    <li>Ask everyone who has an Excel file or email with that competitor’s data to delete it too.</li>
+    <li>Tell the person who asked that backups run out within 7 days after that. There is no backup of photos.</li>
   </ul>
 </details>
 <details>
-  <summary><span>ระบบลบอะไร เมื่อไร</span></summary>
+  <summary><span>What is deleted, and when</span></summary>
   <dl>
-    <dt>วันที่ 22 หลังวันแข่งวันสุดท้าย</dt><dd>รูป ข้อมูลที่กรอก วันเกิด ข้อความหมายเหตุ และผลตรวจของคนที่ไม่อยู่ในรายชื่อ WCA (บอกผู้แข่งไว้ว่าภายใน 30 วัน)</dd>
-    <dt>วันที่ 82 หลังวันแข่งวันสุดท้าย</dt><dd>ผลตรวจที่เหลือ ข้อที่ไม่ตรง ผู้ตรวจ เวลา และบันทึกว่าใครสั่งลบข้อมูล (บอกผู้แข่งไว้ว่าภายใน 90 วัน)</dd>
-    <dt>ต้องลบเอง</dt><dd>ไฟล์ Excel และเอกสารที่ได้ทางอีเมล</dd>
+    <dt>Day 22 after the last day</dt><dd>Photos, details entered, birth dates, the text of the remarks, and results for people not on WCA's list (competitors are told: within 30 days)</dd>
+    <dt>Day 82 after the last day</dt><dd>The other results, what did not match, who checked and when, and the record of who deleted data (competitors are told: within 90 days)</dd>
+    <dt>Delete it yourself</dt><dd>Excel files, and documents you received by email</dd>
   </dl>
 </details>
 <details>
-  <summary><span>มีปัญหา</span></summary>
+  <summary><span data-key="Something goes wrong#manager">Something goes wrong</span></summary>
   <dl>
-    <dt>ไม่เห็นงาน</dt><dd>ดูในเว็บ WCA ว่าคุณเป็น Delegate หรือผู้จัดของงาน ระบบรับเฉพาะงานใน{country}ที่ไม่ถูกยกเลิก</dd>
-    <dt>ผู้แข่งหาชื่อไม่เจอ</dt><dd>ดูว่าการสมัครได้รับการยืนยันแล้ว ถ้ารีบ ให้กด “ไม่พบชื่อของฉัน” แล้วพิมพ์ชื่อเอง</dd>
-    <dt>ผู้แข่งขอดูหรือลบข้อมูล</dt><dd>ให้ส่งอีเมลตามที่อยู่ในประกาศความเป็นส่วนตัว <a href="/privacy" target="_blank" rel="noopener">อ่านประกาศความเป็นส่วนตัว</a></dd>
-    <dt>ขึ้นว่าอาจมีคนส่งก่อกวน</dt><dd>ตรวจจากคนในรายชื่อ WCA และเอกสารตัวจริงได้ตามปกติ แล้วแจ้งผู้ทำ application</dd>
-    <dt>เว็บใช้ไม่ได้</dt><dd>ตรวจเอกสารตัวจริง จดชื่อไว้ และติดต่อผู้ทำ application</dd>
+    <dt>You do not see the competition</dt><dd>See on the WCA website that you are a delegate or organizer of it. Only competitions in {country} that are not cancelled are accepted.</dd>
+    <dt>A competitor cannot find their name</dt><dd>See that their registration has been accepted. If there is no time, they press “My name is not listed” and type it.</dd>
+    <dt>A competitor asks to see or delete their data</dt><dd>Have them write to the address in the privacy notice. <a href="/privacy" target="_blank" rel="noopener">Read the privacy notice</a></dd>
+    <dt>A message says someone may be sending forms to disrupt</dt><dd>Keep checking the people on WCA’s list and their original documents, and tell the maker of the application.</dd>
+    <dt>The site does not work</dt><dd>Check original documents, write the names down, and contact the maker of the application.</dd>
   </dl>
 </details>
 </section>

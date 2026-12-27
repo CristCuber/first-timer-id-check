@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { TEXTS } from "../public/config.js";
-import { EN } from "../public/en.js";
+import { TEXTS as TH } from "../public/lang/th.js";
 import { xlsx } from "../public/xlsx.js";
 import { KEEP_CHECK_DAYS, addDays, deleteOn, startOf, today } from "../src/dates.js";
 import { startApp } from "./harness.js";
@@ -378,30 +378,33 @@ test("a code lets one device in, once, for one competition", async () => {
   assert.ok(statuses.includes(429), "guessing is slowed down");
 });
 
-test("every Thai text has English, and the other way round", () => {
-  const thai = /[\u0E00-\u0E7F]/;
+test("every text has Thai, and the other way round", () => {
+  const thai = /[\u0E00-\u0E7F]/, letter = /\p{L}/u, same = ["name@example.com", "XXXX-XXXX-XXXX"];
   for (const [name, { th, en }] of Object.entries(TEXTS)) assert.ok(th && en && !thai.test(en), `${name} in config.js`);
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
   const used = new Set(), named = new Set();
   for (const name of ["index.html", "privacy.html", "staff.html", "guide.html"]) {
-    const page = read(name).replace(/<(\w+)[^>]* data-both[^>]*>.*?<\/\1>/gs, "");
+    const page = read(name).replace(/<(\w+)[^>]* data-both[^>]*>.*?<\/\1>/gs, "").replace(/<!--.*?-->/gs, "");
     for (const [, name] of page.matchAll(/data-text="([^"]*)"/g)) named.add(name);
-    for (const [, text, attr] of page.matchAll(/>([^<>]+)<|(?:placeholder|aria-label|alt)="([^"]+)"/g)) {
-      if (thai.test(text ?? attr)) used.add((text ?? attr).trim());
+    for (const [, tag, text] of page.matchAll(/<([^<>]*)>([^<>]+)(?=<)/g)) {
+      if (!letter.test(text)) continue;
+      const key = tag.match(/data-key="([^"]*)"/)?.[1] ?? text.trim();
+      used.add(key);
+      // The title of a page may be in Thai: apps show it for a link, without running scripts.
+      const may = [key.replace(/#\w+$/, ""), ...(tag.startsWith("title") ? [TH[key]] : [])];
+      assert.ok(may.includes(text.trim()), `${name}: "${text.trim()}" is not one of: ${may.join(", ")}`);
     }
-  }
-  for (const name of ["form.js", ...STAFF]) {
-    const code = read(name).replace(/^\s*\/\/.*$/gm, "");
-    for (const [, text] of code.matchAll(/"([^"\n]*)"/g)) if (thai.test(text)) used.add(text);
-    assert.ok(![...code.matchAll(/`[^`]*`/g)].some(([s]) => thai.test(s.replace(/"[^"]*"/g, ""))), `${name}: Thai in a template cannot be translated`);
+    for (const [, text] of page.matchAll(/(?:placeholder|aria-label|alt)="([^"]+)"/g)) if (letter.test(text)) used.add(text);
   }
   assert.deepEqual([...named].sort(), Object.keys(TEXTS).sort(), "the texts in config.js, and those that the pages show");
-  assert.deepEqual([...used].filter((k) => !EN[k]), [], "missing in en.js");
-  assert.deepEqual(Object.keys(EN).filter((k) => !used.has(k)), [], "in en.js but not used");
+  assert.deepEqual([...used].filter((k) => !TH[k] && !same.includes(k)), [], "missing in lang/th.js");
+  // `npm run check` finds what the code uses and th.js does not have.
+  for (const name of ["form.js", ...STAFF]) for (const [, text] of read(name).matchAll(/"([^"\n]*)"/g)) if (TH[text]) used.add(text);
+  assert.deepEqual(Object.keys(TH).filter((k) => !used.has(k)), [], "in lang/th.js but not used");
   const holes = (s) => (s.match(/\{\w+\}/g) ?? []).sort();
-  for (const [th, en] of Object.entries(EN)) {
-    assert.deepEqual(holes(en), holes(th), th);
-    assert.ok(!thai.test(en), en);
+  for (const [en, th] of Object.entries(TH)) {
+    assert.deepEqual(holes(th), holes(en), en);
+    assert.ok(th && !thai.test(en), en);
   }
 });
 
@@ -409,11 +412,11 @@ test("the guide names buttons as they are on the pages", () => {
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
   const pages = ["index.html", "staff.html", "form.js", ...STAFF].map(read).join();
   const named = (s) => [...s.matchAll(/“([^”]+)”/g)].map(([, label]) => label);
-  const texts = [...read("guide.html").matchAll(/>([^<>]+)</g)].map(([, s]) => s.trim()).filter((s) => EN[s]);
+  const texts = [...read("guide.html").matchAll(/>([^<>]+)</g)].map(([, s]) => s.trim()).filter((s) => TH[s]);
   assert.ok(texts.flatMap(named).length > 10);
   for (const text of texts) {
     for (const label of named(text)) assert.ok(pages.includes(`"${label}"`) || pages.includes(`>${label}<`), label);
-    assert.deepEqual(named(EN[text]), named(text).map((label) => EN[label]), text);
+    assert.deepEqual(named(TH[text]), named(text).map((label) => TH[label]), text);
   }
 });
 

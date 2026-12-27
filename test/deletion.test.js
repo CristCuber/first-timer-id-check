@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, test } from "node:test";
 import { deleteOldData } from "../src/cleanup.js";
 import { NIGHTLY_UTC_HOUR } from "../public/config.js";
+import { TEXTS } from "../public/lang/th.js";
 import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays, deleteAfterWait, startOf } from "../src/dates.js";
 
 const root = join(import.meta.dirname, "..");
@@ -134,9 +135,11 @@ test("A8: the form and the notice promise what the job does", () => {
   const RESTORABLE = 7, SPARE = 1;
   assert.deepEqual([KEEP_DAYS + RESTORABLE + SPARE, KEEP_CHECK_DAYS + RESTORABLE + SPARE], [30, 90]);
   for (const page of ["index.html", "privacy.html"]) {
-    const days = [...readFileSync(join(root, "public", page), "utf8").matchAll(/(\d+) วัน/g)].map((m) => m[1]);
+    const days = [...readFileSync(join(root, "public", page), "utf8").matchAll(/(\d+) days/g)].map((m) => m[1]);
     assert.deepEqual([...new Set(days)].sort(), ["30", "90"], page);
   }
+  const days = (text, word) => [...text.matchAll(word)].map((m) => m[1]);
+  for (const [en, th] of Object.entries(TEXTS)) assert.deepEqual(days(th, /(\d+) วัน/g), days(en, /(\d+) days/g), en);
 });
 
 test("A9: the text of a remark goes on day 22, even when nobody sent anything, and the reasons stay until day 82", async () => {

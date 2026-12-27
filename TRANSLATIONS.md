@@ -70,7 +70,6 @@
 
 | ข้อ | ไทย | English |
 |---|---|---|
-| 55 | กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง | Please show your ID to a staff member before you compete. |
 | 57 | กรอกให้อีกคน | Fill in for another person |
 
 ## หน้าเจ้าหน้าที่: เข้าสู่ระบบ
@@ -538,7 +537,7 @@
 | 468 | ตรวจจากคนในรายชื่อ WCA และเอกสารตัวจริงได้ตามปกติ แล้วแจ้งผู้ทำ application | Keep checking the people on WCA’s list and their original documents, and tell the maker of the application. |
 | 469 | บันทึกการลบข้อมูล ได้แก่ งาน ผู้สั่งลบ เวลา และจำนวนฟอร์ม โดยไม่มีชื่อผู้แข่ง: ลบภายใน 90 วันหลังจบงาน | Record of deleted data, which is the competition, who deleted it, when and how many forms, without the competitor’s name: deleted within 90 days after the competition |
 
-## ข้อความเฉพาะประเทศ (อยู่ใน `public/config.js` ไม่ได้อยู่ใน `en.js`)
+## ข้อความเฉพาะประเทศ (อยู่ใน `public/config.js` ไม่ได้อยู่ใน `lang/th.js`)
 
 | ข้อ | ไทย | English |
 |---|---|---|
@@ -550,3 +549,4 @@
 | 379 | ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย | You may cover the ID number. If the card shows a religion, cover that too. |
 | 344 | บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตร และให้ผู้แข่งหรือผู้ปกครองยืนยันตัวสะกดภาษาอังกฤษ | An ID card, a passport or another document with the details in English. If there is none, a birth certificate, and the competitor or a parent confirms the English spelling. |
 | 338 | ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่ | Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that. |
+| 55 | กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง | Please show your ID to a staff member before you compete. |

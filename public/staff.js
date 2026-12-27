@@ -16,7 +16,7 @@ const query = new URLSearchParams(location.search);
 /** @type {StaffCompetition[]} */
 let comps = [];
 let byCode = false; // signed in with a code, not with a WCA account
-/** @param {string | null} [message] */
+/** @param {TextKey | null} [message] */
 function login(message) {
   // Nothing about the competitors stays on the screen, or in the page.
   state.open = state.draft = null;
@@ -36,9 +36,9 @@ function login(message) {
 }
 /** @param {any} e */
 export const failed = (e) => {
-  if (e.status === 401) return login(state.data ? "หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่" : null);
-  if (e.status === 403) return login("คุณไม่มีสิทธิ์ดูงานนี้แล้ว ถ้ายังต้องช่วยตรวจ ให้ติดต่อ Delegate หรือผู้จัด");
-  problem(e.status === 0 ? "ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลบนหน้านี้อาจไม่ใช่ล่าสุด" : "โหลดข้อมูลไม่สำเร็จ ระบบจะลองใหม่เอง");
+  if (e.status === 401) return login(state.data ? "You have been signed out. Please sign in again." : null);
+  if (e.status === 403) return login("You no longer have access to this competition. If you are still helping, ask a delegate or organizer.");
+  problem(e.status === 0 ? "No internet connection. This page may be out of date." : "Could not load the data. It will try again by itself.");
 };
 
 async function start() {
@@ -50,13 +50,13 @@ async function start() {
     return login();
   }
   const err = query.get("login");
-  if (err) return login(err === "login_not_set_up" ? "ยังไม่ได้ตั้งค่าการเข้าสู่ระบบของเว็บนี้" : "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง");
+  if (err) return login(err === "login_not_set_up" ? "Sign-in has not been set up on this site yet" : "Could not sign in. Try again.");
   /** @type {Me} */
   let me;
   try {
     me = await api("/api/staff/me");
   } catch (e) {
-    return login(e.status === 401 ? null : "ติดต่อ WCA ไม่ได้ ลองอีกครั้ง");
+    return login(e.status === 401 ? null : "Could not reach WCA. Try again.");
   }
   $("app").hidden = false;
   $("me").textContent = $("menu-name").textContent = me.name;
@@ -64,7 +64,7 @@ async function start() {
   comps = me.competitions;
   if (!comps.length) {
     $("desk").hidden = true;
-    return problem("ไม่พบงานที่คุณเป็น Delegate ผู้จัด หรือผู้ช่วยตรวจในช่วงนี้");
+    return problem("You are not a delegate, organizer or helper of any competition around now.");
   }
   $("switch").hidden = comps.length < 2;
   $("comp").replaceChildren(...comps.map((c) => h("option", { value: c.id }, c.name)));
@@ -101,7 +101,7 @@ async function choose(c) {
   state.drafts.clear();
   sync();
   $("q").value = "";
-  put($("left"), T("กำลังโหลด…"));
+  put($("left"), T("Loading…"));
   $("facts").textContent = "";
   $("tabs").replaceChildren();
   $("rows").replaceChildren();
@@ -131,7 +131,7 @@ export async function refresh(all = false) {
       shareBirthdates();
     }
     $("helpers-open").hidden = $("export").hidden = !d.manager;
-    problem(state.wcif.length || w ? "" : "โหลดรายชื่อจาก WCA ไม่ได้ ตอนนี้เห็นเฉพาะคนที่ส่งข้อมูลแล้ว");
+    problem(state.wcif.length || w ? "" : "Could not load the names from WCA. You see only the people who have sent their details.");
     if (w || before !== JSON.stringify(d)) {
       build();
       if ($("helpers").open && !$("helpers-main").hidden) drawHelpers();
@@ -144,13 +144,13 @@ export async function refresh(all = false) {
 /** @param {Time | undefined} t */
 const stamp = (t) => (t ? localTime(t).slice(0, 16) : "");
 $("export").onclick = () => {
-  const columns = /** @type {[string, number][]} */ ([["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ข้อมูลที่ไม่ตรง", 22], ["หมายเหตุ", 44], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]]).map(([name, width]) => /** @type {[string, number]} */ ([t(name), width]));
+  const columns = /** @type {[TextKey, number][]} */ ([["Name on WCA", 34], ["Name on the document", 28], ["Nationality", 14], ["Email", 30], ["Phone number", 16], ["Last sent", 18], ["Times sent", 16], ["Status", 16], ["Does not match", 22], ["Remark", 44], ["Checked by", 24], ["Checked at", 18]]).map(([name, width]) => /** @type {[string, number]} */ ([t(name), width]));
   const rows = state.people.map((p) => [
     p.name, typedName(p, p.last), p.wca ? country(p.wca.countryIso2) : "", p.last?.email, p.last?.phone, stamp(p.last?.at), p.sent.length,
     t(STATUS[p.status]), p.check?.reasons.filter((r) => DETAILS[r]).map((r) => t(DETAILS[r])).join(", "),
     p.check && remarks(p.check).filter(([, text]) => text).map(remarkText).join(" · "), p.check?.by, stamp(p.check?.at),
   ]);
-  const url = URL.createObjectURL(xlsx(t("ผู้แข่งใหม่"), columns, rows));
+  const url = URL.createObjectURL(xlsx(t("First-timers"), columns, rows));
   h("a", { href: url, download: `first-timers-${state.comp.id}.xlsx` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
@@ -183,7 +183,7 @@ export async function openGuide(kind) {
     $("guide").scrollTop = 0;
   } catch {
     guide = null;
-    say("guide-error", "โหลดคู่มือไม่ได้ ลองอีกครั้ง");
+    say("guide-error", "Could not load the guide. Try again.");
   }
 }
 $("login").querySelector(".guide-link").onclick = () => openGuide("checker");
@@ -201,12 +201,12 @@ $("code-form").onsubmit = async (e) => {
     location.href = `/staff?c=${competition}`;
   } catch (e) {
     $("code-go").disabled = false;
-    login(e.status === 404 ? "รหัสไม่ถูกต้อง หมดอายุ หรือถูกใช้ไปแล้ว ขอรหัสใหม่จาก Delegate หรือผู้จัด"
-      : e.status === 429 ? "ลองหลายครั้งเกินไป รอ 1 นาทีแล้วลองใหม่" : "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง");
+    login(e.status === 404 ? "This code is wrong, has expired or has been used. Ask a delegate or organizer for a new one."
+      : e.status === 429 ? "Too many tries. Wait 1 minute, then try again." : "Could not sign in. Try again.");
   }
 };
 $("logout").onclick = async () => {
-  if (byCode && !confirm(t("รหัสใช้ได้ครั้งเดียว ถ้าออกแล้วต้องขอรหัสใหม่จึงจะเข้าได้อีก ออกจากระบบไหม"))) return;
+  if (byCode && !confirm(t("Your code worked only once. If you sign out, you need a new code to come back. Sign out?"))) return;
   await api("/auth/logout", { method: "POST" }).catch(() => {});
   location.href = "/staff";
 };

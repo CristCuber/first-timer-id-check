@@ -12,12 +12,12 @@ export async function shareBirthdates() {
   const list = state.wcif.filter((p) => p.birthdate).map((p) => [p.wcaUserId, p.birthdate]);
   await api(`/api/staff/competitions/${state.comp.id}/birthdates`, {
     method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(list),
-  }).catch(() => problem("ส่งวันเกิดให้ผู้ช่วยตรวจไม่สำเร็จ ลองเปิดหน้านี้ใหม่"));
+  }).catch(() => problem("Could not share the birth dates with the helpers. Try reloading this page."));
 }
 
 // The helpers dialog shows one of three sections: main, add or code.
 /** @param {"main" | "add" | "code"} view */
-function helperView(view, title = T("ผู้ช่วยตรวจ")) {
+function helperView(view, title = T("Helpers")) {
   for (const v of ["main", "add", "code"]) $(`helpers-${v}`).hidden = v !== view;
   $("add-bar").hidden = view !== "add";
   put($("helpers-title"), title);
@@ -36,13 +36,13 @@ export function helperBack() {
 /** @param {any} e */
 function helperFailed(e) {
   if (e.status === 401) { $("helpers").close(); return failed(e); }
-  say("helper-error", e.code === "closed" ? "งานนี้จบแล้ว จึงสร้างรหัสไม่ได้" : "บันทึกไม่สำเร็จ ลองอีกครั้ง");
+  say("helper-error", e.code === "closed" ? "This competition is over, so no code can be made." : "Not saved. Try again.");
 }
 
 /** @param {Helper} p */
 function codeState(p) {
-  if (p.signedIn) return h("span.chip.ok", T("เข้าแล้ว"));
-  return p.codeUntil > Date.now() ? h("span.chip.wait", T("รอใช้รหัส")) : h("span.chip.unsent", T("รหัสหมดอายุ"));
+  if (p.signedIn) return h("span.chip.ok", T("Signed in"));
+  return p.codeUntil > Date.now() ? h("span.chip.wait", T("Code not used yet")) : h("span.chip.unsent", T("Code expired"));
 }
 /** @type {number | null} */
 let removing; // the helper who is about to be removed
@@ -51,22 +51,22 @@ function helperRow(p) {
   const byCode = p.userId < 0;
   const facts = () => [
     ...(byCode
-      ? [t("ใช้รหัส"), p.signedIn ? t("เข้าเมื่อ {when}", { when: when(p.signedIn) }) : p.codeUntil > Date.now() && t("ใช้ได้ถึง {when}", { when: when(p.codeUntil) })]
-      : [t("บัญชี WCA"), p.wcaId]),
-    t("เพิ่มโดย {name}", { name: p.by }),
+      ? [t("With a code"), p.signedIn ? t("signed in {when}", { when: when(p.signedIn) }) : p.codeUntil > Date.now() && t("valid until {when}", { when: when(p.codeUntil) })]
+      : [t("WCA account"), p.wcaId]),
+    t("added by {name}", { name: p.by }),
   ].filter(Boolean).join(" · ");
   if (removing === p.userId) {
     return h("li.ask",
-      h("span", h("b", T("ถอนสิทธิ์ {name} ไหม", { name: p.name })), h("div.small", T("เครื่องที่ใช้อยู่จะเข้าไม่ได้ทันที"))),
+      h("span", h("b", T("Remove {name}?", { name: p.name })), h("div.small", T("They are signed out at once."))),
       h("span.actions",
-        h("button", { type: "button", onclick: () => askToRemove(null) }, T("ไม่ถอน")),
-        h("button.danger", { type: "button", "aria-label": T("ถอนสิทธิ์ {name}", { name: p.name }), onclick: (e) => removeHelper(e.target, p) }, T("ถอนสิทธิ์"))));
+        h("button", { type: "button", onclick: () => askToRemove(null) }, T("Keep")),
+        h("button.danger", { type: "button", "aria-label": T("Remove {name}", { name: p.name }), onclick: (e) => removeHelper(e.target, p) }, T("Remove"))));
   }
   return h("li",
     h("span", h("b", p.name), " ", byCode && codeState(p), h("div.small", facts)),
     h("span.actions",
-      byCode && h("button", { type: "button", "aria-label": T("สร้างรหัสใหม่ให้ {name}", { name: p.name }), onclick: (e) => renewCode(e.target, p) }, T("สร้างรหัสใหม่")),
-      h("button", { type: "button", "aria-label": T("ถอนสิทธิ์ {name}", { name: p.name }), onclick: () => askToRemove(p.userId) }, T("ถอนสิทธิ์"))));
+      byCode && h("button", { type: "button", "aria-label": T("New code for {name}", { name: p.name }), onclick: (e) => renewCode(e.target, p) }, T("New code")),
+      h("button", { type: "button", "aria-label": T("Remove {name}", { name: p.name }), onclick: () => askToRemove(p.userId) }, T("Remove"))));
 }
 /** @param {number | null} id */
 function askToRemove(id) {
@@ -76,9 +76,9 @@ function askToRemove(id) {
 }
 export function drawHelpers() {
   const { deletedOn } = state.data;
-  put($("helpers-about"), T("ผู้ช่วยเห็นรูปเอกสาร ชื่อ สัญชาติ และวันเกิดของผู้แข่งใหม่ในงาน {name} แต่ไม่เห็นอีเมลและเบอร์โทรศัพท์ คนที่ใช้รหัสเข้าได้ถึงสิ้นวันที่ {code} คนที่ใช้บัญชี WCA เข้าได้ถึงวันที่ {wca}",
+  put($("helpers-about"), T("Helpers see the ID photos, names, nationalities and birth dates of first-timers at {name}, but no emails or phone numbers. Those with a code have access until the end of {code}, those with a WCA account until {wca}.",
     { name: state.comp.name, code: () => dates(dayAfter(state.comp.end)), wca: () => dates(deletedOn) }));
-  $("helpers-list").replaceChildren(...(state.data.helpers.length ? state.data.helpers.map(helperRow) : [h("li", T("ยังไม่มีผู้ช่วย"))]));
+  $("helpers-list").replaceChildren(...(state.data.helpers.length ? state.data.helpers.map(helperRow) : [h("li", T("No helpers yet"))]));
 }
 
 const helpersUrl = () => `/api/staff/competitions/${state.comp.id}/helpers`;
@@ -109,7 +109,7 @@ async function addWithAccount(button, p) {
 }
 /** @param {any} button @param {Helper} p */
 async function renewCode(button, p) {
-  if (p.signedIn && !confirm(t("เครื่องที่ {name} ใช้อยู่จะเข้าไม่ได้ทันที สร้างรหัสใหม่ไหม", { name: p.name }))) return;
+  if (p.signedIn && !confirm(t("The device that {name} uses now will be signed out at once. Make a new code?", { name: p.name }))) return;
   const made = await changeHelpers(button, () => post(`${helpersUrl()}/${p.userId}/code`, {}));
   if (made) showCode(p.name, made);
 }
@@ -117,7 +117,7 @@ $("add-code").onsubmit = async (e) => {
   e.preventDefault();
   const name = $("helper-name").value.trim();
   if (name.length < 2) {
-    say("helper-error", "ใส่ชื่อจริงของผู้ช่วยก่อน");
+    say("helper-error", "Enter the helper's real name first");
     return $("helper-name").focus();
   }
   const made = await changeHelpers($("helper-make"), () => post(helpersUrl(), /** @satisfies {HelperRequest} */ ({ name })));
@@ -132,8 +132,8 @@ function showCode(name, made) {
   codeLink = made.link;
   $("code-text").textContent = made.code;
   $("code-qr").src = URL.createObjectURL(new Blob([made.qr], { type: "image/svg+xml" }));
-  put($("code-copy"), T("คัดลอกลิงก์"));
-  helperView("code", T("รหัสของ {name}", { name }));
+  put($("code-copy"), T("Copy the link"));
+  helperView("code", T("Code for {name}", { name }));
   $("helpers-title").focus();
 }
 function forgetCode() {
@@ -143,7 +143,7 @@ function forgetCode() {
 }
 $("code-copy").onclick = async () => {
   const copied = await navigator.clipboard.writeText(codeLink).then(() => true, () => false);
-  put($("code-copy"), T(copied ? "คัดลอกแล้ว" : "คัดลอกไม่ได้ ให้สแกน QR หรือพิมพ์รหัสแทน"));
+  put($("code-copy"), T(copied ? "Copied" : "Could not copy. Scan the QR or type the code instead."));
 };
 $("code-done").onclick = $("add-back").onclick = helperBack;
 $("helpers").onclose = () => { forgetCode(); sync(); };
@@ -163,7 +163,7 @@ $("helper-new").onclick = () => {
   $("helper-q").value = $("helper-name").value = "";
   $("helper-results").replaceChildren();
   chooseKind("wca");
-  helperView("add", T("เพิ่มผู้ช่วยตรวจ"));
+  helperView("add", T("Add a helper#title"));
 };
 
 /** @type {ReturnType<typeof setTimeout>} */
@@ -179,9 +179,9 @@ $("helper-q").oninput = () => {
     if (q !== $("helper-q").value.trim()) return;
     const added = new Set(state.data.helpers.map((p) => p.userId));
     const people = found?.result.slice(0, 8);
-    $("helper-results").replaceChildren(...(!people ? [h("li", T("ค้นหาไม่สำเร็จ ลองอีกครั้ง"))] : !people.length ? [h("li", T("ไม่พบบัญชี WCA ที่ตรงกัน"))] : people.map((p) =>
-      h("li", h("span", h("b", p.name), h("div.small", () => `${p.wca_id ?? t("ยังไม่มี WCA ID")} · ${country(p.country_iso2)}`)),
-        h("button", { type: "button", disabled: added.has(p.id), "aria-label": T("เพิ่ม {name}", { name: p.name }), onclick: (e) => addWithAccount(e.target, p) }, T(added.has(p.id) ? "เพิ่มแล้ว" : "เพิ่ม"))))));
+    $("helper-results").replaceChildren(...(!people ? [h("li", T("The search failed. Try again."))] : !people.length ? [h("li", T("No matching WCA account"))] : people.map((p) =>
+      h("li", h("span", h("b", p.name), h("div.small", () => `${p.wca_id ?? t("No WCA ID yet")} · ${country(p.country_iso2)}`)),
+        h("button", { type: "button", disabled: added.has(p.id), "aria-label": T("Add {name}", { name: p.name }), onclick: (e) => addWithAccount(e.target, p) }, T(added.has(p.id) ? "Added" : "Add"))))));
   }, 350);
 };
 $("helpers-open").onclick = () => {

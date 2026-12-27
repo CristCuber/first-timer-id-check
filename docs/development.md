@@ -69,7 +69,7 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
 | `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, and the texts. The server reads it too. |
 | `public/time.js` | Days and times in that country, for the server and the pages |
-| `public/dom.js`, `public/lang.js`, `public/en.js` | Shared helpers, language switching, the English texts |
+| `public/dom.js`, `public/lang.js`, `public/lang/th.js` | Shared helpers, language switching, the Thai texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
 | `public/icon.svg` | The site's icon. `favicon.ico` (16 and 32 px) and `apple-touch-icon.png` (180 px, square corners) are made from it: change all three together. |
 | `public/_headers` | Security headers |
@@ -403,11 +403,15 @@ The parts call each other, for example the list opens a person. So code that run
 
 A text that differs in each country goes in `public/config.js`, in both languages: see [above](#the-country-and-the-time). For all others:
 
-1. Write the Thai in the page or script.
-2. Add the English to `public/en.js`, with the Thai as the key. Delete keys that are no longer used.
+1. Write the English in the page or script.
+2. Add the Thai to `public/lang/th.js`, with the English as the key. Delete keys that are no longer used. When you change the English, change the key too.
 3. Update `TRANSLATIONS.md`, the table in which the texts are reviewed.
 
-`npm test` fails when a text has no English, or when a key is not used. The last page of the form always shows both languages, and the poster with the QR code every line of `POSTER`.
+Where one English text needs two in Thai, end the key with `#` and a word, such as `Date of birth#document`. In HTML the key then goes in `data-key`.
+
+Apps show the `<title>` of a page for a link, without running the page, so it is as the file has it. It is in English, except on the form, whose link goes to competitors: `<title data-key="First-timer identity check">` holds the Thai. To change the language of a title, write the text of that language there, exactly as in its file, and the English in `data-key`. An English title needs no `data-key`.
+
+`npm test` fails when a text has no Thai, or when a key is not used. Only those who read Thai load `th.js`. `theme.js` chooses the language and hides the page until it is translated; when `th.js` cannot be loaded, the page is in English. The last page of the form always shows both languages, and the poster with the QR code every line of `POSTER`.
 
 ### The guide on the site
 
@@ -428,7 +432,7 @@ Whoever stores something new about a person has to change all of these together:
 
 1. `src/cleanup.js`, so that it is deleted on time
 2. `test/deletion.test.js`
-3. `public/privacy.html`, its English, and its texts in `public/config.js`
+3. `public/privacy.html`, its Thai in `public/lang/th.js`, and its texts in `public/config.js`
 4. The table in [operations](operations.md#what-is-stored-and-for-how-long)
 5. What is deleted, and when, in `public/guide.html`
 6. `deleteAsked` in `src/cleanup.js`, so that it goes when a delegate deletes the person's data

@@ -5,10 +5,10 @@ import { TIME_ZONE } from "./config.js";
 import { $, api } from "./dom.js";
 import { dateFormat, put, say } from "./lang.js";
 
-/** @type {Record<Status, string>} */
-export const STATUS = { wait: "รอตรวจ", bad: "ต้องแก้ข้อมูล", nodoc: "รอเอกสาร", unsent: "ยังไม่ส่ง", ok: "ตรวจแล้ว" };
-/** @type {Record<string, string>} */
-export const DETAILS = { name: "ชื่อ", country: "สัญชาติ", birthdate: "วันเกิด", other: "อื่น ๆ" };
+/** @type {Record<Status, TextKey>} */
+export const STATUS = { wait: "To check", bad: "Needs a fix", nodoc: "Awaiting ID", unsent: "Not sent", ok: "Checked" };
+/** @type {Record<string, TextKey>} */
+export const DETAILS = { name: "Name", country: "Nationality", birthdate: "Date of birth", other: "Other" };
 
 // Only in the page's memory.
 /** @type {State} */
@@ -18,7 +18,7 @@ const clock = dateFormat({ hour: "2-digit", minute: "2-digit", timeZone: TIME_ZO
 const dayMonth = dateFormat({ day: "numeric", month: "short", timeZone: TIME_ZONE });
 /** @param {Time} time */
 export const when = (time) => (dayMonth(time) === dayMonth(Date.now()) ? "" : dayMonth(time) + " ") + clock(time);
-/** @param {string} key */
+/** @param {TextKey | ""} key */
 export const problem = (key) => say("problem", key);
 /** @param {string} url @param {object} body */
 export const post = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

@@ -22,10 +22,10 @@ export function openErase(p) {
   /** @param {Live} label @param {string | Live | false} small @param {(on: boolean) => void} onchange */
   const row = (label, small, onchange) => h("label.check", h("input", { type: "checkbox", onchange: (e) => onchange(e.target.checked) }), h("span", label, small && h("span.small", small)));
   $("erase-forms").replaceChildren(...[
-    ...p.sent.map((s) => row(() => t("ฟอร์มที่ส่ง {when}", { when: when(s.at) }), [s.email, s.phone, typedName(p, s)].filter(Boolean).join(" · "),
+    ...p.sent.map((s) => row(() => t("Form sent {when}", { when: when(s.at) }), [s.email, s.phone, typedName(p, s)].filter(Boolean).join(" · "),
       (on) => erasing.forms[on ? "add" : "delete"](s.id))),
     // Without a place on WCA's list, the result always goes with the form.
-    p.key[0] === "u" && p.check && row(T("ลบผลตรวจด้วย"), state.comp.end >= today() && T("ต้องตรวจคนนี้ใหม่"), (on) => { erasing.check = on; }),
+    p.key[0] === "u" && p.check && row(T("Delete the result too"), state.comp.end >= today() && T("This person must be checked again"), (on) => { erasing.check = on; }),
   ].filter(Boolean));
   $("erase-emails").hidden = new Set(p.sent.map((s) => s.email.toLowerCase())).size < 2;
   $("erase-known").checked = false;
@@ -37,7 +37,7 @@ export function openErase(p) {
 /** @param {"ask" | "sure"} view */
 function eraseView(view) {
   for (const v of ["ask", "sure"]) $(`erase-${v}`).hidden = v !== view;
-  put($("erase-title"), view === "ask" ? T("ลบข้อมูลของ {name}", { name: erasing.p.name }) : T("ยืนยันการลบ"));
+  put($("erase-title"), view === "ask" ? T("Delete the data of {name}", { name: erasing.p.name }) : T("Confirm"));
   say("erase-error", "");
 }
 export function eraseBack() {
@@ -46,7 +46,7 @@ export function eraseBack() {
   $("erase-title").focus();
   sync();
 }
-/** @param {string} key */
+/** @param {TextKey} key */
 function eraseFailed(key) {
   say("erase-error", key);
   $("erase").scrollTop = 0;
@@ -54,13 +54,13 @@ function eraseFailed(key) {
 $("erase-ask").onsubmit = (e) => {
   e.preventDefault();
   const { p, forms, check } = erasing;
-  if (!forms.size && !check) return eraseFailed("เลือกสิ่งที่จะลบอย่างน้อย 1 ข้อ");
-  if (!$("erase-known").checked) return eraseFailed("ยืนยันตัวผู้ขอก่อน แล้วติ๊กข้อสุดท้าย");
+  if (!forms.size && !check) return eraseFailed("Choose at least one thing to delete");
+  if (!$("erase-known").checked) return eraseFailed("Confirm who asked first, then tick the last box");
   const result = p.check && (check || p.key[0] === "s");
-  put($("erase-goes"), T(result ? "จะลบรูปและฟอร์ม {n} ใบ วันเกิด หมายเหตุ และผลตรวจ" : "จะลบรูปและฟอร์ม {n} ใบ วันเกิด และหมายเหตุ", { n: forms.size }));
+  put($("erase-goes"), T(result ? "This deletes photos and forms ({n}), the birth date, remarks and the result" : "This deletes photos and forms ({n}), the birth date and remarks", { n: forms.size }));
   $("erase-stays").hidden = result || !p.check;
   $("erase-early").hidden = state.comp.end < today();
-  put($("erase-type"), T("พิมพ์ {name} เพื่อยืนยัน", { name: bare(p.name) }));
+  put($("erase-type"), T("Type {name} to confirm", { name: bare(p.name) }));
   $("erase-name").value = "";
   $("erase-go").disabled = true;
   eraseView("sure");
@@ -83,11 +83,11 @@ $("erase-sure").onsubmit = async (e) => {
     if (phone.matches) toList();
     await refresh();
     if ($("app").hidden) return; // signed out meanwhile
-    showSaved(T("ซ่อนข้อมูลของ {name} แล้ว จะลบถาวร {when}", { name: p.name, when: () => when(deleteAt) }), () => keep($("undo"), id));
+    showSaved(T("The data of {name} is hidden. It is deleted for good {when}.", { name: p.name, when: () => when(deleteAt) }), () => keep($("undo"), id));
   } catch (e) {
     if (e.status === 401) return failed(e);
     $("erase-go").disabled = !nameTyped();
-    eraseFailed(/** @type {Record<string, string>} */ ({ delegates_only: "ลบได้เฉพาะ Delegate ของงานนี้", wca_down: "ติดต่อ WCA ไม่ได้ จึงยังลบไม่ได้ ลองอีกครั้ง", changed: "ข้อมูลของคนนี้เปลี่ยนไปแล้ว ปิดหน้านี้แล้วเปิดใหม่" })[e.code] ?? "บันทึกไม่สำเร็จ ลองอีกครั้ง");
+    eraseFailed(/** @type {Record<string, TextKey>} */ ({ delegates_only: "Only a delegate of this competition can delete", wca_down: "WCA cannot be reached, so nothing was deleted. Try again.", changed: "This person’s data has changed. Close this window and open it again." })[e.code] ?? "Not saved. Try again.");
   }
 };
 for (const b of $("erase").querySelectorAll(".plain")) b.onclick = () => $("erase").close();
@@ -112,7 +112,7 @@ export async function keep(button, id) {
     $("saved").hidden = true;
   } catch (e) {
     if (e.status === 401) return failed(e);
-    say("held-error", e.code === "too_late" ? "รายการนี้ลบถาวรหรือถูกยกเลิกไปแล้ว" : "ยกเลิกการลบไม่สำเร็จ ลองอีกครั้ง");
+    say("held-error", e.code === "too_late" ? "This was already deleted for good, or cancelled." : "Could not cancel the deletion. Try again.");
   } finally {
     button.disabled = false;
   }

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ตรวจเอกสารผู้แข่งใหม่</title>
+<title>First-timer ID check</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,31 +19,31 @@
 <body>
 
 <main id="login" hidden>
-  <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
-  <h1>ตรวจเอกสารผู้แข่งใหม่</h1>
-  <p>สำหรับ Delegate ผู้จัดงาน และผู้ช่วยตรวจ คุณจะเห็นเฉพาะงานที่คุณดูแลหรือได้รับมอบหมาย</p>
+  <div class="tools"><button type="button" class="theme" aria-label="Dark mode"></button><div class="lang"></div></div>
+  <h1>First-timer ID check</h1>
+  <p>For delegates, organizers and helpers. You see only the competitions that you manage or help at.</p>
   <p id="login-error" class="error" role="alert" hidden></p>
-  <a id="login-link" class="btn" href="/auth/login">เข้าสู่ระบบด้วย WCA</a>
-  <p class="or">หรือ</p>
+  <a id="login-link" class="btn" href="/auth/login">Sign in with WCA</a>
+  <p class="or">or</p>
   <form id="code-form">
-    <label for="code">รหัสผู้ช่วยตรวจ</label>
+    <label for="code">Helper code</label>
     <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX">
-    <button id="code-go" class="btn dark">เข้าตรวจเอกสาร</button>
-    <p class="note">รหัสใช้ได้ครั้งเดียว เครื่องนี้จะเข้าได้จนถึงสิ้นวันถัดจากวันแข่งวันสุดท้าย ใช้เบราว์เซอร์ที่จะใช้จริงในวันงาน</p>
+    <button id="code-go" class="btn dark">Start checking</button>
+    <p class="note">The code works once. This device then stays signed in until the end of the day after the competition. Use the browser that you will use at the venue.</p>
   </form>
-  <button type="button" class="guide-link">อ่านวิธีตรวจก่อนเข้าสู่ระบบ</button>
+  <button type="button" class="guide-link">Read how to check before you sign in</button>
 </main>
 
 <div id="app" hidden>
   <header>
-    <b class="site">ตรวจเอกสารผู้แข่งใหม่</b>
-    <div class="tools"><button type="button" class="theme" aria-label="โหมดมืด"></button><div class="lang"></div></div>
+    <b class="site">First-timer ID check</b>
+    <div class="tools"><button type="button" class="theme" aria-label="Dark mode"></button><div class="lang"></div></div>
     <button id="account" type="button" popovertarget="account-menu"><span id="me"></span></button>
     <div id="account-menu" popover>
-      <p class="small">เข้าสู่ระบบในชื่อ</p>
+      <p class="small">Signed in as</p>
       <p id="menu-name"></p>
-      <button id="menu-guide" type="button">วิธีตรวจเอกสาร</button>
-      <button id="logout" type="button">ออกจากระบบ</button>
+      <button id="menu-guide" type="button">How to check documents</button>
+      <button id="logout" type="button">Sign out</button>
     </div>
   </header>
   <p id="problem" class="error" role="alert" hidden></p>
@@ -52,105 +52,105 @@
     <main>
       <div class="job">
         <p id="job-name"></p>
-        <label id="switch" hidden><span>เปลี่ยนงาน</span><select id="comp"></select></label>
+        <label id="switch" hidden><span>Change</span><select id="comp"></select></label>
         <div class="actions">
-          <button id="qr-open" type="button">QR ของงานนี้</button>
-          <button id="helpers-open" type="button" hidden>ผู้ช่วยตรวจ</button>
-          <button id="export" type="button" hidden>ดาวน์โหลด Excel</button>
+          <button id="qr-open" type="button">Competition QR</button>
+          <button id="helpers-open" type="button" hidden>Helpers</button>
+          <button id="export" type="button" hidden>Download Excel</button>
         </div>
       </div>
       <h1 id="left" tabindex="-1"></h1>
       <p id="facts" class="small"></p>
       <section id="held" aria-labelledby="held-title" hidden>
         <h2 id="held-title"></h2>
-        <p class="small">รูปและข้อมูลที่ส่งมาถูกซ่อนจากทุกคนแล้ว ยกเลิกได้ก่อนเวลาที่บอกไว้</p>
+        <p class="small">Photos and details are hidden from everyone. You can cancel before the time shown.</p>
         <ul id="held-list"></ul>
         <p id="held-error" class="error" role="alert" hidden></p>
       </section>
-      <div id="tabs" role="group" aria-label="กรองตามสถานะ"></div>
-      <input id="q" type="search" autocomplete="off" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ">
+      <div id="tabs" role="group" aria-label="Filter by status"></div>
+      <input id="q" type="search" autocomplete="off" placeholder="Search by name" aria-label="Search by name">
       <table>
-        <thead><tr><th scope="col">ชื่อที่สมัครใน WCA</th><th scope="col">ส่งเมื่อ</th><th scope="col">สถานะ</th></tr></thead>
+        <thead><tr><th scope="col">Name registered with WCA</th><th scope="col">Sent</th><th scope="col">Status</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <p id="none" hidden></p>
       <p id="gone" class="small"></p>
     </main>
-    <aside id="panel" aria-label="รายละเอียดผู้แข่ง" hidden></aside>
+    <aside id="panel" aria-label="Competitor details" hidden></aside>
   </div>
 </div>
 
-<div id="toast" role="status"><div id="saved" hidden><span id="saved-text"></span><button id="undo" type="button">เลิกทำ</button></div></div>
+<div id="toast" role="status"><div id="saved" hidden><span id="saved-text"></span><button id="undo" type="button">Undo</button></div></div>
 
-<dialog id="guide" aria-label="วิธีตรวจเอกสาร">
-  <div class="backbar"><button id="guide-back" type="button"><span aria-hidden="true">‹</span><span>กลับไปหน้าตรวจ</span></button></div>
+<dialog id="guide" aria-label="How to check documents">
+  <div class="backbar"><button id="guide-back" type="button"><span aria-hidden="true">‹</span><span>Back to checking</span></button></div>
   <p id="guide-error" class="error" role="alert" hidden></p>
 </dialog>
 
 <dialog id="qr" aria-labelledby="qr-name">
   <div id="poster" data-both></div>
-  <img id="qr-img" alt="QR ไปยังฟอร์มของงานนี้">
+  <img id="qr-img" alt="QR code to this competition's form">
   <h2 id="qr-name"></h2>
   <p id="qr-link" class="small"></p>
-  <div class="qr-buttons"><button id="qr-print" type="button" class="btn">พิมพ์</button><button id="qr-close" type="button" class="btn plain">ปิด</button></div>
+  <div class="qr-buttons"><button id="qr-print" type="button" class="btn">Print</button><button id="qr-close" type="button" class="btn plain">Close</button></div>
 </dialog>
 
 <dialog id="erase" aria-labelledby="erase-title">
   <h2 id="erase-title" tabindex="-1"></h2>
   <p id="erase-error" class="error" role="alert" hidden></p>
   <form id="erase-ask">
-    <p id="erase-emails" hidden>ฟอร์มเหล่านี้ใช้อีเมลต่างกัน เลือกเฉพาะใบของคนที่ขอ</p>
-    <div id="erase-forms" class="details" role="group" aria-label="เลือกฟอร์มที่จะลบ"></div>
-    <label class="check"><input id="erase-known" type="checkbox"><span>ผู้ขอใช้อีเมลเดียวกับในฟอร์ม หรือฉันยืนยันตัวผู้ขอแล้ว</span></label>
-    <button class="btn">ต่อไป</button>
-    <button type="button" class="btn plain">ยกเลิก</button>
+    <p id="erase-emails" hidden>These forms have different emails. Choose only those of the person who asked.</p>
+    <div id="erase-forms" class="details" role="group" aria-label="Choose the forms to delete"></div>
+    <label class="check"><input id="erase-known" type="checkbox"><span>The request came from the email in the form, or I have confirmed who asked</span></label>
+    <button class="btn">Next</button>
+    <button type="button" class="btn plain">Cancel</button>
   </form>
   <form id="erase-sure" hidden>
-    <div class="error"><p id="erase-goes"></p><p id="erase-stays" hidden>เก็บไว้: ผลตรวจ</p></div>
-    <p id="erase-early" hidden>งานนี้ยังไม่จบ ผู้แข่งอาจต้องแสดงเอกสารตัวจริงอีกครั้ง</p>
+    <div class="error"><p id="erase-goes"></p><p id="erase-stays" hidden>Kept: the result</p></div>
+    <p id="erase-early" hidden>The competition is not over. The competitor may have to show the original document again.</p>
     <label for="erase-name" id="erase-type"></label>
     <input id="erase-name" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <p class="small">ระบบซ่อนข้อมูลทันที และรออย่างน้อย 24 ชั่วโมงก่อนลบถาวร</p>
-    <button id="erase-go" class="btn danger" disabled>ลบข้อมูล</button>
-    <button type="button" class="btn plain">ยกเลิก</button>
+    <p class="small">The data is hidden at once, and deleted for good after at least 24 hours.</p>
+    <button id="erase-go" class="btn danger" disabled>Delete</button>
+    <button type="button" class="btn plain">Cancel</button>
   </form>
 </dialog>
 
 <dialog id="helpers" aria-labelledby="helpers-title">
-  <div id="add-bar" class="backbar" hidden><button id="add-back" type="button"><span aria-hidden="true">‹</span><span>กลับไปที่ผู้ช่วยตรวจ</span></button></div>
+  <div id="add-bar" class="backbar" hidden><button id="add-back" type="button"><span aria-hidden="true">‹</span><span>Back to the helpers</span></button></div>
   <h2 id="helpers-title" tabindex="-1"></h2>
   <p id="helper-error" class="error" role="alert" hidden></p>
   <section id="helpers-main">
     <p id="helpers-about"></p>
     <ul id="helpers-list"></ul>
-    <button id="helper-new" type="button" class="btn">เพิ่มผู้ช่วย</button>
-    <button id="helpers-close" type="button" class="btn plain">ปิด</button>
+    <button id="helper-new" type="button" class="btn">Add a helper</button>
+    <button id="helpers-close" type="button" class="btn plain">Close</button>
   </section>
   <section id="helpers-add" hidden>
-    <div class="kinds" role="group" aria-label="ผู้ช่วยมีบัญชี WCA ไหม">
-      <button id="kind-wca" type="button">มีบัญชี WCA</button>
-      <button id="kind-code" type="button">ไม่มีบัญชี</button>
+    <div class="kinds" role="group" aria-label="Does the helper have a WCA account?">
+      <button id="kind-wca" type="button">Has a WCA account</button>
+      <button id="kind-code" type="button">No account</button>
     </div>
     <div id="add-wca">
-      <label for="helper-q">ค้นหาบัญชี WCA</label>
-      <input id="helper-q" type="search" autocomplete="off" placeholder="WCA ID หรือชื่อภาษาอังกฤษ">
+      <label for="helper-q">Search WCA accounts</label>
+      <input id="helper-q" type="search" autocomplete="off" placeholder="WCA ID or name in English">
       <ul id="helper-results" aria-live="polite"></ul>
     </div>
     <form id="add-code">
-      <label for="helper-name">ชื่อจริงของผู้ช่วย</label>
+      <label for="helper-name">The helper's real name</label>
       <input id="helper-name" type="text" autocomplete="off" maxlength="80">
-      <p class="small">ชื่อนี้จะแสดงในผลตรวจทุกรายการ</p>
-      <button id="helper-make" class="btn">สร้างรหัส</button>
-      <p class="note">ผู้ช่วยจะเห็นรูปเอกสารและวันเกิดของผู้แข่ง ให้รหัสเฉพาะคนที่คุณรู้จัก</p>
+      <p class="small">This name is shown with every check they make.</p>
+      <button id="helper-make" class="btn">Make a code</button>
+      <p class="note">The helper will see competitors' ID photos and birth dates. Give a code only to someone you know.</p>
     </form>
   </section>
   <section id="helpers-code" hidden>
-    <img id="code-qr" alt="QR ให้ผู้ช่วยสแกนเพื่อเข้าสู่ระบบ">
+    <img id="code-qr" alt="QR code for the helper to scan and sign in">
     <p id="code-text"></p>
-    <p class="small">ใช้ได้ครั้งเดียว ภายใน 24 ชั่วโมง</p>
-    <button id="code-copy" type="button" class="btn">คัดลอกลิงก์</button>
-    <p class="note">ปิดหน้านี้แล้วจะดูรหัสเดิมไม่ได้ แต่สร้างใหม่ได้</p>
-    <button id="code-done" type="button" class="btn plain">เสร็จแล้ว</button>
+    <p class="small">Works once, within 24 hours</p>
+    <button id="code-copy" type="button" class="btn">Copy the link</button>
+    <p class="note">You cannot see this code again after closing, but you can make a new one.</p>
+    <button id="code-done" type="button" class="btn plain">Done</button>
   </section>
 </dialog>
 </body>

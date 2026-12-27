@@ -69,4 +69,9 @@ export const TEXTS = {
     th: "ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่",
     en: "Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that.",
   },
+  // The second line on the last page of the form, in the language that was not chosen.
+  showOriginal: {
+    th: "กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง",
+    en: "Please show your ID to a staff member before you compete.",
+  },
 };

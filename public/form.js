@@ -20,13 +20,13 @@ let step = "";
 const show = (id) => {
   step = id;
   for (const el of document.querySelectorAll(".step")) el.hidden = el.id !== id;
-  const back = { step2: "กลับไปเลือกชื่อ", step3: "กลับไปถ่ายรูป" }[id];
+  const back = /** @type {Record<string, TextKey>} */ ({ step2: "Back to the names", step3: "Back to the photo" })[id];
   $("change").hidden = !!back;
   $("prev").hidden = !back;
   put($("prev-to"), back && T(back));
   const n = { step1: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
-  put($("step-no"), n && id !== "done" ? T("ขั้นที่ {n} จาก 3", { n }) : null);
+  put($("step-no"), n && id !== "done" ? T("Step {n} of 3", { n }) : null);
   scrollTo(0, 0);
   [...$(id).querySelectorAll("h1")].find((el) => !el.closest("[hidden]")).focus(); // the second step has two. Safari may not have drawn it yet.
   if (id === "step1") $("pick")?.scrollIntoView({ block: "center" }); // back from the photo
@@ -83,7 +83,7 @@ function restore(saved) {
   for (const id of FIELDS) $(id).value = saved.typed[id];
   keep();
   const name = $("docName").value.trim();
-  put($("kept"), name ? T("เก็บข้อมูลของ {name} ไว้ให้แล้ว เหลือแค่ถ่ายรูป", { name }) : T("เก็บข้อมูลที่กรอกไว้ให้แล้ว เหลือแค่ถ่ายรูป"));
+  put($("kept"), name ? T("We kept the details of {name}. You only need to take the photo.", { name }) : T("We kept what you typed. You only need to take the photo."));
   $("kept").hidden = false;
 }
 $("step3").addEventListener("input", keep);
@@ -98,13 +98,13 @@ async function home() {
     /** @param {WcaCompetition} c */
     const facts = (c) => h("span.small", () => `${dates(c.start_date, c.end_date)} · ${c.city}`);
     $("comps").replaceChildren(
-      ...now.map((c) => h("a.today", { href: `/?c=${c.id}` }, h("span.tag", T("แข่งวันนี้")), h("b", c.name), facts(c), h("span.go", T("ยืนยันตัวตนงานนี้")))),
-      ...(later.length ? [h("h2", T("งานที่กำลังจะมาถึง"))] : []),
+      ...now.map((c) => h("a.today", { href: `/?c=${c.id}` }, h("span.tag", T("Today")), h("b", c.name), facts(c), h("span.go", T("Verify for this competition")))),
+      ...(later.length ? [h("h2", T("Upcoming competitions"))] : []),
       ...later.map((c) => h("a", { href: `/?c=${c.id}` }, h("b", c.name), facts(c))),
-      ...(list.length ? [] : [h("p", T("ตอนนี้ยังไม่มีงานที่เปิดรับข้อมูล"))]),
+      ...(list.length ? [] : [h("p", T("No competition is open for this form right now"))]),
     );
   } catch {
-    $("comps").replaceChildren(h("p", T("โหลดรายการงานจาก WCA ไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง")));
+    $("comps").replaceChildren(h("p", T("Could not load the competitions from WCA. Try reloading this page.")));
   }
 }
 
@@ -122,16 +122,16 @@ async function start() {
   $("wca-page").href = `https://www.worldcubeassociation.org/competitions/${comp.id}`;
   $("comp").textContent = $("done-comp").textContent = comp.name;
   $("later").hidden = !comp.end_date;
-  if (comp.end_date) put($("later-until"), T("แจ้งเจ้าหน้าที่ที่หน้างานก่อนลงแข่ง แล้วกลับมาส่งในหน้านี้ภายในวันที่ {date}", { date: () => dates(dayAfter(comp.end_date)) }));
+  if (comp.end_date) put($("later-until"), T("Tell a staff member at the venue before you compete, then come back and send it here by {date}.", { date: () => dates(dayAfter(comp.end_date)) }));
   if (comp.start_date) put($("when"), () => dates(comp.start_date, comp.end_date));
-  put(document.querySelector("title"), T("ยืนยันตัวตน – {name}", { name: comp.name }));
+  put(document.querySelector("title"), T("Identity check – {name}", { name: comp.name }));
   if (comp.cancelled_at || (comp.end_date && today() > dayAfter(comp.end_date))) return show("closed");
   show("step1");
-  $("people").append(h("p.small", T("กำลังโหลดรายชื่อ…")));
+  $("people").append(h("p.small", T("Loading names…")));
   try {
     people = newcomers(await api(`/api/competitions/${compId}/wcif`));
   } catch {
-    say("people-note", "โหลดรายชื่อจาก WCA ไม่ได้ กด “ไม่พบชื่อของฉัน” เพื่อกรอกชื่อเองได้เลย");
+    say("people-note", "Could not load the names from WCA. Press “My name is not listed” to type it yourself.");
   }
   list();
   restore(kept());
@@ -143,7 +143,7 @@ function list() {
   if (person && people.length && !found.includes(/** @type {WcaPerson} */ (person))) person = undefined;
   $("people").replaceChildren(
     ...found.map((p) => h("div.person", h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name))),
-    ...(people.length && !found.length ? [h("p", T("ไม่มีชื่อที่ตรงกับคำค้น"))] : []),
+    ...(people.length && !found.length ? [h("p", T("No name matches your search"))] : []),
   );
   // In a short list the button below the names is close enough.
   $("manual-top").hidden = found.length <= 5;
@@ -152,7 +152,7 @@ function list() {
 /** @param {any} row */
 function confirmUnder(row) {
   $("pick")?.remove();
-  row?.after(h("button.btn", { id: "pick" }, T("ใช่ ฉันเอง")));
+  row?.after(h("button.btn", { id: "pick" }, T("Yes, that's me")));
 }
 /** @param {WcaPerson} p @param {any} row */
 function choose(p, row) {
@@ -228,7 +228,7 @@ for (const id of ["camera", "library", "camera-again", "library-again"]) {
       setPhoto(await shrink(file));
       $("look").querySelector("h1").focus();
     } catch {
-      say("photo-error", "เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น");
+      say("photo-error", "Could not open this photo. Take a new one or choose another.");
     }
     scrollTo(0, 0); // the whole photo, or the message
   };
@@ -256,12 +256,12 @@ const valid = (id) => {
 };
 for (const id of ["docName", "email"]) $(id).oninput = () => $(id).getAttribute("aria-invalid") === "true" && valid(id);
 
-/** @type {Record<string, string>} */
+/** @type {Record<string, TextKey>} */
 const problems = {
-  offline: "ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง",
-  too_many: "มีคนส่งพร้อมกันหลายคน รอ 1 นาทีแล้วกดส่งอีกครั้ง",
-  closed: "งานนี้ปิดรับข้อมูลแล้ว กรุณาติดต่อเจ้าหน้าที่",
-  bad_photo: "รูปนี้ใช้ไม่ได้ กด “กลับไปถ่ายรูป” ด้านบนแล้วเลือกรูปใหม่",
+  offline: "Not sent: there is no internet connection. Press Submit again.",
+  too_many: "Many people are sending at once. Wait 1 minute, then press Submit again.",
+  closed: "This form is closed. Please talk to a staff member.",
+  bad_photo: "This photo cannot be used. Press “Back to the photo” at the top and choose another.",
 };
 $("step3").onsubmit = async (e) => {
   e.preventDefault();
@@ -282,22 +282,22 @@ $("step3").onsubmit = async (e) => {
   body.set("photo", photo, "id.jpg");
   say("send-error", "");
   $("send").disabled = true;
-  put($("send"), T("กำลังส่ง…"));
+  put($("send"), T("Sending…"));
   try {
     await api("/api/submissions", { method: "POST", body });
     $("done-name").textContent = $("docName").value.trim();
     show("done");
   } catch (err) {
-    say("send-error", problems[err.code] ?? "ส่งไม่สำเร็จ ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ให้แจ้งเจ้าหน้าที่");
+    say("send-error", problems[err.code] ?? "Not sent. Press Submit again. If it still fails, tell a staff member.");
   } finally {
     $("send").disabled = false;
-    put($("send"), T("ส่งข้อมูล"));
+    put($("send"), T("Submit"));
   }
 };
 
 $("change").onclick = (e) => {
   const unsent = photo && $("done").hidden;
-  if (unsent && !confirm(t("รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม"))) e.preventDefault();
+  if (unsent && !confirm(t("The photo and details you entered will be lost. Go back and choose another competition?"))) e.preventDefault();
   else forget();
 };
 $("again").onclick = () => {

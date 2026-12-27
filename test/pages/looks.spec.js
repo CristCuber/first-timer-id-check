@@ -5,7 +5,8 @@ import { COMP, expect, send, signIn, test } from "./app.js";
 
 test.use({ noFonts: false, viewport: ({ viewport, isMobile }, use) => use(isMobile ? { width: 320, height: 640 } : viewport) });
 
-function problems(lang) {
+async function problems(lang) {
+  const { TEXTS } = await import("/lang/th.js");
   const found = [];
   const name = (el) => `${el.tagName.toLowerCase()}${el.id && "#" + el.id}${el.className && "." + el.className}: ${el.textContent.trim().slice(0, 40)}`;
   const dialog = [...document.querySelectorAll("dialog[open]")].at(-1);
@@ -41,6 +42,7 @@ function problems(lang) {
     const text = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data).join("").trim();
     if (!text) continue;
     if (lang === "en" && /[\u0E00-\u0E7F]/.test(text.replace(/\(ผู้แข่งทดสอบ 1\)/, "")) && !el.closest("[data-both], [data-other]")) found.push(`still Thai: ${name(el)}`);
+    if (lang === "th" && TEXTS[text] && TEXTS[text] !== text) found.push(`still English: ${name(el)}`);
     if (el.matches(":disabled")) continue;
     const style = getComputedStyle(el), size = parseFloat(style.fontSize);
     const [a, b] = [light(style.color), light(behind(el))].sort((x, y) => y - x);

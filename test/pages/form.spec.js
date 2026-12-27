@@ -225,6 +225,49 @@ test("changing the language or the theme loses nothing that was typed", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("the Thai is loaded only by those who read it, and a page works without it", async ({ page }) => {
+  const thai = [];
+  page.on("request", (r) => r.url().endsWith("/lang/th.js") && thai.push(r.url()));
+  await page.addInitScript(() => localStorage.getItem("lang") ?? localStorage.setItem("lang", "en"));
+  await page.goto("/privacy");
+  await expect(heading(page, "Privacy notice")).toBeVisible();
+  expect(thai).toEqual([]);
+
+  // Without a signal the language stays as it is.
+  await page.route("**/lang/th.js", (route) => route.abort());
+  await page.locator(".lang [lang=th]").click();
+  await expect.poll(() => thai.length).toBeGreaterThan(0);
+  await expect(page.locator(".lang [lang=en]")).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => localStorage.getItem("lang"))).toBe("en");
+
+  await page.evaluate(() => localStorage.setItem("lang", "th"));
+  await page.reload();
+  await expect(heading(page, "Privacy notice")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.unroute("**/lang/th.js");
+  await page.reload();
+  await expect(heading(page, "ประกาศความเป็นส่วนตัว")).toBeVisible();
+});
+
+test("nobody who reads Thai sees the English first", async ({ page }) => {
+  await page.route("**/lang/th.js", async (route) => {
+    await new Promise((done) => setTimeout(done, 700));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    window.seen = new Set();
+    const look = () => {
+      const h1 = document.querySelector("h1");
+      if (h1?.checkVisibility({ visibilityProperty: true })) window.seen.add(h1.textContent);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto("/privacy");
+  await expect(heading(page, "ประกาศความเป็นส่วนตัว")).toBeVisible();
+  expect(await page.evaluate(() => [...window.seen])).toEqual(["ประกาศความเป็นส่วนตัว"]);
+});
+
 // Safari draws nothing before the font's style sheet is there, but runs the
 // script already.
 test("the names appear although the font is slow to load", async ({ page }) => {

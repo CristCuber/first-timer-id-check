@@ -69,35 +69,35 @@ export function drawPanel() {
   const s = p.sent[state.version];
   const differs = s && p.wca && plain(s.docName) !== plain(p.name);
   const typed = s && typedName(p, s);
-  const contact = s && [[T("อีเมล"), s.email], [T("โทรศัพท์"), s.phone]];
+  const contact = s && [[T("Email"), s.email], [T("Phone"), s.phone]];
   redraw($("panel"),
     ...[
-      h("div.backbar", { id: "close" }, h("button", { type: "button", onclick: toList }, h("span", { "aria-hidden": "true" }, "‹"), h("span", T("กลับไปที่รายชื่อ")))),
+      h("div.backbar", { id: "close" }, h("button", { type: "button", onclick: toList }, h("span", { "aria-hidden": "true" }, "‹"), h("span", T("Back to the list")))),
       h("div", h("h2", { tabIndex: -1 }, p.name), h(`span.chip.${p.status}`, T(STATUS[p.status])),
-        p.check && h("span.small", () => " " + t("โดย {name} {when}", { name: p.check.by, when: when(p.check.at) }))),
-      p.check && !!remarks(p.check).length && h("div.remark", h("p.small", T(p.status === "wait" ? "หมายเหตุก่อนส่งเอกสารใหม่" : "หมายเหตุ")),
+        p.check && h("span.small", () => " " + t("by {name}, {when}", { name: p.check.by, when: when(p.check.at) }))),
+      p.check && !!remarks(p.check).length && h("div.remark", h("p.small", T(p.status === "wait" ? "Remark from before the new document" : "Remark")),
         remarks(p.check).map(([detail, text]) => h("p", detail && h("b", detail), detail && text ? ": " : "", text))),
-      p.sent.length > 1 && h("div", h("p", T("ส่งมา {n} ครั้ง ดูให้แน่ใจว่าเป็นคนเดียวกัน", { n: p.sent.length })),
-        h("div.versions", p.sent.map((x, i) => h("button", { type: "button", "aria-pressed": String(i === state.version), onclick: () => { state.version = i; drawPanel(); } }, () => `${i ? t("ครั้งที่ {n}", { n: p.sent.length - i }) : t("ล่าสุด")} · ${when(x.at)}`)))),
-      s && h("a.photo", { href: `/api/staff/photos/${s.id}`, target: "_blank", rel: "noopener" }, h("img", { src: `/api/staff/photos/${s.id}`, alt: T("รูปเอกสาร กดเพื่อดูขนาดเต็ม") })),
-      p.wca && state.draft?.kind !== "bad" && h("div", h("p.small", T("ข้อมูลในระบบ WCA ที่ต้องตรงกับเอกสาร")),
-        facts([[T("ชื่อ"), p.name], [T("สัญชาติ"), () => country(p.wca.countryIso2)], [T("วันเกิด"), p.wca.birthdate ? () => birthday(p.wca.birthdate) : T("ถาม Delegate หรือผู้จัด")]])),
-      typed && h("div", h("p.small", T("ข้อมูลที่ผู้แข่งกรอก")),
-        facts([[T("ชื่อตามเอกสาร"), typed, differs]]),
-        differs && h("p.small", T("ชื่อที่กรอกไม่ตรงกับชื่อใน WCA"))),
-      !p.wca && h("p", T("คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง")),
-      !s && h("p", T("ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย")),
+      p.sent.length > 1 && h("div", h("p", T("Sent {n} times. Make sure that it is the same person.", { n: p.sent.length })),
+        h("div.versions", p.sent.map((x, i) => h("button", { type: "button", "aria-pressed": String(i === state.version), onclick: () => { state.version = i; drawPanel(); } }, () => `${i ? t("No. {n}", { n: p.sent.length - i }) : t("Latest")} · ${when(x.at)}`)))),
+      s && h("a.photo", { href: `/api/staff/photos/${s.id}`, target: "_blank", rel: "noopener" }, h("img", { src: `/api/staff/photos/${s.id}`, alt: T("Photo of the document. Press to see it in full size.") })),
+      p.wca && state.draft?.kind !== "bad" && h("div", h("p.small", T("WCA details that must match the document")),
+        facts([[T("Name"), p.name], [T("Nationality"), () => country(p.wca.countryIso2)], [T("Date of birth"), p.wca.birthdate ? () => birthday(p.wca.birthdate) : T("Ask a delegate or organizer")]])),
+      typed && h("div", h("p.small", T("What the competitor entered")),
+        facts([[T("Name on the document"), typed, differs]]),
+        differs && h("p.small", T("The name entered is not the same as the one on WCA"))),
+      !p.wca && h("p", T("This person is not on WCA's list of first-timers. Check their details on the WCA website.")),
+      !s && h("p", T("Nothing sent yet. Let them scan the competition QR, or check their ID in person.")),
       ...(state.draft ? [draftForm(p)] : [
-        fix && h("p", T("แก้ข้อมูลในเว็บ WCA ก่อน แล้วกดปุ่มนี้")),
-        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T(fix ? "แก้ใน WCA แล้ว" : "เห็นตัวจริงแล้ว ข้อมูลตรงกัน")),
-        p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => startDraft("bad") }, T("ไม่ตรง ต้องแก้ข้อมูล")),
-        p.status === "unsent" && h("button.btn.plain", { type: "button", onclick: () => startDraft("nodoc") }, T("ไม่มีเอกสารมา")),
-        p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(/** @type {Draft["kind"]} */ (p.status), p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
-        p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("ยกเลิกผลตรวจ")),
+        fix && h("p", T("Correct the details on the WCA website first, then press this.")),
+        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T(fix ? "Corrected on WCA" : "Seen in person, details match")),
+        p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => startDraft("bad") }, T("Does not match, needs a fix")),
+        p.status === "unsent" && h("button.btn.plain", { type: "button", onclick: () => startDraft("nodoc") }, T("No document with them")),
+        p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(/** @type {Draft["kind"]} */ (p.status), p.check) }, T(remarks(p.check).length ? "Edit the remark" : "Add a remark")),
+        p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("Undo the check")),
       ]),
-      contact?.some((r) => r[1]) && h("div", h("p.small", T("ติดต่อผู้แข่ง")), facts(contact)),
-      h("button.guide-link", { type: "button", onclick: () => openGuide("checker") }, T("วิธีตรวจเอกสาร")),
-      state.data.delegate && (s || p.check) && h("button.guide-link.erase-open", { type: "button", onclick: () => openErase(p) }, T("ลบข้อมูลของคนนี้")),
+      contact?.some((r) => r[1]) && h("div", h("p.small", T("Contact the competitor")), facts(contact)),
+      h("button.guide-link", { type: "button", onclick: () => openGuide("checker") }, T("How to check documents")),
+      state.data.delegate && (s || p.check) && h("button.guide-link.erase-open", { type: "button", onclick: () => openErase(p) }, T("Delete this person’s data")),
     ].filter(Boolean),
   );
   if (state.draft) state.draft.sent = p.sent.length;
@@ -123,7 +123,7 @@ function cancelDraft() {
 function saveDraft(p) {
   const { kind, reasons, remark } = state.draft;
   const none = kind === "bad" && !reasons.size;
-  say("draft-error", none && "เลือกอย่างน้อย 1 ข้อ");
+  say("draft-error", none && "Choose at least one");
   const empty = kind === "bad" && reasons.has("other") && !remark.other?.trim();
   if (empty) {
     otherWrong(true);
@@ -132,25 +132,25 @@ function saveDraft(p) {
   if (!none) mark(p, kind === "ok" ? "ok" : "bad", kind === "nodoc" ? ["nodoc"] : [...reasons], remark);
 }
 
-const optional = () => h("span.small", T("(ไม่บังคับ)"));
+const optional = () => h("span.small", T("(optional)"));
 /** @param {keyof Remark} key */
 const field = (key) => ({ id: `draft-${key}`, maxLength: 200, value: state.draft.remark[key] ?? "", oninput: (/** @type {any} */ e) => { state.draft.remark[key] = e.target.value; } });
 /** @param {Person} p */
 function draftForm(p) {
   const { kind } = state.draft;
   return h("form.draft", { onsubmit: (e) => { e.preventDefault(); saveDraft(p); } },
-    h("h3", { id: "draft-title", tabIndex: -1 }, T({ bad: "เลือกข้อมูลที่ไม่ตรงกับเอกสาร", nodoc: "ไม่มีเอกสารมา", ok: "หมายเหตุ" }[kind])),
+    h("h3", { id: "draft-title", tabIndex: -1 }, T(/** @type {Record<string, TextKey>} */ ({ bad: "Tick what does not match the document", nodoc: "No document with them", ok: "Remark" })[kind])),
     kind === "bad" && h("div.details", { role: "group", "aria-labelledby": "draft-title" }, /** @type {Detail[]} */ (Object.keys(DETAILS)).map((k) => detailRow(p, k))),
     kind === "nodoc" && h("div",
-      h("p", T("1. ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับข้อมูลด้านบน")),
-      h("p", today() > dayAfter(state.comp.end) ? T("2. แจ้งให้ส่งเอกสารให้ Delegate ทางอีเมล เพราะฟอร์มปิดแล้ว") : T("2. แจ้งให้ส่งเอกสารในเว็บภายในวันที่ {date}", { date: () => dates(dayAfter(state.comp.end)) }))),
-    kind !== "bad" && h("label", T("หมายเหตุ"), " ", optional(),
-      h("textarea", { ...field("note"), placeholder: T(kind === "nodoc" ? "เช่น ลืมบัตรไว้ที่บ้าน" : "เช่น ใช้สูติบัตร ผู้ปกครองยืนยันตัวสะกดแล้ว") })),
-    h("p.small", T("อย่าใส่เลขบัตรหรือเบอร์โทร ผู้แข่งขอดูข้อความนี้ได้")),
+      h("p", T("1. Have the competitor say their name and birth date, and compare them with the details above.")),
+      h("p", today() > dayAfter(state.comp.end) ? T("2. Tell them to email the document to the delegate, because the form is closed.") : T("2. Tell them to send the document on this site by {date}.", { date: () => dates(dayAfter(state.comp.end)) }))),
+    kind !== "bad" && h("label", T("Remark"), " ", optional(),
+      h("textarea", { ...field("note"), placeholder: T(kind === "nodoc" ? "For example: left the card at home" : "For example: birth certificate, spelling confirmed by a parent") })),
+    h("p.small", T("No ID or phone numbers. The competitor can ask to see this text.")),
     h("p.error", { id: "draft-error", role: "alert", hidden: true }),
     h("div.two",
-      h("button.btn.plain", { type: "button", onclick: cancelDraft }, T("ยกเลิก")),
-      h("button.btn", T(kind === "nodoc" ? "ยืนยันแล้ว" : "บันทึก"))));
+      h("button.btn.plain", { type: "button", onclick: cancelDraft }, T("Cancel")),
+      h("button.btn", T(kind === "nodoc" ? "Confirmed" : "Save"))));
 }
 /** @param {boolean} wrong */
 function otherWrong(wrong) {
@@ -167,8 +167,8 @@ function detailRow(p, key) {
     input.addEventListener("input", () => otherWrong(false));
   }
   const more = h("div.more", { hidden: !state.draft.reasons.has(key) },
-    h("label", { htmlFor: input.id }, T(key === "other" ? "ต้องแก้อะไร" : "ในเอกสารเป็น"), " ", key !== "other" && optional()), input,
-    key === "other" && h("p.wrong", { id: "other-error", hidden: true }, T("เขียนว่าต้องแก้อะไร")));
+    h("label", { htmlFor: input.id }, T(key === "other" ? "What has to be corrected?" : "The document says"), " ", key !== "other" && optional()), input,
+    key === "other" && h("p.wrong", { id: "other-error", hidden: true }, T("Write what has to be corrected")));
   /** @param {any} e */
   const tick = (e) => {
     state.draft.reasons[e.target.checked ? "add" : "delete"](key);
@@ -199,7 +199,7 @@ const undoCheck = (c, p) => async function undo() {
     await sendCheck(c, p, p.check ?? { status: null });
   } catch (e) {
     if (e.status === 401) return failed(e);
-    showSaved(T("เลิกทำไม่สำเร็จ ลองอีกครั้ง"), undo);
+    showSaved(T("Could not undo. Try again."), undo);
   } finally {
     state.saving = false;
   }
@@ -225,13 +225,13 @@ async function mark(p, status, reasons = [], remark = {}) {
     const now = STATUS[reasons.includes("nodoc") ? "nodoc" : status];
     // After a new document the old result cannot come back: it would count as newer.
     const undo = p.check && p.status === "wait" ? null : undoCheck(state.comp, p);
-    showSaved(T("บันทึกแล้ว: {name} · {status}", { name: p.name, status: T(now) }), undo);
+    showSaved(T("Saved: {name} · {status}", { name: p.name, status: T(now) }), undo);
   } catch (e) {
     state.saving = false;
     if (e.status === 401) return failed(e);
     document.activeElement?.blur();
     drawPanel(); // with what was typed
-    const error = h("p.error", { role: "alert" }, T("บันทึกไม่สำเร็จ ลองกดอีกครั้ง"));
+    const error = h("p.error", { role: "alert" }, T("Not saved. Press the button again."));
     $("panel").append(error); // next to the buttons
     error.scrollIntoView({ block: "nearest" });
   }
