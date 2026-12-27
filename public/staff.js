@@ -1,6 +1,6 @@
 // The staff page: signing in, loading, the back button, the QR code, the Excel
 // file and the guide. The other parts are in staff-*.js.
-import { $, api, followBack, h, newcomers, thaiDay } from "./dom.js";
+import { $, api, followBack, h, newcomers } from "./dom.js";
 import { load, show } from "./guide.js";
 import { T, country, put, say, t } from "./lang.js";
 import { DETAILS, STATUS, post, problem, state } from "./staff-state.js";
@@ -8,6 +8,7 @@ import { eraseBack } from "./staff-erase.js";
 import { drawHelpers, helperBack, shareBirthdates } from "./staff-helpers.js";
 import { build } from "./staff-list.js";
 import { drawPanel, remarkText, remarks, toList, typedName } from "./staff-person.js";
+import { localTime, today } from "./time.js";
 import { xlsx } from "./xlsx.js";
 
 const query = new URLSearchParams(location.search);
@@ -66,7 +67,7 @@ async function start() {
   }
   $("switch").hidden = comps.length < 2;
   $("comp").replaceChildren(...comps.map((c) => h("option", { value: c.id }, c.name)));
-  choose(comps.find((c) => c.id === query.get("c")) ?? comps.find((c) => c.end >= thaiDay()) ?? comps.at(-1));
+  choose(comps.find((c) => c.id === query.get("c")) ?? comps.find((c) => c.end >= today()) ?? comps.at(-1));
   setInterval(() => document.hidden || state.saving || $("app").hidden || refresh(), 20_000);
 }
 
@@ -140,7 +141,7 @@ export async function refresh(all = false) {
 }
 
 /** @param {Time | undefined} t */
-const stamp = (t) => (t ? new Date(t + 7 * 36e5).toISOString().slice(0, 16).replace("T", " ") : "");
+const stamp = (t) => (t ? localTime(t).slice(0, 16) : "");
 $("export").onclick = () => {
   const columns = /** @type {[string, number][]} */ ([["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ข้อมูลที่ไม่ตรง", 22], ["หมายเหตุ", 44], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]]).map(([name, width]) => /** @type {[string, number]} */ ([t(name), width]));
   const rows = state.people.map((p) => [

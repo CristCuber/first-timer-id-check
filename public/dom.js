@@ -83,7 +83,6 @@ export function followBack(depth, back) {
 
 /** @param {Day} d */
 export const dayAfter = (d) => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
-export const thaiDay = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
 
 // People with no WCA ID yet whose registration is accepted.
 /** @param {Wcif} wcif */

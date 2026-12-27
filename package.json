@@ -9,7 +9,7 @@
     "demo": "node test/demo.js",
     "check": "wrangler types types/cloudflare.d.ts --env-file test/test.vars --include-main-module=false --strict-vars=false && tsc -p types/worker.json && tsc -p types/pages.json",
     "test": "npm run check && npm run test:server && npm run test:pages",
-    "test:server": "node --test test/app.test.js test/deletion.test.js",
+    "test:server": "node --test test/app.test.js test/country.test.js test/deletion.test.js",
     "test:pages": "playwright test",
     "deploy": "npm run db:remote && wrangler deploy"
   },

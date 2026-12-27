@@ -1,7 +1,7 @@
 // Codes for helpers who have no WCA account. A code works once and for one
 // day; the device that uses it stays signed in until the competition is over.
 import { renderSVG } from "uqr";
-import { addDays, today } from "./dates.js";
+import { addDays, startOf, today } from "./dates.js";
 import { HttpError, cookie, json } from "./http.js";
 import { SESSION, seal } from "./session.js";
 import { requireManager } from "./staff.js";
@@ -13,7 +13,7 @@ const VALID_MS = 24 * 3600e3;
 // Code helpers have access up to the day after the last day, like the form.
 export const oldestOpenEnd = () => addDays(today(), -1);
 /** @param {Day} endDate */
-const accessEnds = (endDate) => Date.parse(addDays(endDate, 2) + "T00:00:00+07:00");
+const accessEnds = (endDate) => startOf(addDays(endDate, 2));
 
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => LETTERS[b & 31]).join("");
 const newId = () => -1 - crypto.getRandomValues(new Uint8Array(6)).reduce((n, b) => n * 256 + b, 0);

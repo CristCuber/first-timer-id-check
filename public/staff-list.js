@@ -1,10 +1,11 @@
 // The list of first-timers, with its filters and the bars above it.
-import { $, dates, h, thaiDay } from "./dom.js";
+import { $, dates, h } from "./dom.js";
 import { T, put, t } from "./lang.js";
 import { STATUS, redraw, state, when } from "./staff-state.js";
 import { sync } from "./staff.js";
 import { keep } from "./staff-erase.js";
 import { drawPanel, openPerson, whyText } from "./staff-person.js";
+import { today } from "./time.js";
 
 // One entry per newcomer on WCA's list, then those who sent details without
 // being on it.
@@ -73,7 +74,7 @@ export function draw() {
   const [waiting, unsent, ok] = /** @type {Status[]} */ (["wait", "unsent", "ok"]).map(count);
   put($("left"), T(!state.people.length ? "งานนี้ยังไม่มีผู้แข่งใหม่" : waiting ? "รอตรวจ {n} คน" : ok === state.people.length ? "ตรวจครบทุกคนแล้ว" : "ตอนนี้ไม่มีคนรอตรวจ", { n: waiting }));
   const { length: n } = state.people, { deletedOn } = state.data;
-  const gone = deletedOn > thaiDay() ? "รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date}" : "ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date}";
+  const gone = deletedOn > today() ? "รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date}" : "ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date}";
   put($("facts"), n && T("ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน", { unsent, follow: n - waiting - unsent - ok, ok, n }));
   put($("gone"), T(gone, { date: () => dates(deletedOn) }));
   redraw($("tabs"), ...[["all", "ทั้งหมด"], ...Object.entries(STATUS)].map(([k, label]) =>

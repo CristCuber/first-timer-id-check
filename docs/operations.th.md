@@ -11,7 +11,7 @@
 | ที่อยู่ | https://first-timer.thailand-check-in.workers.dev |
 | ทำงานบน | Cloudflare แผนฟรี: Worker `first-timer` ฐานข้อมูล D1 `first-timer` และ R2 bucket `first-timer-photos` |
 | การเข้าสู่ระบบ | OAuth application ในเว็บ WCA |
-| งานประจำคืน | ตี 1 เวลาไทย (`0 18 * * *` ในเวลา UTC) |
+| งานประจำคืน | ตี 1 เวลาไทย (`0 18 * * *` ในเวลา UTC) ถ้าจะเปลี่ยน ต้องแก้ `wrangler.jsonc` และ `public/config.js` พร้อมกัน |
 
 ต้องมีสิทธิ์เข้าบัญชี Cloudflare, WCA application และ repo นี้ ในเครื่องให้รัน `npx wrangler login` 1 ครั้ง
 
@@ -190,13 +190,14 @@ npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions 
 1. `npx wrangler login`
 2. `npx wrangler d1 create first-timer` แล้วนำ `database_id` ที่ได้ไปใส่ใน `wrangler.jsonc`
 3. เปิด R2 ใน Cloudflare dashboard (Storage & databases > R2) แล้วรัน `npx wrangler r2 bucket create first-timer-photos` อย่าเปิดให้เข้าถึงแบบสาธารณะ
-4. `npm run deploy` จะแสดงที่อยู่ของเว็บ
-5. สร้าง application ที่ https://www.worldcubeassociation.org/oauth/applications ใส่ redirect URI เป็น `<ที่อยู่เว็บ>/auth/callback` และ scopes เป็น `public manage_competitions`
-6. ใส่ secret แต่ละคำสั่งจะถามค่า
+4. ถ้าเป็นประเทศอื่น ให้แก้ `public/config.js` และแก้ cron ใน `wrangler.jsonc` ให้เป็นเวลาเดียวกัน ข้อความยังเป็นของไทย ดู[คู่มือผู้พัฒนา](development.th.md#ประเทศและเวลา)
+5. `npm run deploy` จะแสดงที่อยู่ของเว็บ
+6. สร้าง application ที่ https://www.worldcubeassociation.org/oauth/applications ใส่ redirect URI เป็น `<ที่อยู่เว็บ>/auth/callback` และ scopes เป็น `public manage_competitions`
+7. ใส่ secret แต่ละคำสั่งจะถามค่า
    - `npx wrangler secret put WCA_CLIENT_ID`
    - `npx wrangler secret put WCA_CLIENT_SECRET`
    - `npx wrangler secret put SESSION_SECRET` (ข้อความสุ่มยาว ๆ เช่น ผลของ `openssl rand -base64 32`)
-7. [ตั้งค่า Discord](#ตั้งค่า-discord) ถ้าต้องการรับแจ้งเตือน
+8. [ตั้งค่า Discord](#ตั้งค่า-discord) ถ้าต้องการรับแจ้งเตือน
 
 ถ้าที่อยู่เว็บเปลี่ยน ให้แก้ใน `README.md`, `README.th.md` และ `docs/` ด้วย และพิมพ์ QR ใหม่
 

@@ -1,10 +1,11 @@
 // Deleting what one person sent, for delegates. The dialog keeps the person as
 // they were when it opened: the server refuses when a form has changed since.
-import { $, api, h, thaiDay } from "./dom.js";
+import { $, api, h } from "./dom.js";
 import { T, put, say, t } from "./lang.js";
 import { post, showSaved, state, when } from "./staff-state.js";
 import { failed, refresh, sync } from "./staff.js";
 import { phone, plain, toList, typedName } from "./staff-person.js";
+import { today } from "./time.js";
 
 /** @type {Erasing} */
 let erasing;
@@ -24,7 +25,7 @@ export function openErase(p) {
     ...p.sent.map((s) => row(() => t("ฟอร์มที่ส่ง {when}", { when: when(s.at) }), [s.email, s.phone, typedName(p, s)].filter(Boolean).join(" · "),
       (on) => erasing.forms[on ? "add" : "delete"](s.id))),
     // Without a place on WCA's list, the result always goes with the form.
-    p.key[0] === "u" && p.check && row(T("ลบผลตรวจด้วย"), state.comp.end >= thaiDay() && T("ต้องตรวจคนนี้ใหม่"), (on) => { erasing.check = on; }),
+    p.key[0] === "u" && p.check && row(T("ลบผลตรวจด้วย"), state.comp.end >= today() && T("ต้องตรวจคนนี้ใหม่"), (on) => { erasing.check = on; }),
   ].filter(Boolean));
   $("erase-emails").hidden = new Set(p.sent.map((s) => s.email.toLowerCase())).size < 2;
   $("erase-known").checked = false;
@@ -58,7 +59,7 @@ $("erase-ask").onsubmit = (e) => {
   const result = p.check && (check || p.key[0] === "s");
   put($("erase-goes"), T(result ? "จะลบรูปและฟอร์ม {n} ใบ วันเกิด หมายเหตุ และผลตรวจ" : "จะลบรูปและฟอร์ม {n} ใบ วันเกิด และหมายเหตุ", { n: forms.size }));
   $("erase-stays").hidden = result || !p.check;
-  $("erase-early").hidden = state.comp.end < thaiDay();
+  $("erase-early").hidden = state.comp.end < today();
   put($("erase-type"), T("พิมพ์ {name} เพื่อยืนยัน", { name: bare(p.name) }));
   $("erase-name").value = "";
   $("erase-go").disabled = true;

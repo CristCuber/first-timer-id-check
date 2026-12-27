@@ -67,6 +67,8 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/staff-state.js` | What the parts of the staff page share: the state and small helpers |
 | `public/staff-list.js`, `staff-person.js`, `staff-erase.js`, `staff-helpers.js` | Its parts: the list, one person and their result, deleting, the helpers |
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
+| `public/config.js` | The country, its time zone and the hour of the nightly job. The server reads it too. |
+| `public/time.js` | Days and times in that country, for the server and the pages |
 | `public/dom.js`, `public/lang.js`, `public/en.js` | Shared helpers, language switching, the English texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
 | `public/icon.svg` | The site's icon. `favicon.ico` (16 and 32 px) and `apple-touch-icon.png` (180 px, square corners) are made from it: change all three together. |
@@ -216,7 +218,7 @@ A solid line is a foreign key in the database. A dotted one exists only in the c
 
 **What people send**
 - Anyone can pick any name, so sending the form again adds a version and never replaces the first. Staff see all versions.
-- Only competitions in the country set as `COUNTRY` in `wrangler.jsonc` are accepted (`public/form.js` checks it too). Otherwise anyone could fill the free storage with photos for competitions all over the world.
+- Only competitions in the country set as `COUNTRY` in `public/config.js` are accepted. The server and the form both check it. Otherwise anyone could fill the free storage with photos for competitions all over the world.
 - The form closes at the end of the day after the competition.
 
 **Results**
@@ -375,7 +377,7 @@ Rules for every page:
 
 What several parts need to know, such as the competition or the person on the screen, is in the object `state` in `public/staff-state.js`. `types/pages.d.ts` says what each field means. What only one part uses stays in that part.
 
-The parts call each other, for example the list opens a person. So code that runs while a file is loading may only use its own file, `staff-state.js`, `dom.js` and `lang.js`: the other parts may not be ready yet. Inside a function or a button's handler everything can be used. `npm run test:pages` fails if this goes wrong.
+The parts call each other, for example the list opens a person. So code that runs while a file is loading may only use its own file, `staff-state.js`, `dom.js`, `lang.js`, `time.js` and `config.js`: the other parts may not be ready yet. Inside a function or a button's handler everything can be used. `npm run test:pages` fails if this goes wrong.
 
 ### Data that the server and the pages share
 
@@ -385,6 +387,14 @@ The parts call each other, for example the list opens a person. So code that run
 - A new function needs the types of its parameters, or the check fails.
 - It does not know the columns in an SQL text, nor whether WCA still answers like this. The tests and the live site show those.
 - On the pages it does not say whether something can be empty, nor whether an element exists. The tests of the pages do that.
+
+### The country and the time
+
+`public/config.js` has the country, the time zone and the hour of the nightly job. Do not write any of them anywhere else: use `today()` and `localTime()` from `public/time.js`, and `startOf()` from `src/dates.js` on the server.
+
+- The hour of the nightly job is in `wrangler.jsonc` as well, because Cloudflare cannot read it from `config.js`. `npm test` fails when the two differ. The hour is in UTC, so summer time moves the job by an hour on the local clock.
+- A site has one time zone. A country with several would need one for each competition.
+- The texts are still those for Thailand: the privacy notice, the accepted documents, the poster, the alerts in Discord, and 01:00 in the guide.
 
 ### Texts
 
@@ -436,6 +446,7 @@ npx playwright install chromium webkit
 |---|---|---|
 | `npm run check` | `src/`, `public/` | Names of fields and functions, with TypeScript. Takes a few seconds. |
 | `npm run test:server` | `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
+| | `test/country.test.js` | Days in other time zones, and that only `config.js` decides the country |
 | | `test/deletion.test.js` | What is deleted on which day |
 | `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to sending |
 | | `test/pages/staff.spec.js` | The staff page: results, helpers, deleting, the refresh every 20 seconds |

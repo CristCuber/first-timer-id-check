@@ -1,5 +1,7 @@
-import { $, api, dates, dayAfter, followBack, h, newcomers, thaiDay } from "./dom.js";
+import { COUNTRY } from "./config.js";
+import { $, api, dates, dayAfter, followBack, h, newcomers } from "./dom.js";
 import { T, put, say, t } from "./lang.js";
+import { today } from "./time.js";
 
 const compId = new URLSearchParams(location.search).get("c");
 /** @type {FormCompetition} */
@@ -91,7 +93,7 @@ async function home() {
   try {
     /** @type {WcaCompetition[]} */
     const list = await api("/api/competitions"); // only those that are not over
-    const day = thaiDay();
+    const day = today();
     const [now, later] = [list.filter((c) => c.start_date <= day), list.filter((c) => c.start_date > day)];
     /** @param {WcaCompetition} c */
     const facts = (c) => h("span.small", () => `${dates(c.start_date, c.end_date)} · ${c.city}`);
@@ -115,7 +117,7 @@ async function start() {
     // WCA is down: people can still send their details if the server knows the competition.
     comp = { id: compId, name: compId };
   }
-  if (comp.country_iso2 && comp.country_iso2 !== "TH") return home(); // the server refuses these
+  if (comp.country_iso2 && comp.country_iso2 !== COUNTRY) return home(); // the server refuses these
   $("form").hidden = false;
   $("wca-page").href = `https://www.worldcubeassociation.org/competitions/${comp.id}`;
   $("comp").textContent = $("done-comp").textContent = comp.name;
@@ -123,8 +125,7 @@ async function start() {
   if (comp.end_date) put($("later-until"), T("แจ้งเจ้าหน้าที่ที่หน้างานก่อนลงแข่ง แล้วกลับมาส่งในหน้านี้ภายในวันที่ {date}", { date: () => dates(dayAfter(comp.end_date)) }));
   if (comp.start_date) put($("when"), () => dates(comp.start_date, comp.end_date));
   put(document.querySelector("title"), T("ยืนยันตัวตน – {name}", { name: comp.name }));
-  const lastDay = comp.end_date && Date.parse(comp.end_date + "T00:00:00+07:00") + 2 * 864e5;
-  if (comp.cancelled_at || lastDay < Date.now()) return show("closed");
+  if (comp.cancelled_at || (comp.end_date && today() > dayAfter(comp.end_date))) return show("closed");
   show("step1");
   $("people").append(h("p.small", T("กำลังโหลดรายชื่อ…")));
   try {

@@ -13,8 +13,8 @@
   // People at a venue share one IP address, so the limit has to fit a queue.
   "ratelimits": [{ "name": "SUBMIT_LIMIT", "namespace_id": "1001", "simple": { "limit": 40, "period": 60 } },
     { "name": "CODE_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
-  // 01:00 in Thailand, every day.
+  // Every night: the hour in UTC, the same as NIGHTLY_UTC_HOUR in public/config.js.
   "triggers": { "crons": ["0 18 * * *"] },
-  "vars": { "WCA_ORIGIN": "https://www.worldcubeassociation.org", "COUNTRY": "TH" },
+  "vars": { "WCA_ORIGIN": "https://www.worldcubeassociation.org" },
   "observability": { "enabled": true }
 }

@@ -11,7 +11,7 @@ For whoever looks after the live site. The code is explained in [development](de
 | Address | https://first-timer.thailand-check-in.workers.dev |
 | Runs on | Cloudflare's free plan: Worker `first-timer`, D1 database `first-timer`, R2 bucket `first-timer-photos` |
 | Sign-in | An OAuth application on the WCA website |
-| Nightly job | 01:00 Thai time (`0 18 * * *` in UTC) |
+| Nightly job | 01:00 Thai time (`0 18 * * *` in UTC). To change it, change `wrangler.jsonc` and `public/config.js` together. |
 
 You need access to the Cloudflare account, to the WCA application, and to this repository. In a terminal, `npx wrangler login` once.
 
@@ -191,13 +191,14 @@ The two delete commands have not been tried yet. Try them on a form that you sen
 1. `npx wrangler login`
 2. `npx wrangler d1 create first-timer`, then put the `database_id` it prints into `wrangler.jsonc`.
 3. Turn on R2 in the Cloudflare dashboard (Storage & databases > R2), then `npx wrangler r2 bucket create first-timer-photos`. Leave public access off.
-4. `npm run deploy`. It prints the address of the site.
-5. Create an application at https://www.worldcubeassociation.org/oauth/applications with the redirect URI `<site address>/auth/callback` and the scopes `public manage_competitions`.
-6. Store the secrets. Each command asks for the value:
+4. For a country other than Thailand, change `public/config.js`, and the cron in `wrangler.jsonc` to the same hour. The texts are still those for Thailand: see [development](development.md#the-country-and-the-time).
+5. `npm run deploy`. It prints the address of the site.
+6. Create an application at https://www.worldcubeassociation.org/oauth/applications with the redirect URI `<site address>/auth/callback` and the scopes `public manage_competitions`.
+7. Store the secrets. Each command asks for the value:
    - `npx wrangler secret put WCA_CLIENT_ID`
    - `npx wrangler secret put WCA_CLIENT_SECRET`
    - `npx wrangler secret put SESSION_SECRET` (any long random text, such as the output of `openssl rand -base64 32`)
-7. [Set up Discord](#set-up-discord) if you want alerts.
+8. [Set up Discord](#set-up-discord) if you want alerts.
 
 If the address changes, change it in `README.md`, `README.th.md` and `docs/` too, and print the QR codes again.
 

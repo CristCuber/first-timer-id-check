@@ -1,10 +1,11 @@
 // One person: their document, the result of the check and the remark.
-import { $, api, dates, dayAfter, h, thaiDay } from "./dom.js";
+import { $, api, dates, dayAfter, h } from "./dom.js";
 import { T, country, dateFormat, say, t } from "./lang.js";
 import { DETAILS, STATUS, redraw, showSaved, state, when } from "./staff-state.js";
 import { failed, openGuide, refresh, sync } from "./staff.js";
 import { openErase } from "./staff-erase.js";
 import { draw } from "./staff-list.js";
+import { today } from "./time.js";
 
 /** @param {Person | null} p */
 export function openPerson(p) {
@@ -142,7 +143,7 @@ function draftForm(p) {
     kind === "bad" && h("div.details", { role: "group", "aria-labelledby": "draft-title" }, /** @type {Detail[]} */ (Object.keys(DETAILS)).map((k) => detailRow(p, k))),
     kind === "nodoc" && h("div",
       h("p", T("1. ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับข้อมูลด้านบน")),
-      h("p", thaiDay() > dayAfter(state.comp.end) ? T("2. แจ้งให้ส่งเอกสารให้ Delegate ทางอีเมล เพราะฟอร์มปิดแล้ว") : T("2. แจ้งให้ส่งเอกสารในเว็บภายในวันที่ {date}", { date: () => dates(dayAfter(state.comp.end)) }))),
+      h("p", today() > dayAfter(state.comp.end) ? T("2. แจ้งให้ส่งเอกสารให้ Delegate ทางอีเมล เพราะฟอร์มปิดแล้ว") : T("2. แจ้งให้ส่งเอกสารในเว็บภายในวันที่ {date}", { date: () => dates(dayAfter(state.comp.end)) }))),
     kind !== "bad" && h("label", T("หมายเหตุ"), " ", optional(),
       h("textarea", { ...field("note"), placeholder: T(kind === "nodoc" ? "เช่น ลืมบัตรไว้ที่บ้าน" : "เช่น ใช้สูติบัตร ผู้ปกครองยืนยันตัวสะกดแล้ว") })),
     h("p.small", T("อย่าใส่เลขบัตรหรือเบอร์โทร ผู้แข่งขอดูข้อความนี้ได้")),

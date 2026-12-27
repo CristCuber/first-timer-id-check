@@ -1,10 +1,12 @@
 // Messages to the maintainer, in a private Discord channel. Whoever is in the
 // channel can read them, so they never say anything about a competitor.
+import { TIME_ZONE } from "../public/config.js";
+
 const STEPS = [200, 500, 900];
 const RECENT = 10 * 60e3;
 
-const day = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" });
-const clock = new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
+const day = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", timeZone: TIME_ZONE });
+const clock = new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
 /** @param {number} n */
 const count = (n) => n.toLocaleString("en-US");
 

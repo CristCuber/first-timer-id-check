@@ -1,3 +1,4 @@
+import { COUNTRY } from "../public/config.js";
 import { oldestOpenEnd } from "./codes.js";
 import { deleteOn } from "./dates.js";
 import { HttpError, cookie, json, readCookie } from "./http.js";
@@ -57,7 +58,7 @@ const HELPING = "helpers h JOIN competitions c ON c.id = h.competition_id WHERE 
 /** @param {Request} request @param {Env} env */
 export async function mine(request, env) {
   const session = await requireSession(request, env);
-  const list = session.token ? (await managed(env, session.token)).filter((c) => !c.cancelled_at && c.country_iso2 === env.COUNTRY) : [];
+  const list = session.token ? (await managed(env, session.token)).filter((c) => !c.cancelled_at && c.country_iso2 === COUNTRY) : [];
   if (session.token) await env.DB.batch([
     env.DB.prepare("DELETE FROM staff_access WHERE user_id = ? OR expires_at < ?").bind(session.id, Date.now()),
     ...list.map((c) =>

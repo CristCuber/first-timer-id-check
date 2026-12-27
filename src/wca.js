@@ -1,3 +1,4 @@
+import { COUNTRY } from "../public/config.js";
 import { addDays, today } from "./dates.js";
 import { HttpError } from "./http.js";
 
@@ -21,7 +22,7 @@ export async function relay(env, path, token) {
 
 /** @param {Env} env */
 export const listPath = (env) =>
-  `/api/v0/competitions?country_iso2=${env.COUNTRY}&ongoing_and_future=${today()}&include_cancelled=false&sort=start_date&per_page=50`;
+  `/api/v0/competitions?country_iso2=${COUNTRY}&ongoing_and_future=${today()}&include_cancelled=false&sort=start_date&per_page=50`;
 
 // The competition's name and last day, from our copy when it is fresh. Only
 // this country's are accepted: if photos could be sent to every competition in
@@ -40,7 +41,7 @@ export async function competition(env, id) {
   }
   /** @type {WcaCompetition} */
   const c = await res.json();
-  if (c.cancelled_at || c.country_iso2 !== env.COUNTRY) throw new HttpError(404, "no_competition");
+  if (c.cancelled_at || c.country_iso2 !== COUNTRY) throw new HttpError(404, "no_competition");
   const row = { id: c.id, name: c.name, end_date: c.end_date, refreshed_at: Date.now() };
   await env.DB.prepare(
     "INSERT INTO competitions (id, name, end_date, refreshed_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET name = ?2, end_date = ?3, refreshed_at = ?4",

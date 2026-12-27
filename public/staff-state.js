@@ -1,6 +1,7 @@
 // What all parts of the staff page share: the state, the names of the results,
 // and small helpers. It uses no other part. The parts use each other, so while
 // they load they may only use this file; the rest is for when something happens.
+import { TIME_ZONE } from "./config.js";
 import { $, api } from "./dom.js";
 import { dateFormat, put, say } from "./lang.js";
 
@@ -13,8 +14,8 @@ export const DETAILS = { name: "ชื่อ", country: "สัญชาติ",
 /** @type {State} */
 export const state = { comp: undefined, wcif: [], listed: false, data: undefined, people: [], filter: "all", open: undefined, version: 0, draft: null, drafts: new Map(), saving: false };
 
-const clock = dateFormat({ hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
-const dayMonth = dateFormat({ day: "numeric", month: "short", timeZone: "Asia/Bangkok" });
+const clock = dateFormat({ hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
+const dayMonth = dateFormat({ day: "numeric", month: "short", timeZone: TIME_ZONE });
 /** @param {Time} time */
 export const when = (time) => (dayMonth(time) === dayMonth(Date.now()) ? "" : dayMonth(time) + " ") + clock(time);
 /** @param {string} key */
