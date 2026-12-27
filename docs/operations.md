@@ -46,7 +46,15 @@ This goes back to the version before. It does not undo changes to the database. 
 | WCA user IDs of signed-in staff and the competitions they manage | D1 | The first night after the sign-in runs out |
 | Names and dates of competitions | D1 | Not deleted |
 
-The form and the [privacy notice](https://first-timer.thailand-check-in.workers.dev/privacy) promise 30 and 90 days. The system deletes 8 days earlier, because D1 can restore deleted rows for 7 more days, and one day is left for a failed run.
+```mermaid
+flowchart LR
+  a0["Photos, details entered,<br>birth dates, remarks, helpers"] --> a1["Day 22<br>deleted at 01:00"] -->|"restorable 7 days"| a2["Day 29"] -->|"1 spare night"| a3["Day 30<br>promised"]
+  b0["The other results"] --> b1["Day 82<br>deleted at 01:00"] -->|"restorable 7 days"| b2["Day 89"] -->|"1 spare night"| b3["Day 90<br>promised"]
+  classDef real fill:#ffd91a,stroke:#14182b,color:#14182b
+  class a1,b1 real
+```
+
+Days are counted from the last day of the competition. The form and the [privacy notice](https://first-timer.thailand-check-in.workers.dev/privacy) promise 30 and 90 days. The system deletes 8 days earlier, because D1 can restore deleted rows for 7 more days, and one day is left for a failed run.
 
 Excel files that staff have downloaded, and documents sent to a delegate by email, are not in the system. Staff delete those themselves.
 

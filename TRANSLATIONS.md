@@ -317,11 +317,9 @@
 | 268 | คนตรวจ | Checkers |
 | 269 | Delegate และผู้จัด | Delegates and organizers |
 | 270 | ดูเอกสาร | Look at the document |
-| 271 | ขอเอกสารตัวจริง แล้วดูว่าคนตรงหน้าเป็นคนเดียวกับในเอกสาร ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้ | Ask for the original document, and see that the person in front of you is the one on it. If they did not bring it but have sent a photo, check the photo. |
 | 272 | เทียบ 3 อย่าง | Compare 3 things |
 | 273 | ชื่อ สัญชาติ วันเกิด กับข้อมูล WCA บนหน้าจอ ไม่ต้องตรวจเพศ | Name, nationality and date of birth, with the WCA details on the screen. You do not check gender. |
 | 274 | กดผลตรวจ | Press the result |
-| 275 | ตรงครบ กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน” | If all match, press “Seen in person, details match”. |
 | 276 | ตัวจริงไม่ใช่คนเดียวกับในเอกสาร | The person is not the one on the document |
 | 277 | อย่ากดว่าข้อมูลตรงกัน แจ้ง Delegate ทันที | Do not press that the details match. Tell the delegate at once. |
 | 278 | เจอแบบนี้ ทำอย่างไร | What to do when… |
@@ -351,7 +349,7 @@
 | 302 | กด “เลิกทำ” ที่ขึ้นหลังบันทึก หรือเปิดชื่อนั้น กด “ยกเลิกผลตรวจ” แล้วตรวจใหม่ | Press “Undo” right after saving, or open the name, press “Undo the check”, and check again. |
 | 303 | เรื่องอื่น | Other things to know |
 | 304 | สถานะในรายชื่อ | Statuses in the list |
-| 305 | ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังตรวจ | Sent and not checked yet, or a new document came after the check |
+| 305 | ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังได้ผล “ต้องแก้ข้อมูล” หรือ “รอเอกสาร” | Sent and not checked yet, or a new document came after “Needs a fix” or “Awaiting ID” |
 | 306 | ตรวจแล้ว มีข้อมูลไม่ตรงกับเอกสาร | Checked, and something does not match the document |
 | 307 | มาโดยไม่มีเอกสาร ต้องส่งตามมา | Came without a document, and has to send it later |
 | 308 | ยังไม่ได้ส่งข้อมูลในฟอร์ม | Has not sent the form |
@@ -462,3 +460,30 @@
 | 403 | เก็บข้อมูลที่กรอกไว้ให้แล้ว เหลือแค่ถ่ายรูป | We kept what you typed. You only need to take the photo. |
 | 404 | ข้อความในฟอร์มที่ยังไม่ส่ง: จำไว้ในแท็บของเครื่องคุณเท่านั้น และลบเมื่อส่งแล้วหรือปิดแท็บ ไม่รวมรูป | What you typed but have not sent: remembered only in this tab on your own device, and deleted when you send it or close the tab. Photos are not included. |
 | 405 | ติดต่อผู้แข่ง | Contact the competitor |
+
+## ผังในคู่มือ (/guide)
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 406 | ขอเอกสารตัวจริง ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้ | Ask for the original. If they did not bring it but have sent a photo, check the photo. |
+| 407 | กด “ไม่มีเอกสารมา” | Press “No document with them”. |
+| 408 | ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ | Have the competitor say their name and birth date, and compare them with the screen. |
+| 409 | เป็นคนเดียวกัน | Same person |
+| 410 | ไม่ตรงบางข้อ | Something does not match |
+| 411 | ติ๊กข้อที่ไม่ตรง แล้วกด “บันทึก” | Tick what does not match, then press “Save”. |
+| 412 | ตรงครบ | All match |
+| 413 | กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน” | Press “Seen in person, details match”. |
+| 414 | ทั้งงานในหน้าเดียว | The whole competition at a glance |
+| 415 | คุณทำ | You |
+| 416 | ระบบ | System |
+| 417 | ส่งลิงก์หรือพิมพ์ QR และเพิ่มผู้ช่วยตรวจ | Send the link or print the QR code, and add helpers. |
+| 418 | ดูว่าเหลือใครใน “รอตรวจ” และ “ยังไม่ส่ง” | See who is left in “To check” and “Not sent”. |
+| 419 | ก่อนส่งผลการแข่ง | Before the results are submitted |
+| 420 | แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล” | Correct the WCA details of everyone with “Needs a fix”. |
+| 421 | สิ้นวันถัดจากวันแข่งวันสุดท้าย | End of the day after the last day |
+| 422 | ตามเอกสารของคนที่ “รอเอกสาร” ให้ทันเวลานี้ | Get the documents of everyone with “Awaiting ID” by then. |
+| 423 | ฟอร์มปิด และผู้ช่วยที่ใช้รหัสหมดสิทธิ์ | The form closes, and helpers with a code lose access. |
+| 424 | ลบรูป ข้อมูลที่กรอก วันเกิด และหมายเหตุ ผู้ช่วยทุกคนหมดสิทธิ์ | Deletes photos, details entered, birth dates and remarks. All helpers lose access. |
+| 425 | ภายในวันที่ 30 | By day 30 |
+| 426 | ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล | Delete the Excel files and documents you received by email. |
+| 427 | ลบผลตรวจที่เหลือ | Deletes the other results. |
