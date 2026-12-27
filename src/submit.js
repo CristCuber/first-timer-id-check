@@ -1,3 +1,4 @@
+import { manyForms } from "./alert.js";
 import { addDays, today } from "./dates.js";
 import { HttpError, json } from "./http.js";
 import { competition } from "./wca.js";
@@ -12,7 +13,7 @@ const text = (form, name, max, required = true) => {
   return s;
 };
 
-export async function submit(request, env) {
+export async function submit(request, env, ctx) {
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
   if (!(await env.SUBMIT_LIMIT.limit({ key: ip })).success) throw new HttpError(429, "too_many");
   // No length means a chunked upload, which the page never sends.
@@ -41,7 +42,10 @@ export async function submit(request, env) {
   const comp = await competition(env, id);
   if (today() > addDays(comp.end_date, 1)) throw new HttpError(410, "closed");
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE competition_id = ?").bind(comp.id).first();
-  if (n >= MAX_PER_COMPETITION) throw new HttpError(429, "full");
+  if (n >= MAX_PER_COMPETITION) {
+    ctx.waitUntil(manyForms(env, comp, n, MAX_PER_COMPETITION));
+    throw new HttpError(429, "full");
+  }
 
   // Sending again never replaces what is there: anyone can pick any name, so
   // staff must be able to see every version.
@@ -56,5 +60,6 @@ export async function submit(request, env) {
     await env.PHOTOS.delete(key); // no photo without a row, or it would never be cleaned up
     throw e;
   }
+  ctx.waitUntil(manyForms(env, comp, n + 1, MAX_PER_COMPETITION));
   return json({ ok: true }, 201);
 }

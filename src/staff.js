@@ -2,7 +2,7 @@ import { oldestOpenEnd } from "./codes.js";
 import { deleteOn } from "./dates.js";
 import { HttpError, cookie, json, readCookie } from "./http.js";
 import { SESSION, requireSession, seal, unseal } from "./session.js";
-import { competition, exchangeCode, managed, me, relay } from "./wca.js";
+import { competition, exchangeCode, isDelegate, managed, me, relay } from "./wca.js";
 
 const STATE = "login_state";
 const redirect = (to, cookies = []) => {
@@ -55,7 +55,7 @@ export async function mine(request, env) {
   if (session.token) await env.DB.batch([
     env.DB.prepare("DELETE FROM staff_access WHERE user_id = ? OR expires_at < ?").bind(session.id, Date.now()),
     ...list.map((c) =>
-      env.DB.prepare("INSERT INTO staff_access (user_id, competition_id, expires_at) VALUES (?, ?, ?)").bind(session.id, c.id, session.exp)),
+      env.DB.prepare("INSERT INTO staff_access (user_id, competition_id, expires_at, delegate) VALUES (?, ?, ?, ?)").bind(session.id, c.id, session.exp, isDelegate(c, session.id) ? 1 : 0)),
   ]);
   const { results: helping } = await env.DB.prepare(
     `SELECT c.id, c.name, c.end_date AS end FROM ${HELPING} ORDER BY c.end_date`,
@@ -76,10 +76,11 @@ async function requireAccess(request, env, competitionId) {
   const session = await requireSession(request, env);
   const row = await env.DB.prepare(
     `SELECT EXISTS (SELECT 1 FROM staff_access WHERE user_id = ?1 AND competition_id = ?3 AND expires_at > ?4) AS manager,
+            EXISTS (SELECT 1 FROM staff_access WHERE user_id = ?1 AND competition_id = ?3 AND expires_at > ?4 AND delegate) AS delegate,
             EXISTS (SELECT 1 FROM ${HELPING} AND c.id = ?3) AS helper`,
   ).bind(session.id, oldestOpenEnd(), competitionId, Date.now()).first();
   if (!row.manager && !row.helper) throw new HttpError(403, "not_yours");
-  return { ...session, manager: !!row.manager };
+  return { ...session, manager: !!row.manager, delegate: !!row.delegate };
 }
 
 export async function requireManager(request, env, competitionId) {
@@ -88,26 +89,45 @@ export async function requireManager(request, env, competitionId) {
   return session;
 }
 
+export async function requireDelegate(request, env, competitionId) {
+  const session = await requireAccess(request, env, competitionId);
+  if (!session.delegate) throw new HttpError(403, "delegates_only");
+  return session;
+}
+
+// The deletions that hide something of a result k. One that was made after the
+// delegate asked is a new check, and stays.
+const HIDDEN = "SELECT 1 FROM deletions d WHERE d.competition_id = k.competition_id AND d.person_key = k.person_key AND k.checked_at <= d.asked_at";
+
 export async function desk(request, env, id) {
-  const { manager } = await requireAccess(request, env, id);
+  const { manager, delegate } = await requireAccess(request, env, id);
   const comp = await competition(env, id);
   // Helpers compare documents, and need no contact details for that.
   const contact = manager ? ", email, phone" : "";
-  const [submissions, checks, extra] = await env.DB.batch([
+  const [submissions, checks, extra, deletions] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT id, wca_user_id AS userId, wca_name AS wcaName, doc_name AS docName${contact}, submitted_at AS at FROM submissions WHERE competition_id = ? ORDER BY submitted_at DESC`,
+      `SELECT id, wca_user_id AS userId, wca_name AS wcaName, doc_name AS docName${contact}, submitted_at AS at FROM submissions WHERE competition_id = ? AND deletion_id IS NULL ORDER BY submitted_at DESC`,
     ).bind(id),
-    env.DB.prepare("SELECT person_key AS person, status, reasons, remark, checked_at AS at, checked_by_name AS by FROM checks WHERE competition_id = ?").bind(id),
+    env.DB.prepare(
+      `SELECT person_key AS person, status, reasons, CASE WHEN EXISTS (${HIDDEN}) THEN '' ELSE remark END AS remark, checked_at AS at, checked_by_name AS by
+       FROM checks k WHERE competition_id = ? AND NOT EXISTS (${HIDDEN} AND d.with_check)`,
+    ).bind(id),
     manager
       ? env.DB.prepare("SELECT user_id AS userId, name, wca_id AS wcaId, added_by_name AS by, code_expires_at AS codeUntil, signed_in_at AS signedIn FROM helpers WHERE competition_id = ? ORDER BY name").bind(id)
       : env.DB.prepare("SELECT wca_user_id AS userId, birthdate FROM birthdates WHERE competition_id = ?").bind(id),
+    ...(delegate ? [env.DB.prepare(
+      `SELECT id, person_key AS person, (SELECT wca_name FROM submissions WHERE deletion_id = d.id LIMIT 1) AS name, forms, with_check AS withCheck, asked_by_name AS by, asked_at AS at, delete_at AS deleteAt
+       FROM deletions d WHERE competition_id = ? AND person_key IS NOT NULL ORDER BY delete_at, asked_at`,
+    ).bind(id)] : []),
   ]);
   return json({
     manager,
+    delegate,
     deletedOn: deleteOn(comp.end_date),
     submissions: submissions.results,
     checks: checks.results.map((c) => ({ ...c, reasons: c.reasons ? c.reasons.split(",") : [], remark: c.remark ? JSON.parse(c.remark) : {} })),
     [manager ? "helpers" : "birthdates"]: extra.results,
+    ...(delegate && { deletions: deletions.results }),
   });
 }
 
@@ -119,7 +139,7 @@ export async function wcif(request, env, id) {
 
 export async function photo(request, env, submissionId) {
   await requireSession(request, env);
-  const row = await env.DB.prepare("SELECT competition_id, photo_key FROM submissions WHERE id = ?").bind(submissionId).first();
+  const row = await env.DB.prepare("SELECT competition_id, photo_key FROM submissions WHERE id = ? AND deletion_id IS NULL").bind(submissionId).first();
   if (!row) throw new HttpError(404, "no_photo");
   await requireAccess(request, env, row.competition_id);
   const object = await env.PHOTOS.get(row.photo_key);

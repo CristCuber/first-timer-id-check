@@ -141,6 +141,121 @@ test("a result says what did not match, and has a remark", async () => {
   assert.equal(await saved(), undefined);
 });
 
+const eventually = async (read) => {
+  for (let i = 0; i < 40; i++) {
+    const value = await read();
+    if (value) return value;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+};
+
+test("only a delegate deletes what someone sent, and can take it back", async () => {
+  const at = "/api/staff/competitions/TestCubeOpen";
+  const boss = await signIn("delegate");
+  await boss("/api/staff/me");
+  const desk = async (who = boss) => (await who(at)).json();
+  const sent = async (userId) => (await desk()).submissions.filter((s) => s.userId === userId);
+  const ask = (who, body) => who(at + "/deletions", { method: "POST", body: JSON.stringify(body) });
+  const answer = async (res) => [res.status, (await res.json()).error];
+  const mark = (body) => boss(at + "/checks", { method: "PUT", body: JSON.stringify(body) });
+
+  for (const email of ["mine@example.com", "other@example.com"]) await send({ userId: "105", wcaName: "Test Newcomer 5", docName: "Test Newcomer 5", email });
+  const [other, mine] = await sent(105);
+  await mark({ person: "u105", status: "bad", reasons: ["name"], remark: { name: "Private Text" } });
+
+  // Organizers and trainees see the forms, but may not delete them.
+  for (const who of ["organizer", "trainee"]) {
+    const go = await signIn(who);
+    await go("/api/staff/me");
+    const seen = await desk(go);
+    assert.deepEqual([seen.manager, seen.delegate, seen.deletions], [true, false, undefined], who);
+    assert.deepEqual(await answer(await ask(go, { person: "u105", forms: [mine.id] })), [403, "delegates_only"], who);
+  }
+  assert.equal((await ask(await signIn("outsider"), { person: "u105", forms: [mine.id] })).status, 403);
+  assert.equal((await fetch(app.base + at + "/deletions", { method: "POST", body: "{}", headers: { Origin: app.base } })).status, 401);
+
+  for (const [body, status, error] of [
+    [{ person: "x", forms: [mine.id] }, 400, "bad_person"], [{ person: "u105" }, 400, "bad_forms"], [{ person: "u105", forms: ["1' OR 1"] }, 400, "bad_forms"],
+    [{ person: "u105", forms: [mine.id, mine.id] }, 400, "bad_forms"], [{ person: "u105", forms: [] }, 400, "nothing"],
+    [{ person: "u101", forms: [mine.id] }, 409, "changed"], [{ person: "s" + mine.id, forms: [mine.id] }, 409, "changed"],
+  ]) assert.deepEqual(await answer(await ask(boss, body)), [status, error], JSON.stringify(body));
+
+  // WCA has the last word, and nothing is deleted when it does not answer.
+  app.wca.goDown(true);
+  assert.deepEqual(await answer(await ask(boss, { person: "u105", forms: [mine.id] })), [502, "wca_down"]);
+  app.wca.goDown(false);
+  assert.equal((await sent(105)).length, 2);
+
+  app.wca.messages.length = 0;
+  const res = await ask(boss, { person: "u105", forms: [mine.id] });
+  const { id, deleteAt } = await res.json();
+  assert.equal(res.status, 201);
+  assert.ok(deleteAt - Date.now() > 864e5 - 5000 && deleteAt - Date.now() <= 2 * 864e5);
+  assert.deepEqual((await sent(105)).map((s) => s.id), [other.id]);
+  assert.equal((await boss("/api/staff/photos/" + mine.id)).status, 404);
+  let now = await desk();
+  assert.deepEqual(now.checks.find((c) => c.person === "u105").remark, {});
+  assert.deepEqual(now.deletions, [{ id, person: "u105", name: "Test Newcomer 5", forms: 1, withCheck: 0, by: "Test Delegate", at: now.deletions[0].at, deleteAt }]);
+  assert.deepEqual(await answer(await ask(boss, { person: "u105", forms: [mine.id] })), [409, "changed"]);
+  const message = await eventually(() => app.wca.messages[0]);
+  assert.match(message.content, /Test Cube Open/);
+  assert.doesNotMatch(message.content, /Newcomer|example\.com|105/, "nothing about the person");
+  assert.deepEqual(message.allowed_mentions, { parse: [] });
+
+  // Taken back, also while WCA is down.
+  const organizer = await signIn("organizer");
+  await organizer("/api/staff/me");
+  assert.equal((await organizer(`${at}/deletions/${id}`, { method: "DELETE" })).status, 403);
+  app.wca.goDown(true);
+  assert.equal((await boss(`${at}/deletions/${id}`, { method: "DELETE" })).status, 200);
+  app.wca.goDown(false);
+  now = await desk();
+  assert.deepEqual([(await sent(105)).length, now.deletions.length, now.checks.find((c) => c.person === "u105").remark], [2, 0, { name: "Private Text" }]);
+  assert.deepEqual(await answer(await boss(`${at}/deletions/${id}`, { method: "DELETE" })), [404, "too_late"]);
+
+  // With the result. A new check after that is not hidden, and stays.
+  const second = await (await ask(boss, { person: "u105", forms: [mine.id, other.id], withCheck: true })).json();
+  assert.equal((await desk()).checks.find((c) => c.person === "u105"), undefined);
+  await mark({ person: "u105", status: "ok" });
+  assert.equal((await desk()).checks.find((c) => c.person === "u105").status, "ok");
+  const job = () => fetch(app.base + "/__scheduled?cron=0+18+*+*+*");
+  assert.equal((await job()).status, 200);
+  app.photo(`TestCubeOpen/${mine.id}.jpg`);
+  app.sql("UPDATE deletions SET delete_at = 1");
+  assert.equal((await job()).status, 200);
+  for (const s of [mine, other]) assert.throws(() => app.photo(`TestCubeOpen/${s.id}.jpg`), /does not exist/);
+  now = await desk();
+  assert.deepEqual([(await sent(105)).length, now.deletions.length, now.checks.find((c) => c.person === "u105").status], [0, 0, "ok"]);
+  assert.equal((await boss(`${at}/deletions/${second.id}`, { method: "DELETE" })).status, 404);
+  await mark({ person: "u105", status: null });
+  app.sql("DELETE FROM deletions");
+});
+
+test("the maintainer hears once about each step of many forms", async () => {
+  const messages = () => app.wca.messages.filter((m) => m.content.includes("Other Test Open")).map((m) => m.content);
+  const other = (n) => send({ competition: "OtherTestOpen", userId: "", wcaName: `Private ${n}`, docName: `Private ${n}` });
+  const fill = (n) => app.sql(`WITH RECURSIVE i(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM i WHERE x < ${n})
+    INSERT INTO submissions (id, competition_id, wca_name, doc_name, email, phone, photo_key, submitted_at) SELECT 'fill-' || x || '-' || ${n}, 'OtherTestOpen', 'x', 'x', 'x', '', 'x', 0 FROM i`);
+  assert.equal((await other(1)).status, 201);
+  fill(197);
+  assert.equal((await other(2)).status, 201); // the 199th
+  assert.deepEqual((await Promise.all([other(3), other(4), other(5)])).map((r) => r.status), [201, 201, 201]);
+  assert.equal((await other(6)).status, 201);
+  const [first] = await eventually(() => messages().length && messages());
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(messages().length, 1);
+  assert.match(first, /ได้รับฟอร์ม 20\d ใบแล้ว/);
+  assert.doesNotMatch(first, /Private|example/);
+  fill(796); // 999
+  assert.equal((await other(7)).status, 201);
+  assert.equal((await other(8)).status, 429);
+  await eventually(() => messages().length > 1);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(messages().length, 2, "900 was passed in one go, so only the last step is told");
+  assert.match(messages()[1], /ครบ 1,000 ใบ/);
+  app.sql("DELETE FROM submissions WHERE competition_id = 'OtherTestOpen'");
+});
+
 test("a login that was not started here is refused", async () => {
   const res = await fetch(app.base + "/auth/callback?code=code-delegate&state=x", { redirect: "manual" });
   assert.equal(res.headers.get("Location"), "/staff?login=failed");
@@ -332,7 +447,7 @@ test("the daily job deletes everything that people sent, but only when its time 
 
   // One competition that cannot be deleted does not hold up another.
   setEnd(-22);
-  app.sql(`INSERT INTO competitions VALUES ('AStuckOpen', 'A Stuck Open', '${addDays(today(), -30)}', 0)`);
+  app.sql(`INSERT INTO competitions (id, name, end_date, refreshed_at) VALUES ('AStuckOpen', 'A Stuck Open', '${addDays(today(), -30)}', 0)`);
   app.sql("INSERT INTO birthdates VALUES ('AStuckOpen', 101, '2011-01-11')");
   app.sql("CREATE TRIGGER stuck BEFORE DELETE ON birthdates WHEN OLD.competition_id = 'AStuckOpen' BEGIN SELECT RAISE(ABORT, 'stuck'); END");
   assert.notEqual(await job(), 200, "the run is shown as failed");

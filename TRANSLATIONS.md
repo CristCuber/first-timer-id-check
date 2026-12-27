@@ -408,7 +408,7 @@
 | 361 | วันที่ 22 หลังวันแข่งวันสุดท้าย | Day 22 after the last day |
 | 362 | รูป ข้อมูลที่กรอก วันเกิด ข้อความหมายเหตุ และผลตรวจของคนที่ไม่อยู่ในรายชื่อ WCA (บอกผู้แข่งไว้ว่าภายใน 30 วัน) | Photos, details entered, birth dates, the text of the remarks, and results for people not on WCA's list (competitors are told: within 30 days) |
 | 363 | วันที่ 82 หลังวันแข่งวันสุดท้าย | Day 82 after the last day |
-| 364 | ผลตรวจที่เหลือ ข้อที่ไม่ตรง ผู้ตรวจ และเวลา (บอกผู้แข่งไว้ว่าภายใน 90 วัน) | The other results, what did not match, who checked and when (competitors are told: within 90 days) |
+| 364 | ผลตรวจที่เหลือ ข้อที่ไม่ตรง ผู้ตรวจ เวลา และบันทึกว่าใครสั่งลบข้อมูล (บอกผู้แข่งไว้ว่าภายใน 90 วัน) | The other results, what did not match, who checked and when, and the record of who deleted data (competitors are told: within 90 days) |
 | 365 | ต้องลบเอง | Delete it yourself |
 | 366 | ไฟล์ Excel และเอกสารที่ได้ทางอีเมล | Excel files, and documents you received by email |
 | 367 | มีปัญหา | Something goes wrong |
@@ -487,3 +487,60 @@
 | 425 | ภายในวันที่ 30 | By day 30 |
 | 426 | ลบไฟล์ Excel และเอกสารที่ได้ทางอีเมล | Delete the Excel files and documents you received by email. |
 | 427 | ลบผลตรวจที่เหลือ | Deletes the other results. |
+
+## ลบข้อมูลรายคน (เฉพาะ Delegate)
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 428 | ลบข้อมูลของคนนี้ | Delete this person’s data |
+| 429 | ลบข้อมูลของ {name} | Delete the data of {name} |
+| 430 | เลือกฟอร์มที่จะลบ | Choose the forms to delete |
+| 431 | ฟอร์มเหล่านี้ใช้อีเมลต่างกัน เลือกเฉพาะใบของคนที่ขอ | These forms have different emails. Choose only those of the person who asked. |
+| 432 | ฟอร์มที่ส่ง {when} | Form sent {when} |
+| 433 | ลบผลตรวจด้วย | Delete the result too |
+| 434 | ต้องตรวจคนนี้ใหม่ | This person must be checked again |
+| 435 | ผู้ขอใช้อีเมลเดียวกับในฟอร์ม หรือฉันยืนยันตัวผู้ขอแล้ว | The request came from the email in the form, or I have confirmed who asked |
+| 436 | ต่อไป | Next |
+| 437 | เลือกสิ่งที่จะลบอย่างน้อย 1 ข้อ | Choose at least one thing to delete |
+| 438 | ยืนยันตัวผู้ขอก่อน แล้วติ๊กข้อสุดท้าย | Confirm who asked first, then tick the last box |
+| 439 | ยืนยันการลบ | Confirm |
+| 440 | จะลบรูปและฟอร์ม {n} ใบ วันเกิด และหมายเหตุ | This deletes photos and forms ({n}), the birth date and remarks |
+| 441 | จะลบรูปและฟอร์ม {n} ใบ วันเกิด หมายเหตุ และผลตรวจ | This deletes photos and forms ({n}), the birth date, remarks and the result |
+| 442 | เก็บไว้: ผลตรวจ | Kept: the result |
+| 443 | งานนี้ยังไม่จบ ผู้แข่งอาจต้องแสดงเอกสารตัวจริงอีกครั้ง | The competition is not over. The competitor may have to show the original document again. |
+| 444 | พิมพ์ {name} เพื่อยืนยัน | Type {name} to confirm |
+| 445 | ระบบซ่อนข้อมูลทันที และรออย่างน้อย 24 ชั่วโมงก่อนลบถาวร | The data is hidden at once, and deleted for good after at least 24 hours. |
+| 446 | ลบข้อมูล | Delete |
+| 447 | ซ่อนข้อมูลของ {name} แล้ว จะลบถาวร {when} | The data of {name} is hidden. It is deleted for good {when}. |
+| 448 | รอลบ {n} รายการ | Waiting to be deleted: {n} |
+| 449 | รูปและข้อมูลที่ส่งมาถูกซ่อนจากทุกคนแล้ว ยกเลิกได้ก่อนเวลาที่บอกไว้ | Photos and details are hidden from everyone. You can cancel before the time shown. |
+| 450 | ฟอร์ม {n} ใบ · สั่งโดย {name} {when} | Forms: {n} · asked by {name} {when} |
+| 451 | ลบถาวร {when} | Deleted for good {when} |
+| 452 | ยกเลิกการลบ | Cancel the deletion |
+| 453 | ยกเลิกการลบ {name} | Cancel the deletion for {name} |
+| 454 | ลบได้เฉพาะ Delegate ของงานนี้ | Only a delegate of this competition can delete |
+| 455 | ติดต่อ WCA ไม่ได้ จึงยังลบไม่ได้ ลองอีกครั้ง | WCA cannot be reached, so nothing was deleted. Try again. |
+| 456 | ข้อมูลของคนนี้เปลี่ยนไปแล้ว ปิดหน้านี้แล้วเปิดใหม่ | This person’s data has changed. Close this window and open it again. |
+| 457 | รายการนี้ลบถาวรหรือถูกยกเลิกไปแล้ว | This was already deleted for good, or cancelled. |
+| 458 | ยกเลิกการลบไม่สำเร็จ ลองอีกครั้ง | Could not cancel the deletion. Try again. |
+
+## ฟอร์มมากผิดปกติ
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 459 | ได้รับฟอร์ม {forms} ใบ แต่มีผู้แข่งใหม่ {people} คน อาจมีคนส่งก่อกวน ให้ตรวจจากคนในรายชื่อ WCA ซึ่งอยู่ด้านบน | {forms} forms have arrived for {people} first-time competitors. Someone may be sending them to disrupt. Check the people on WCA’s list, at the top. |
+
+## คู่มือและประกาศความเป็นส่วนตัว: การลบข้อมูล
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 460 | ลบข้อมูลของผู้แข่ง 1 คน | Deleting one competitor’s data |
+| 461 | ลบได้เฉพาะ Delegate ของงาน ผู้จัดและ Trainee Delegate ลบไม่ได้ | Only a delegate of the competition can delete. Organizers and trainee delegates cannot. |
+| 462 | ลบเมื่อผู้ทำ application ส่งต่อคำขอมา หรือเมื่อคุณยืนยันตัวผู้ขอเองแล้ว | Delete when the maker of the application passes on a request, or when you have confirmed who asked yourself. |
+| 463 | เปิดชื่อนั้น กด “ลบข้อมูลของคนนี้” เลือกเฉพาะฟอร์มของคนที่ขอ แล้วพิมพ์ชื่อเพื่อยืนยัน | Open the name, press “Delete this person’s data”, choose only the forms of the person who asked, and type the name to confirm. |
+| 464 | ข้อมูลถูกซ่อนทันที และลบถาวรตอนตี 1 หลังครบ 24 ชั่วโมง ก่อนหน้านั้นกด “ยกเลิกการลบ” ได้ | The data is hidden at once and deleted for good at 01:00, once 24 hours have passed. Until then you can press “Cancel the deletion”. |
+| 465 | ให้ทุกคนที่มีไฟล์ Excel หรืออีเมลของผู้แข่งคนนั้น ลบด้วย | Ask everyone who has an Excel file or email with that competitor’s data to delete it too. |
+| 466 | แจ้งผู้ขอว่าข้อมูลสำรองจะหมดไปเองภายใน 7 วันหลังลบถาวร รูปไม่มีข้อมูลสำรอง | Tell the person who asked that backups run out within 7 days after that. There is no backup of photos. |
+| 467 | ขึ้นว่าอาจมีคนส่งก่อกวน | A message says someone may be sending forms to disrupt |
+| 468 | ตรวจจากคนในรายชื่อ WCA และเอกสารตัวจริงได้ตามปกติ แล้วแจ้งผู้ทำ application | Keep checking the people on WCA’s list and their original documents, and tell the maker of the application. |
+| 469 | บันทึกการลบข้อมูล ได้แก่ งาน ผู้สั่งลบ เวลา และจำนวนฟอร์ม โดยไม่มีชื่อผู้แข่ง: ลบภายใน 90 วันหลังจบงาน | Record of deleted data, which is the competition, who deleted it, when and how many forms, without the competitor’s name: deleted within 90 days after the competition |

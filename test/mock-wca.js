@@ -4,7 +4,11 @@
 import { createServer } from "node:http";
 import { addDays, today } from "../src/dates.js";
 
-const comp = (id, name, start, end, country = "TH") => ({ id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null });
+const as = (delegate_status, id, name) => ({ id, name, delegate_status });
+const comp = (id, name, start, end, country = "TH") => ({
+  id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null,
+  delegates: [as("junior_delegate", 1, "Test Delegate"), as("trainee_delegate", 5, "Test Trainee")], organizers: [{ id: 4, name: "Test Organizer" }],
+});
 export const competitions = [
   comp("TestCubeOpen", "Test Cube Open", today(), addDays(today(), 1)),
   comp("OtherTestOpen", "Other Test Open", addDays(today(), 7), addDays(today(), 7)),
@@ -14,6 +18,8 @@ export const competitions = [
 const users = {
   delegate: { id: 1, name: "Test Delegate", manages: ["TestCubeOpen", "FinishedTestOpen", "ForeignTestOpen"] },
   helper: { id: 3, name: "Test Helper", manages: [] },
+  organizer: { id: 4, name: "Test Organizer", manages: ["TestCubeOpen", "FinishedTestOpen"] },
+  trainee: { id: 5, name: "Test Trainee", manages: ["TestCubeOpen"] },
   outsider: { id: 2, name: "Test Outsider", manages: ["OtherTestOpen"] },
 };
 const person = (n, more) => ({
@@ -34,7 +40,8 @@ const wcif = (id, authorized) => ({
 
 export function mockWca(port) {
   let as = "delegate";
-  const switches = new Map();
+  let down = false;
+  const switches = new Map(), messages = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     const send = (data, status = 200) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(data));
@@ -42,6 +49,15 @@ export function mockWca(port) {
       as = switches.get(url.pathname);
       return send({ signedInAs: users[as].name });
     }
+    // Stands in for Discord as well.
+    if (url.pathname === "/discord") {
+      let body = "";
+      for await (const part of req) body += part;
+      messages.push(JSON.parse(body));
+      return res.writeHead(204).end();
+    }
+    if (url.pathname === "/messages") return send(messages);
+    if (down) return send({}, 503);
     const token = req.headers.authorization?.replace("Bearer token-", "");
     if (token && !users[token]) return send({ error: "bad token" }, 401);
     if (url.pathname === "/oauth/authorize") {
@@ -77,5 +93,5 @@ export function mockWca(port) {
     if (rest === "") return send(c);
     return send(wcif(id, rest === "/wcif" && !!users[token]?.manages.includes(id)));
   }).listen(port, "127.0.0.1");
-  return { signInAs: (who) => (as = who), on: (path, who) => switches.set(path, who), close: () => server.close() };
+  return { signInAs: (who) => (as = who), on: (path, who) => switches.set(path, who), messages, goDown: (now) => (down = now), close: () => server.close() };
 }

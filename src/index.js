@@ -1,6 +1,7 @@
 import { renderSVG } from "uqr";
 import { deleteOldData } from "./cleanup.js";
 import * as codes from "./codes.js";
+import * as deletions from "./deletions.js";
 import { HttpError, json } from "./http.js";
 import * as helpers from "./helpers.js";
 import * as staff from "./staff.js";
@@ -27,6 +28,8 @@ const routes = [
   ["DELETE", `/api/staff/competitions/${ID}/helpers/(-?\\d{1,15})`, helpers.remove],
   ["POST", `/api/staff/competitions/${ID}/helpers/(-\\d{1,15})/code`, codes.renew],
   ["PUT", `/api/staff/competitions/${ID}/birthdates`, helpers.saveBirthdates],
+  ["POST", `/api/staff/competitions/${ID}/deletions`, deletions.ask],
+  ["DELETE", `/api/staff/competitions/${ID}/deletions/([0-9a-f-]{36})`, deletions.cancel],
   ["GET", "/api/staff/photos/([0-9a-f-]{36})", staff.photo],
 ].map(([method, path, run]) => ({ method, path: new RegExp(`^${path}$`), run }));
 
@@ -36,14 +39,14 @@ function qr(request, env, id) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
       // Another site must not be able to act with a signed-in person's cookie.
       if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) throw new HttpError(403, "bad_origin");
       for (const r of routes) {
         const m = r.method === request.method && r.path.exec(url.pathname);
-        if (m) return await r.run(request, env, ...m.slice(1));
+        if (m) return await r.run(request, env, ...m.slice(1), ctx);
       }
       throw new HttpError(404, "not_found");
     } catch (e) {

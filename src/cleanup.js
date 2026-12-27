@@ -13,14 +13,40 @@ async function photosOf(env, ids) {
   return found;
 }
 
+// Deletes what delegates asked for, once the day to take it back is over. The
+// photos go first here too. A result from after they asked is a new one.
+async function deleteAsked(env, now, failed) {
+  const { results: due } = await env.DB.prepare(
+    "SELECT id, competition_id AS comp, person_key AS person, with_check, asked_at AS asked FROM deletions WHERE person_key IS NOT NULL AND delete_at <= ?",
+  ).bind(now).all();
+  for (const { id, comp, person, with_check, asked } of due) {
+    try {
+      const { results: photos } = await env.DB.prepare("SELECT photo_key FROM submissions WHERE deletion_id = ?").bind(id).all();
+      if (photos.length) await env.PHOTOS.delete(photos.map((p) => p.photo_key));
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM submissions WHERE deletion_id = ?").bind(id),
+        env.DB.prepare(`${with_check ? "DELETE FROM checks" : "UPDATE checks SET remark = ''"} WHERE competition_id = ? AND person_key = ? AND checked_at <= ?`).bind(comp, person, asked),
+        env.DB.prepare("DELETE FROM birthdates WHERE competition_id = ? AND 'u' || wca_user_id = ?").bind(comp, person),
+        env.DB.prepare("UPDATE deletions SET person_key = NULL WHERE id = ?").bind(id),
+      ]);
+    } catch (e) {
+      failed.push(`one person at ${comp} (${e.message})`);
+    }
+  }
+}
+
 // Deletes what people sent, the birth dates, the helpers and the text of the
 // remarks of every competition whose time is up. Which WCA user was checked,
-// the result with its reasons, by whom and when stays longer.
+// the result with its reasons, by whom and when stays longer, like the record
+// of what delegates deleted.
 export async function deleteOldData(env, now = Date.now()) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM checks WHERE competition_id IN (SELECT id FROM competitions WHERE end_date <= ?)").bind(addDays(today(now), -KEEP_CHECK_DAYS)),
+    env.DB.prepare("DELETE FROM deletions WHERE competition_id IN (SELECT id FROM competitions WHERE end_date <= ?)").bind(addDays(today(now), -KEEP_CHECK_DAYS)),
     env.DB.prepare("DELETE FROM staff_access WHERE expires_at < ?").bind(now),
   ]);
+  const deleted = [], failed = [];
+  await deleteAsked(env, now, failed);
 
   const { results: due } = await env.DB.prepare(
     `SELECT id, EXISTS (SELECT 1 FROM submissions WHERE competition_id = c.id)
@@ -31,7 +57,6 @@ export async function deleteOldData(env, now = Date.now()) {
   ).bind(addDays(today(now), -KEEP_DAYS)).all();
   const photos = await photosOf(env, due.map((c) => c.id));
 
-  const deleted = [], failed = [];
   for (const { id, has_rows } of due) {
     const keys = photos.get(id);
     if (!has_rows && !keys.length) continue;

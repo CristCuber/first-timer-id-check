@@ -78,6 +78,16 @@ export async function user(env, id) {
 
 export const me = async (env, token) => (await withToken(env, "/api/v0/me", token)).me;
 
+// The delegates that WCA names for a competition. Trainees are on that list
+// too, but do not count here.
+const delegatesOf = (c) => (c.delegates ?? []).filter((d) => d.delegate_status && d.delegate_status !== "trainee_delegate").map((d) => d.id);
+export const isDelegate = (c, userId) => delegatesOf(c).includes(userId);
+export async function delegateIds(env, id) {
+  const res = await get(env, `/api/v0/competitions/${id}`).catch(() => null);
+  if (!res?.ok) throw new HttpError(502, "wca_down");
+  return delegatesOf(await res.json());
+}
+
 // Who may see a competition's documents is decided by this list, and not by
 // asking for the private WCIF: to someone who may not see that, WCA answers
 // 200 with the public one.

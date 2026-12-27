@@ -20,8 +20,9 @@ The demo is the whole app with made-up people and a stand-in for WCA. It needs n
 | http://localhost:8787/?c=TestCubeOpen | The competitors' form |
 | http://localhost:8787/staff | The staff page. Signing in needs no password. |
 | http://localhost:8787/guide | The guide for checkers. `/guide#manager` is the one for managers. |
-| http://127.0.0.1:8790/be-helper | Makes the next sign-in the helper. `/be-delegate` switches back. |
+| http://127.0.0.1:8790/be-helper | Makes the next sign-in the helper. `/be-organizer` and `/be-delegate` work the same way. |
 | http://localhost:8787/__scheduled | Runs the nightly job |
+| http://127.0.0.1:8790/messages | What would have been sent to Discord |
 
 `npm run dev` runs against the real WCA instead. It needs `.dev.vars`, copied from `.dev.vars.example`, and a WCA application whose redirect URI is `http://localhost:8787/auth/callback`.
 
@@ -45,6 +46,7 @@ flowchart LR
   worker --> d1
   worker --> r2
   worker -->|"competitions, names, access"| wca
+  worker -->|"alerts"| discord["Discord"]
 ```
 
 The pages never call WCA's API themselves: every request goes through the Worker. The dotted line is the browser opening WCA's own sign-in page.
@@ -57,6 +59,8 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `src/helpers.js`, `src/codes.js` | Helpers, and codes for helpers without a WCA account |
 | `src/session.js` | The encrypted session cookie |
 | `src/wca.js` | Every request to WCA |
+| `src/deletions.js` | Deleting what one person sent, for delegates |
+| `src/alert.js` | Messages to the maintainer in Discord |
 | `src/cleanup.js`, `src/dates.js` | What is deleted, and on which day |
 | `public/form.js`, `public/staff.js` | The two pages |
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
@@ -91,8 +95,10 @@ Every request other than `GET` must come from the site itself (`Origin`), or it 
 | `DELETE /api/staff/competitions/:id/helpers/:user` | Managers | Removes a helper |
 | `POST /api/staff/competitions/:id/helpers/:user/code` | Managers | Makes a new code |
 | `PUT /api/staff/competitions/:id/birthdates` | Managers | Saves birth dates for the helpers |
+| `POST /api/staff/competitions/:id/deletions` | Delegates | Hides what one person sent, to be deleted later |
+| `DELETE /api/staff/competitions/:id/deletions/:id` | Delegates | Takes that back |
 
-Managers are the delegates and organizers of a competition.
+Managers are the delegates and organizers of a competition. Delegates here are those that WCA names for the competition, without trainees.
 
 ## Database
 
@@ -104,6 +110,7 @@ Managers are the delegates and organizers of a competition.
 | `staff_access` | A competition that a signed-in person manages, until their sign-in runs out |
 | `helpers` | A helper at one competition. Those with a code have a negative `user_id`. |
 | `birthdates` | Birth dates for helpers to see. Exists only while the competition has helpers. |
+| `deletions` | What a delegate asked to delete. When it is done, `person_key` is emptied and the rest stays as a record. |
 
 ```mermaid
 erDiagram
@@ -111,13 +118,16 @@ erDiagram
   competitions ||--o{ helpers : "competition_id"
   competitions ||--o{ birthdates : "competition_id"
   competitions ||..o{ checks : "competition_id"
+  competitions ||--o{ deletions : "competition_id"
   competitions |o..o{ staff_access : "competition_id"
+  deletions |o..o{ submissions : "deletion_id"
   checks |o..o{ submissions : "person_key"
   competitions {
     TEXT id PK
     TEXT name
     TEXT end_date
     INTEGER refreshed_at
+    INTEGER alerted
   }
   submissions {
     TEXT id PK
@@ -129,6 +139,7 @@ erDiagram
     TEXT phone
     TEXT photo_key
     INTEGER submitted_at
+    TEXT deletion_id "empty if not being deleted"
   }
   checks {
     TEXT competition_id PK
@@ -144,6 +155,7 @@ erDiagram
     INTEGER user_id PK
     TEXT competition_id PK
     INTEGER expires_at
+    INTEGER delegate "0 or 1"
   }
   helpers {
     TEXT competition_id PK, FK
@@ -160,6 +172,17 @@ erDiagram
     TEXT competition_id PK, FK
     INTEGER wca_user_id PK
     TEXT birthdate
+  }
+  deletions {
+    TEXT id PK
+    TEXT competition_id FK
+    TEXT person_key "empty when done"
+    INTEGER forms
+    INTEGER with_check "0 or 1"
+    INTEGER asked_by_id
+    TEXT asked_by_name
+    INTEGER asked_at
+    INTEGER delete_at
   }
 ```
 
@@ -178,6 +201,7 @@ A solid line is a foreign key in the database. A dotted one exists only in the c
 | See birth dates | – | From the copy in D1 | From the copy in D1 | From WCA |
 | See emails and phone numbers, and download the Excel file | – | – | – | Yes |
 | Add and remove helpers, and make codes | – | – | – | Yes |
+| Delete what one person sent, and take that back | – | – | – | Delegates only |
 | Which competitions | Those in Thailand | One | Every one they were added to | Every one they manage on WCA |
 | Until | The end of the day after the last day (the form closes) | The end of the day after the last day | Day 22 after the last day | 45 days after the first day (`managed` in `src/wca.js`) |
 
@@ -222,6 +246,25 @@ flowchart TD
 - The original document can be checked without a form, so "Not sent" and "Awaiting ID" can also go straight to "Checked" or "Needs a fix". "Undo the check" goes back to "To check" or "Not sent".
 - A new result replaces the one before it, with its remark. There is no history.
 
+**Deleting one person's data**
+
+```mermaid
+flowchart LR
+  ask["A delegate asks"] --> hidden["Hidden from everyone<br>at least 24 hours"]
+  hidden -->|"a delegate cancels"| back["As before"]
+  hidden -->|"01:00"| gone["Deleted for good"]
+  classDef hold fill:#ffd91a,stroke:#14182b,color:#14182b
+  classDef red fill:#b3261e,stroke:#b3261e,color:#ffffff
+  class hidden hold
+  class gone red
+```
+
+- The server asks WCA for the delegates again for every deletion (`delegateIds` in `src/wca.js`), because the sign-in can be two hours old. When WCA does not answer, nothing is deleted. Cancelling does not need WCA.
+- Hiding is done by the queries. Every new query on `submissions` for people to see needs `deletion_id IS NULL`, and one on `checks` has to leave out what `HIDDEN` in `src/staff.js` finds.
+- A result that is saved after the delegate asked is a new one: it is shown, and it stays.
+- A form sent later is not part of the deletion either.
+- Deleting always takes the birth date and the text of the remarks with it. The result goes only if the delegate chose that, or if the person is not on WCA's list.
+
 **Helpers**
 
 ```mermaid
@@ -245,6 +288,12 @@ sequenceDiagram
 
 - A code works once, within 24 hours. In a link it comes after `#`, so it never reaches the server's logs. It is used only when the helper presses the button, so link previews in chat apps cannot use it up.
 - WCA gives birth dates to managers only. When a manager opens the page or adds a helper, their browser saves a copy for the helpers. The refresh every 20 seconds does not fetch them again, so helpers do not see the birth date of someone who registers later until a manager opens the page again.
+
+**Alerts**
+- `DISCORD_WEBHOOK` is optional. Without it nothing is sent.
+- A message goes out when a competition reaches 200, 500, 900 and `MAX_PER_COMPETITION` forms, once for each, and whenever a delegate asks for a deletion. `competitions.alerted` holds the last step.
+- Messages never say anything about a competitor. What people do on the site does not wait for Discord, and does not fail with it.
+- The bar on the staff page is worked out in the browser (`drawFlood` in `public/staff.js`): more than 50 forms, and more than 3 for each first-timer.
 
 **Limits**
 - WCA's large answers are passed to the browser unread, because parsing them could go over the free plan's 10 ms of CPU time per request.
@@ -290,9 +339,14 @@ flowchart TD
   main["Helpers<br>helpers-main"]
   add["Add a helper<br>helpers-add"]
   code["The helper's code<br>helpers-code"]
+  ask["What to delete<br>erase-ask"]
+  sure["Type the name<br>erase-sure"]
   login -->|"WCA or a code"| list
   list --> person
   person -->|"no match, no document, remark"| draft
+  person -->|"delegates"| ask
+  ask --> sure
+  sure -->|"waits to be deleted"| list
   list --> qr
   list -->|"managers"| main
   main --> add
@@ -343,6 +397,7 @@ Whoever stores something new about a person has to change all of these together:
 3. `public/privacy.html` and its English
 4. The table in [operations](operations.md#what-is-stored-and-for-how-long)
 5. What is deleted, and when, in `public/guide.html`
+6. `deleteAsked` in `src/cleanup.js`, so that it goes when a delegate deletes the person's data
 
 ### These documents
 

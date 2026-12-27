@@ -32,6 +32,12 @@ npx wrangler rollback
 
 This goes back to the version before. It does not undo changes to the database. Afterwards, fix `main` too, or the next deployment brings the problem back.
 
+If you go back to a version from before delegates could delete data, forms that wait to be deleted are shown again and are not deleted on time. Check first whether there are any:
+
+```
+npx wrangler d1 execute first-timer --remote --command "SELECT competition_id, forms, datetime(delete_at / 1000, 'unixepoch', '+7 hours') AS due FROM deletions WHERE person_key IS NOT NULL"
+```
+
 ## What is stored, and for how long
 
 | | Where | Until |
@@ -44,7 +50,8 @@ This goes back to the version before. It does not undo changes to the database. 
 | Results for people who are not on WCA's list | D1 | The same day |
 | Results for people on WCA's list: which WCA user, the result, what did not match, by whom and when | D1 | 82 days after the last day of the competition |
 | WCA user IDs of signed-in staff and the competitions they manage | D1 | The first night after the sign-in runs out |
-| Names and dates of competitions | D1 | Not deleted |
+| The record of deletions: which competition, how many forms, who asked and when, with nothing about the competitor | D1 | 82 days after the last day |
+| Names and dates of competitions, and the last alert sent | D1 | Not deleted |
 
 ```mermaid
 flowchart LR
@@ -57,6 +64,8 @@ flowchart LR
 Days are counted from the last day of the competition. The form and the [privacy notice](https://first-timer.thailand-check-in.workers.dev/privacy) promise 30 and 90 days. The system deletes 8 days earlier, because D1 can restore deleted rows for 7 more days, and one day is left for a failed run.
 
 Excel files that staff have downloaded, and documents sent to a delegate by email, are not in the system. Staff delete those themselves.
+
+What a delegate deletes goes before these dates. See [When someone asks for their data, or to delete it](#when-someone-asks-for-their-data-or-to-delete-it).
 
 ## The nightly job
 
@@ -78,14 +87,33 @@ If one competition cannot be deleted, the others still are, the run shows as fai
 | Nobody can sign in with WCA | The logs say `WCA refused the login`. `invalid_client`: the ID or secret is wrong. Otherwise check the redirect URI. Helpers with a code can still sign in. |
 | "Sign-in has not been set up on this site yet" | `WCA_CLIENT_ID` or `WCA_CLIENT_SECRET` is missing. |
 | "Many people are sending at once" | More than 40 forms in a minute from one IP address. It passes after a minute. The limit is `SUBMIT_LIMIT` in `wrangler.jsonc`. |
-| A competition accepts no more forms (`full` in the answer) | It has 1,000. Look for abuse before raising `MAX_PER_COMPETITION` in `src/submit.js`. |
+| A competition accepts no more forms (`full` in the answer) | It has 1,000. See [Unusually many forms](#unusually-many-forms). |
+| No messages arrive in Discord | The logs say `Discord refused a message` or `Discord could not be reached`. With 401 or 404 the webhook was deleted: make a new one. With neither message, check that `DISCORD_WEBHOOK` is stored. |
+
+## Unusually many forms
+
+Discord tells you when a competition has 200, 500, 900 and 1,000 forms. At 1,000 it accepts no more. One IP address sending as fast as it may, 40 a minute, gets there in about 25 minutes.
+
+1. Look on the staff page at how many first-timers the competition has. If it really is a big one, do nothing until it is nearly full.
+2. If someone is sending forms to disrupt, tell the delegate to check the people on WCA's list and their original documents, without waiting for forms.
+3. If it is nearly full and real people still have to send theirs, raise `MAX_PER_COMPETITION` in `src/submit.js` and deploy. This may be done during a competition.
+
+The unwanted forms are deleted with everything else of the competition.
 
 ## Secrets
 
-`WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` and `SESSION_SECRET` are stored in Cloudflare and cannot be read back. Never put them in git. To replace one: `npx wrangler secret put <name>`.
+`WCA_CLIENT_ID`, `WCA_CLIENT_SECRET`, `SESSION_SECRET` and `DISCORD_WEBHOOK` are stored in Cloudflare and cannot be read back. Never put them in git. To replace one: `npx wrangler secret put <name>`.
 
 - **WCA secret leaked:** make a new one in the WCA application, then store it here.
 - **`SESSION_SECRET` leaked:** store a new random text. Everyone is signed out, and helpers with a code need a new one.
+- **`DISCORD_WEBHOOK` leaked:** delete the webhook in Discord, make a new one and store it. Whoever has the address can post in the channel, but cannot read it.
+
+### Set up Discord
+
+1. Make a private channel, and turn on its notifications on your phone.
+2. In the channel's settings, under Integrations > Webhooks, make a webhook and copy its URL.
+3. `npx wrangler secret put DISCORD_WEBHOOK`, and paste the URL when it asks.
+4. To test it, send a form yourself at a competition where you are a delegate, then delete it. A message must arrive.
 
 ## Restore the database
 
@@ -99,7 +127,20 @@ This replaces the whole database. Everything sent and checked after that moment 
 
 ## When someone asks for their data, or to delete it
 
-There is no button for this yet. It is done by hand, and requests arrive at the address in the privacy notice. First make sure that the request comes from the person or their parent.
+Requests arrive at the address in the privacy notice. First make sure that the request comes from the person or their parent.
+
+### To delete it
+
+1. Pass it on to the delegate of the competition, with the name and email of the person who asked.
+2. The delegate opens that name on the staff page and presses “Delete this person’s data”. Discord tells you that a deletion was asked for.
+3. The data is hidden at once, and deleted for good at 01:00 once 24 hours have passed. Until then a delegate can cancel.
+4. The delegate asks the staff of the competition to delete their Excel files and emails, and tells the person who asked that D1 can restore the rows for 7 more days.
+
+A birth date comes back when a manager opens the staff page, if the competition has helpers and the person is still registered on WCA.
+
+### By hand
+
+For when someone asks to see or have a copy of their data, when the delegate cannot be reached, or more than 45 days after the first day of the competition, when delegates can no longer open it.
 
 Find what they sent:
 
@@ -144,11 +185,13 @@ The two delete commands have not been tried yet. Try them on a form that you sen
    - `npx wrangler secret put WCA_CLIENT_ID`
    - `npx wrangler secret put WCA_CLIENT_SECRET`
    - `npx wrangler secret put SESSION_SECRET` (any long random text, such as the output of `openssl rand -base64 32`)
+7. [Set up Discord](#set-up-discord) if you want alerts.
 
 If the address changes, change it in `docs/` too, and print the QR codes again.
 
 ## Known risks
 
 - **One maintainer.** Nobody else can deploy or reach the data if the maker of the application is away. A second person needs access to Cloudflare, the WCA application and this repository.
-- **Requests about personal data are handled by hand,** as described above.
+- **Requests about personal data are passed on by hand.** Delegates can delete on the site, but requests reach the maintainer first, and showing someone their data still takes commands.
+- **Alerts do not stop anyone from flooding a competition.** They only tell you before it is full.
 - **No backup beyond the 7 days of D1,** and none of the photos. This is on purpose: a backup would outlive the promise to delete.
