@@ -1,12 +1,13 @@
-// Every screen in both languages and both themes, on the narrowest phone that
+// Every screen in Thai, English and the language of the site, in both themes, on the narrowest phone that
 // is still in use: nothing sticks out, nothing is left untranslated, and all
 // text can be read against its background (WCAG AA).
+import { LANGUAGE } from "../../public/config.js";
 import { COMP, expect, send, signIn, test } from "./app.js";
 
 test.use({ noFonts: false, viewport: ({ viewport, isMobile }, use) => use(isMobile ? { width: 320, height: 640 } : viewport) });
 
 async function problems(lang) {
-  const { TEXTS } = await import("/lang/th.js");
+  const { TEXTS } = lang === "en" ? { TEXTS: {} } : await import(`/lang/${lang}.js`);
   const found = [];
   const name = (el) => `${el.tagName.toLowerCase()}${el.id && "#" + el.id}${el.className && "." + el.className}: ${el.textContent.trim().slice(0, 40)}`;
   const dialog = [...document.querySelectorAll("dialog[open]")].at(-1);
@@ -41,8 +42,8 @@ async function problems(lang) {
   for (const el of all) {
     const text = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data).join("").trim();
     if (!text) continue;
-    if (lang === "en" && /[\u0E00-\u0E7F]/.test(text.replace(/\(ผู้แข่งทดสอบ 1\)/, "")) && !el.closest("[data-both], [data-other]")) found.push(`still Thai: ${name(el)}`);
-    if (lang === "th" && TEXTS[text] && TEXTS[text] !== text) found.push(`still English: ${name(el)}`);
+    if (lang !== "th" && /[\u0E00-\u0E7F]/.test(text.replace(/\(ผู้แข่งทดสอบ 1\)/, "")) && !el.closest("[data-both], [data-other]")) found.push(`still Thai: ${name(el)}`);
+    if (TEXTS[text] && TEXTS[text] !== text) found.push(`still English: ${name(el)}`);
     if (el.matches(":disabled")) continue;
     const style = getComputedStyle(el), size = parseFloat(style.fontSize);
     const [a, b] = [light(style.color), light(behind(el))].sort((x, y) => y - x);
@@ -52,10 +53,10 @@ async function problems(lang) {
   return found;
 }
 
-for (const lang of ["th", "en"]) {
+for (const lang of new Set(["th", "en", LANGUAGE ?? "en"])) {
   for (const theme of ["light", "dark"]) {
     test.describe(`${lang}, ${theme}`, () => {
-      test.use({ colorScheme: theme });
+      test.use({ colorScheme: theme, language: lang === "en" ? "th" : lang });
       let looks;
       test.beforeEach(async ({ page }) => {
         await page.addInitScript((to) => localStorage.setItem("lang", to), lang);

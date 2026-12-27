@@ -1,5 +1,5 @@
 // The competitors' form.
-import { COMP, ONE, TWO, button, expect, heading, stored, test } from "./app.js";
+import { COMP, ONE, TWO, button, expect, heading, signIn, stored, test } from "./app.js";
 
 test.skip(({ isMobile }) => !isMobile, "competitors use their phones");
 
@@ -247,6 +247,48 @@ test("the Thai is loaded only by those who read it, and a page works without it"
   await page.unroute("**/lang/th.js");
   await page.reload();
   await expect(heading(page, "ประกาศความเป็นส่วนตัว")).toBeVisible();
+});
+
+test.describe("a site in English only", () => {
+  test.use({ language: null });
+  test("has no other language, also on a device in Thai", async ({ app, page, photo }) => {
+    const loaded = [];
+    page.on("request", (r) => r.url().includes("/lang/") && loaded.push(r.url()));
+    await page.addInitScript(() => localStorage.setItem("lang", "th"));
+    // Also what is hidden. The poster, the title of the form and what shows without JavaScript are for each country to write.
+    const thai = () => page.evaluate(() => {
+      const list = [];
+      for (const el of document.querySelectorAll("title, body :not([data-both], [data-both] *)")) {
+        const own = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data);
+        for (const text of [...own, ...[...el.attributes].map((a) => a.value)]) {
+          if (/[\u0E00-\u0E7F]/.test(text.replace(/\(ผู้แข่งทดสอบ 1\)/, ""))) list.push(text);
+        }
+      }
+      return list;
+    });
+    for (const path of ["/", "/privacy", "/guide"]) {
+      await page.goto(path);
+      await expect(page.locator("h1").first()).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page.locator(".lang")).toHaveCount(0);
+      expect(await thai(), path).toEqual([]);
+    }
+    await page.goto(`/?c=${COMP}`);
+    await page.locator("#people button").first().click();
+    await page.locator("#pick").click();
+    await page.locator("#library").setInputFiles(photo);
+    await page.locator("#look > button").click();
+    await page.locator("#spelling [value=right]").check();
+    await page.locator("#email").fill("one@example.com");
+    await page.locator("#send").click();
+    await expect(heading(page, "Details sent")).toBeVisible();
+    await expect(page.locator("[data-other]")).toHaveCount(0);
+    expect(await thai(), "the form").toEqual([]);
+    await signIn(app, page);
+    await expect(page.locator(".lang")).toHaveCount(0);
+    expect(await thai(), "the staff page").toEqual([]);
+    expect(loaded).toEqual([]);
+  });
 });
 
 test("nobody who reads Thai sees the English first", async ({ page }) => {

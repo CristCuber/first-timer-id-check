@@ -1,14 +1,13 @@
-// Thai or English. Pages are written in English; lang/th.js holds the Thai, and
-// only those who read Thai load it. Texts made with T(), live() or put() change
-// by themselves when the language does, so nothing that people have typed or
-// chosen is lost.
-import { COUNTRY, EMAIL, NIGHTLY_UTC_HOUR, TEXTS } from "./config.js";
+// English, and the other language of the site if it has one. Pages are written
+// in English; lang/<code>.js holds the other, and only those who read it load
+// it. Texts made with T(), live() or put() change by themselves when the
+// language does, so nothing that people have typed or chosen is lost.
+import { COUNTRY, EMAIL, LANGUAGE, NIGHTLY_UTC_HOUR, TEXTS } from "./config.js";
 import { localTime } from "./time.js";
 
 const root = document.documentElement;
-/** @type {Record<Language, Partial<Record<TextKey, string>> | undefined>} */
-const texts = { en: {}, th: undefined };
-/** @type {Language} */
+/** @type {Record<string, Partial<Record<TextKey, string>> | undefined>} */
+const texts = { en: {} };
 let lang = "en";
 
 // A key is the English text. Some end with # and a word, see lang/th.js.
@@ -49,7 +48,7 @@ export function say(id, key) {
 const formatter = (Type, options) => {
   /** @type {Record<string, any>} */
   const made = {};
-  return () => (made[lang] ??= new Type(lang === "th" ? "th-TH" : "en-GB", options));
+  return () => (made[lang] ??= new Type(lang === "en" ? "en-GB" : lang, options));
 };
 /** @param {Intl.DateTimeFormatOptions} options @returns {(date: Date | Time) => string} */
 export const dateFormat = (options) => {
@@ -79,9 +78,9 @@ const nodes = (part) => {
   return list;
 };
 
-/** @type {Language} */
+/** @type {string} */
 let wanted;
-/** @param {Language} to */
+/** @param {string} to */
 async function change(to) {
   wanted = to;
   texts[to] ??= (await import(`./lang/${to}.js`)).TEXTS;
@@ -89,7 +88,7 @@ async function change(to) {
   root.lang = lang = to;
   for (const node of nodes(root)) for (const update of updates.get(node) ?? []) update();
 }
-/** @param {Language} to */
+/** @param {string} to */
 async function choose(to) {
   try { await change(to); } catch { /* no signal: the language stays as it is */ }
   if (lang !== to) return;
@@ -99,7 +98,7 @@ async function choose(to) {
 // For what is written in HTML: the page itself, or a part that is added later.
 // data-both: as it is written, in every language. data-key: the key, where the
 // text is not. data-text: a text of the country, from config.js, with data-other
-// in the language not chosen. data-email: the address of the country.
+// in the language not chosen, if there is one. data-email: the address of the country.
 /** @param {Node} part */
 export function adopt(part) {
   for (const node of nodes(part)) {
@@ -108,10 +107,12 @@ export function adopt(part) {
     if (node === el) {
       const text = TEXTS[el.dataset.text];
       if (text) {
+        const other = "other" in el.dataset;
+        if (other && !LANGUAGE) { el.remove(); continue; }
         el.append(live(() => {
-          const to = "other" in el.dataset ? (lang === "th" ? "en" : "th") : lang;
-          if (to !== lang) el.lang = to;
-          return text[to];
+          const to = !other ? lang : lang === "en" && LANGUAGE || "en";
+          if (other) el.lang = to;
+          return text[to] ?? text.en;
         }));
       }
       if ("email" in el.dataset) Object.assign(el, { href: `mailto:${EMAIL}`, textContent: EMAIL });
@@ -127,19 +128,20 @@ export function adopt(part) {
 }
 adopt(root);
 for (const box of document.querySelectorAll(".lang")) {
+  if (!LANGUAGE) { box.remove(); continue; }
   box.role = "group";
-  box.ariaLabel = "ภาษา / Language";
-  for (const [to, label, name] of /** @type {[Language, string, string][]} */ ([["th", "TH", "ไทย"], ["en", "EN", "English"]])) {
-    const button = document.createElement("button");
-    Object.assign(button, { type: "button", textContent: label, title: name, lang: to, onclick: () => choose(to) });
+  liveAttr(box, "aria-label", T("Language"));
+  for (const to of [LANGUAGE, "en"]) {
+    const button = document.createElement("button"), name = new Intl.DisplayNames([to], { type: "language" }).of(to);
+    Object.assign(button, { type: "button", textContent: to.split("-")[0].toUpperCase(), title: name, lang: to, onclick: () => choose(to) });
     liveAttr(button, "aria-pressed", () => String(lang === to));
     box.append(button);
   }
 }
 
 // theme.js has chosen the language, and hides the page until it is translated.
-// Without its Thai a page is still of use in English. This does not use await
+// Without the texts a page is still of use in English. This does not use await
 // at the top: older versions of Safari then run other modules too early.
-const first = /** @type {Language} */ (root.lang);
+const first = root.lang;
 root.lang = lang;
 change(first).catch(() => {}).then(() => { delete root.dataset.wait; });

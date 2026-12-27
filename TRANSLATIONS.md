@@ -225,6 +225,7 @@
 | 178 | เลือกงานใหม่ | Change competition |
 | 179 | รูปและข้อมูลที่กรอกไว้จะหาย กลับไปเลือกงานใหม่ไหม | The photo and details you entered will be lost. Go back and choose another competition? |
 | 180 | โหมดมืด | Dark mode |
+| 471 | ภาษา | Language |
 | 181 | ถ้าผู้แข่งเป็นเด็ก ให้ผู้ปกครองช่วยกรอก | If the competitor is a child, a parent or guardian should help fill this in. |
 | 183 | รูปจะถูกลบภายใน 30 วันหลังจบงาน | The photo is deleted within 30 days after the competition. |
 | 185 | อีเมลและเบอร์โทรใช้ติดต่อกลับ เมื่อต้องสอบถามข้อมูลเพิ่มเติมหรือมีข้อสงสัย | We use your email and phone number only to contact you if we need more information or have a question. |

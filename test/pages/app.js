@@ -1,6 +1,7 @@
 // What every test of the pages starts with: the whole app with an empty
 // database, and a check that the page itself reported no errors.
 import { test as base, expect } from "@playwright/test";
+import { LANGUAGE } from "../../public/config.js";
 import { startApp } from "../harness.js";
 
 export { expect };
@@ -33,6 +34,10 @@ export const test = base.extend({
 
   baseURL: ({ app }, use) => use(app.base),
 
+  // The language beside English. The tests press buttons by their Thai names, so
+  // they have Thai whatever the site is set to.
+  language: ["th", { option: true }],
+
   empty: [async ({ app }, use) => {
     app.sql(TABLES.map((t) => `DELETE FROM ${t};`).join(" "));
     app.wca.signInAs("delegate");
@@ -41,13 +46,21 @@ export const test = base.extend({
 
   // Every page must be free of errors. The security headers block things without
   // telling the visitor, so listen for that too.
-  watch: [async ({ context, noFonts }, use) => {
+  watch: [async ({ context, noFonts, language }, use) => {
     const errors = [];
     const watch = async (c) => {
       await c.addInitScript(() => addEventListener("securitypolicyviolation", (e) => console.error(`CSP blocked ${e.blockedURI} (${e.violatedDirective})`)));
       c.on("weberror", (e) => errors.push(e.error().stack));
       c.on("console", (m) => { if (m.text().startsWith("CSP blocked")) errors.push(m.text()); });
       if (noFonts) await c.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+      if (language === LANGUAGE) return;
+      for (const [file, name] of [["config.js", "LANGUAGE"], ["theme.js", "other"]]) {
+        await c.route(`**/${file}`, async (route) => {
+          const response = await route.fetch(), line = `const ${name} = ${JSON.stringify(LANGUAGE)};`, body = await response.text();
+          expect(body).toContain(line);
+          await route.fulfill({ response, body: body.replace(line, `const ${name} = ${JSON.stringify(language)};`) });
+        });
+      }
     };
     await watch(context);
     await use(watch);

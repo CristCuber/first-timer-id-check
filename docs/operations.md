@@ -191,7 +191,7 @@ The two delete commands have not been tried yet. Try them on a form that you sen
 1. `npx wrangler login`
 2. `npx wrangler d1 create first-timer`, then put the `database_id` it prints into `wrangler.jsonc`.
 3. Turn on R2 in the Cloudflare dashboard (Storage & databases > R2), then `npx wrangler r2 bucket create first-timer-photos`. Leave public access off.
-4. For a country other than Thailand, change `public/config.js`, and the cron in `wrangler.jsonc` to the same hour. Everything in `config.js` has to be yours, also the name, the address and the law in the privacy notice: see [development](development.md#the-country-and-the-time).
+4. For a country other than Thailand, change `public/config.js`, and the cron in `wrangler.jsonc` to the same hour. Everything in `config.js` has to be yours, also the name, the address and the law in the privacy notice: see [development](development.md#the-country-and-the-time). For another language, or English only, see [the languages](development.md#the-languages).
 5. `npm run deploy`. It prints the address of the site.
 6. Create an application at https://www.worldcubeassociation.org/oauth/applications with the redirect URI `<site address>/auth/callback` and the scopes `public manage_competitions`.
 7. Store the secrets. Each command asks for the value:

@@ -11,11 +11,10 @@ type Day = string;
 type Time = number;
 /** `u<WCA user ID>`, or `s<submission ID>` for someone who is not on WCA's list. */
 type PersonKey = string;
-type Language = "th" | "en";
 /** The English of a text on the site, as in public/lang/th.js. */
 type TextKey = keyof typeof import("../public/lang/th.js").TEXTS;
-/** A text in both languages. */
-type Both = { th: string; en: string };
+/** A text in English, and by code in the other language of the site. */
+type Both = { en: string } & Partial<Record<string, string>>;
 
 // ---- What the server answers
 

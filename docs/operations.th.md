@@ -190,7 +190,7 @@ npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions 
 1. `npx wrangler login`
 2. `npx wrangler d1 create first-timer` แล้วนำ `database_id` ที่ได้ไปใส่ใน `wrangler.jsonc`
 3. เปิด R2 ใน Cloudflare dashboard (Storage & databases > R2) แล้วรัน `npx wrangler r2 bucket create first-timer-photos` อย่าเปิดให้เข้าถึงแบบสาธารณะ
-4. ถ้าเป็นประเทศอื่น ให้แก้ `public/config.js` และแก้ cron ใน `wrangler.jsonc` ให้เป็นเวลาเดียวกัน ทุกค่าใน `config.js` ต้องเป็นของคุณ รวมถึงชื่อ อีเมล และกฎหมายในประกาศความเป็นส่วนตัว ดู[คู่มือผู้พัฒนา](development.th.md#ประเทศและเวลา)
+4. ถ้าเป็นประเทศอื่น ให้แก้ `public/config.js` และแก้ cron ใน `wrangler.jsonc` ให้เป็นเวลาเดียวกัน ทุกค่าใน `config.js` ต้องเป็นของคุณ รวมถึงชื่อ อีเมล และกฎหมายในประกาศความเป็นส่วนตัว ดู[คู่มือผู้พัฒนา](development.th.md#ประเทศและเวลา) ถ้าจะใช้ภาษาอื่นหรืออังกฤษอย่างเดียว ดู[ภาษาของเว็บ](development.th.md#ภาษาของเว็บ)
 5. `npm run deploy` จะแสดงที่อยู่ของเว็บ
 6. สร้าง application ที่ https://www.worldcubeassociation.org/oauth/applications ใส่ redirect URI เป็น `<ที่อยู่เว็บ>/auth/callback` และ scopes เป็น `public manage_competitions`
 7. ใส่ secret แต่ละคำสั่งจะถามค่า

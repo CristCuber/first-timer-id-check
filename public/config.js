@@ -13,6 +13,14 @@ export const TIME_ZONE = "Asia/Bangkok";
  */
 export const NIGHTLY_UTC_HOUR = 18;
 
+/**
+ * The language that the pages have beside English: a code such as "de", with the
+ * texts in lang/de.js. With null they are in English only. theme.js cannot read
+ * it here, so it must say the same.
+ * @type {string | null}
+ */
+export const LANGUAGE = "th";
+
 /** Where people write to about their data: the address in the privacy notice. */
 export const EMAIL = "tchaikraveephand@worldcubeassociation.org";
 
@@ -26,7 +34,8 @@ export const POSTER = [
 ];
 
 /**
- * What the pages say differently in each country, by the data-text of an element.
+ * What the pages say differently in each country, by the data-text of an element:
+ * in English, and in the language above.
  * @type {Record<string, Both>}
  */
 export const TEXTS = {

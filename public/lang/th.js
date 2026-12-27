@@ -1,13 +1,15 @@
 // The Thai of every text on the site. The code and the pages hold the English,
 // which is the key here; {name} and the like are filled in. Where one English
 // text needs two in Thai, the key ends with # and a word to tell them apart.
-// `npm test` fails when a text is missing.
+// `npm test` fails when a text is missing. Keep this file on a site without Thai
+// too: it is the list of all texts, and the tests use it.
 export const TEXTS = {
   // ฟอร์มผู้แข่ง: เลือกงาน
   "First-timer identity check": "ยืนยันตัวตนผู้แข่งใหม่",
   "First competition?": "แข่งครั้งแรก",
   "Verify your identity": "มายืนยันตัวตนกัน",
   "Dark mode": "โหมดมืด",
+  "Language": "ภาษา",
   "Choose the competition you registered for": "เลือกงานที่คุณสมัครไว้",
   "Loading competitions…": "กำลังโหลดรายการ…",
   "Today": "แข่งวันนี้",

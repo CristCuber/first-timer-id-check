@@ -41,6 +41,20 @@ test("the nightly job runs at the hour that the pages promise", () => {
   assert.match(read("wrangler.jsonc"), new RegExp(`"crons": \\["0 ${config.NIGHTLY_UTC_HOUR} \\* \\* \\*"\\]`));
 });
 
+test("theme.js has the same language as config.js", () => {
+  assert.ok(read("public/theme.js").includes(`const other = ${JSON.stringify(config.LANGUAGE)};`), `const other = ${JSON.stringify(config.LANGUAGE)}`);
+  assert.notEqual(config.LANGUAGE, "en", "every site has English: null is for English only");
+});
+
+test("a site without Thai shows none", () => {
+  if (config.LANGUAGE === "th") return;
+  const thai = /[\u0E00-\u0E7F]/;
+  assert.deepEqual(config.POSTER.filter(({ text }) => thai.test(text)), [], "POSTER in config.js");
+  for (const page of ["index", "privacy", "staff", "guide"]) {
+    assert.deepEqual(read(`public/${page}.html`).split("\n").filter((line) => thai.test(line)), [], `${page}.html`);
+  }
+});
+
 test("only config.js says which country and time zone it is", () => {
   const files = ["src", "public"].flatMap((dir) => readdirSync(join(root, dir)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
   for (const file of files.filter((f) => f !== "public/config.js")) {

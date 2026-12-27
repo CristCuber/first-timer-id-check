@@ -4,13 +4,15 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { TEXTS } from "../public/config.js";
-import { TEXTS as TH } from "../public/lang/th.js";
+import { LANGUAGE, TEXTS } from "../public/config.js";
 import { xlsx } from "../public/xlsx.js";
 import { KEEP_CHECK_DAYS, addDays, deleteOn, startOf, today } from "../src/dates.js";
 import { startApp } from "./harness.js";
 
 const STAFF = readdirSync(join(import.meta.dirname, "../public")).filter((name) => /^staff.*\.js$/.test(name));
+// The Thai is the list of all texts, also on a site that does not use it.
+const LANGUAGES = {};
+for (const code of new Set(["th", LANGUAGE ?? "th"])) LANGUAGES[code] = (await import(`../public/lang/${code}.js`)).TEXTS;
 
 let app;
 before(async () => { app = await startApp({ port: 8797, wcaPort: 8798 }); });
@@ -378,9 +380,10 @@ test("a code lets one device in, once, for one competition", async () => {
   assert.ok(statuses.includes(429), "guessing is slowed down");
 });
 
-test("every text has Thai, and the other way round", () => {
+test("every text has its translation, and the other way round", () => {
   const thai = /[\u0E00-\u0E7F]/, letter = /\p{L}/u, same = ["name@example.com", "XXXX-XXXX-XXXX"];
-  for (const [name, { th, en }] of Object.entries(TEXTS)) assert.ok(th && en && !thai.test(en), `${name} in config.js`);
+  const own = [LANGUAGE ?? "en", "en"];
+  for (const [name, text] of Object.entries(TEXTS)) assert.ok(own.every((code) => text[code]) && !thai.test(text.en), `${name} in config.js: ${own}`);
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
   const used = new Set(), named = new Set();
   for (const name of ["index.html", "privacy.html", "staff.html", "guide.html"]) {
@@ -390,21 +393,24 @@ test("every text has Thai, and the other way round", () => {
       if (!letter.test(text)) continue;
       const key = tag.match(/data-key="([^"]*)"/)?.[1] ?? text.trim();
       used.add(key);
-      // The title of a page may be in Thai: apps show it for a link, without running scripts.
-      const may = [key.replace(/#\w+$/, ""), ...(tag.startsWith("title") ? [TH[key]] : [])];
+      // A title may be in the language of the site: apps show it for a link, without running scripts.
+      const may = [key.replace(/#\w+$/, ""), ...(tag.startsWith("title") && LANGUAGE ? [LANGUAGES[LANGUAGE][key]] : [])];
       assert.ok(may.includes(text.trim()), `${name}: "${text.trim()}" is not one of: ${may.join(", ")}`);
     }
     for (const [, text] of page.matchAll(/(?:placeholder|aria-label|alt)="([^"]+)"/g)) if (letter.test(text)) used.add(text);
   }
   assert.deepEqual([...named].sort(), Object.keys(TEXTS).sort(), "the texts in config.js, and those that the pages show");
-  assert.deepEqual([...used].filter((k) => !TH[k] && !same.includes(k)), [], "missing in lang/th.js");
   // `npm run check` finds what the code uses and th.js does not have.
-  for (const name of ["form.js", ...STAFF]) for (const [, text] of read(name).matchAll(/"([^"\n]*)"/g)) if (TH[text]) used.add(text);
-  assert.deepEqual(Object.keys(TH).filter((k) => !used.has(k)), [], "in lang/th.js but not used");
+  for (const name of ["form.js", "lang.js", ...STAFF]) for (const [, text] of read(name).matchAll(/"([^"\n]*)"/g)) if (LANGUAGES.th[text]) used.add(text);
   const holes = (s) => (s.match(/\{\w+\}/g) ?? []).sort();
-  for (const [en, th] of Object.entries(TH)) {
-    assert.deepEqual(holes(th), holes(en), en);
-    assert.ok(th && !thai.test(en), en);
+  for (const [code, texts] of Object.entries(LANGUAGES)) {
+    assert.deepEqual([...used].filter((k) => !texts[k] && !same.includes(k)), [], `missing in lang/${code}.js`);
+    assert.deepEqual(Object.keys(texts).filter((k) => !used.has(k)), [], `in lang/${code}.js but not used`);
+    for (const [en, text] of Object.entries(texts)) {
+      assert.deepEqual(holes(text), holes(en), `${code}: ${en}`);
+      for (const [, days] of en.matchAll(/(\d+) days/g)) assert.ok(text.includes(days), `${code}: ${en}`);
+      assert.ok(!thai.test(en), en);
+    }
   }
 });
 
@@ -412,11 +418,11 @@ test("the guide names buttons as they are on the pages", () => {
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
   const pages = ["index.html", "staff.html", "form.js", ...STAFF].map(read).join();
   const named = (s) => [...s.matchAll(/“([^”]+)”/g)].map(([, label]) => label);
-  const texts = [...read("guide.html").matchAll(/>([^<>]+)</g)].map(([, s]) => s.trim()).filter((s) => TH[s]);
+  const texts = [...read("guide.html").matchAll(/>([^<>]+)</g)].map(([, s]) => s.trim()).filter((s) => LANGUAGES.th[s]);
   assert.ok(texts.flatMap(named).length > 10);
   for (const text of texts) {
     for (const label of named(text)) assert.ok(pages.includes(`"${label}"`) || pages.includes(`>${label}<`), label);
-    assert.deepEqual(named(TH[text]), named(text).map((label) => TH[label]), text);
+    for (const [code, to] of Object.entries(LANGUAGES)) assert.deepEqual(named(to[text]), named(text).map((label) => to[label]), `${code}: ${text}`);
   }
 });
 

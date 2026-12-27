@@ -1,4 +1,4 @@
-// Dark or light, and Thai or English. This runs before the page is drawn, so
+// Dark or light, and which language. This runs before the page is drawn, so
 // nobody sees a flash of the other one. Both follow the device until someone
 // presses a button.
 (() => {
@@ -15,12 +15,18 @@
   }
   apply();
 
-  // lang.js does the rest. The pages are in English: for Thai, base.css hides
-  // the page until it has been translated, and the texts are fetched already.
+  // The language beside English: the same as LANGUAGE in config.js.
+  /** @type {string | null} */
+  const other = "th";
+
+  // lang.js does the rest. The pages are in English: for the other language,
+  // base.css hides the page until it has been translated, and the texts are
+  // fetched already.
   /** @type {string | null} */
   let lang = null;
   try { lang = localStorage.getItem("lang"); } catch { /* storage is blocked */ }
-  if (lang !== "th" && lang !== "en") lang = navigator.language.toLowerCase().startsWith("th") ? "th" : "en";
+  const theirs = `${navigator.language}-`.toLowerCase(); // "de-AT" is for "de", "fil" is not for "fi"
+  if (!other || (lang !== other && lang !== "en")) lang = other && theirs.startsWith(`${other}-`.toLowerCase()) ? other : "en";
   root.lang = lang;
   if (lang !== "en") {
     root.dataset.wait = "";

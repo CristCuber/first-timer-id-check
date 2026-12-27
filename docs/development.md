@@ -67,7 +67,7 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/staff-state.js` | What the parts of the staff page share: the state and small helpers |
 | `public/staff-list.js`, `staff-person.js`, `staff-erase.js`, `staff-helpers.js` | Its parts: the list, one person and their result, deleting, the helpers |
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
-| `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, and the texts. The server reads it too. |
+| `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, the language beside English, and the texts. The server reads it too. |
 | `public/time.js` | Days and times in that country, for the server and the pages |
 | `public/dom.js`, `public/lang.js`, `public/lang/th.js` | Shared helpers, language switching, the Thai texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
@@ -394,24 +394,42 @@ The parts call each other, for example the list opens a person. So code that run
 
 - The hour of the nightly job is in `wrangler.jsonc` as well, because Cloudflare cannot read it from `config.js`. `npm test` fails when the two differ. The hour is in UTC, so summer time moves the job by an hour on the local clock.
 - A site has one time zone. A country with several would need one for each competition.
-- `TEXTS` holds what the pages say differently in each country, in Thai and English: who is responsible, the law, where the data is, people's rights, and the accepted documents. An element shows one with `data-text="<name>"`. `EMAIL`, `POSTER` and `ALERT_LANGUAGE` are for the privacy notice, the poster and the messages in Discord.
+- `TEXTS` holds what the pages say differently in each country, in English and the language of the site: who is responsible, the law, where the data is, people's rights, and the accepted documents. An element shows one with `data-text="<name>"`. `EMAIL`, `POSTER` and `ALERT_LANGUAGE` are for the privacy notice, the poster and the messages in Discord.
 - A text in HTML can say `{country}` and `{nightly}`, the time of the nightly job in the country.
 - `npm test` fails when the site is set to another country and still has the name, address, time zone or law of the one for Thailand.
 - The rules for checking in the guide, such as competing without a document, are the same for every country. Where they differ, change `public/guide.html`.
 
 ### Texts
 
-A text that differs in each country goes in `public/config.js`, in both languages: see [above](#the-country-and-the-time). For all others:
+A text that differs in each country goes in `public/config.js`, in each language of the site: see [above](#the-country-and-the-time). For all others:
 
 1. Write the English in the page or script.
 2. Add the Thai to `public/lang/th.js`, with the English as the key. Delete keys that are no longer used. When you change the English, change the key too.
 3. Update `TRANSLATIONS.md`, the table in which the texts are reviewed.
+4. On a site with another language, add it to that file as well.
 
 Where one English text needs two in Thai, end the key with `#` and a word, such as `Date of birth#document`. In HTML the key then goes in `data-key`.
 
 Apps show the `<title>` of a page for a link, without running the page, so it is as the file has it. It is in English, except on the form, whose link goes to competitors: `<title data-key="First-timer identity check">` holds the Thai. To change the language of a title, write the text of that language there, exactly as in its file, and the English in `data-key`. An English title needs no `data-key`.
 
-`npm test` fails when a text has no Thai, or when a key is not used. Only those who read Thai load `th.js`. `theme.js` chooses the language and hides the page until it is translated; when `th.js` cannot be loaded, the page is in English. The last page of the form always shows both languages, and the poster with the QR code every line of `POSTER`.
+`npm test` fails when a text has no Thai, or when a key is not used. Only those who read Thai load `th.js`. `theme.js` chooses the language and hides the page until it is translated; when `th.js` cannot be loaded, the page is in English. The last page of the form shows both languages, if the site has two, and the poster with the QR code every line of `POSTER`.
+
+### The languages
+
+A site is in English, and in one other language if it has one: `LANGUAGE` in `public/config.js`. It is a code such as `"th"` or `"de"`, or `null` for English only. Visitors get the language of their device if the site has it, and English if not. With `null` there are no buttons to change it.
+
+To change the language of a site:
+
+1. Copy `public/lang/th.js` to `public/lang/<code>.js` and translate each text on the right from the English on the left. Keep `{name}` and the like, and the names of buttons in “ ” exactly as they are translated elsewhere in the file. Skip this for English only.
+2. Set `LANGUAGE` in `public/config.js`, and `other` in `public/theme.js` to the same. `theme.js` runs before the page is drawn and cannot read `config.js`.
+3. In `public/config.js`, write `TEXTS` in English and that language, and `POSTER`. `ALERT_LANGUAGE` can only be `"th"` or `"en"`.
+4. In `public/index.html`, change the `<title>` (see [Texts](#texts)) and the line in `<noscript>`, which shows without JavaScript.
+
+`npm test` finds what is missing or still in Thai. Keep `th.js` on every site: it is the list of all texts, and the page tests press the buttons by their Thai names, whatever the site is set to. Visitors do not load it.
+
+- A text that is missing in the file shows in English.
+- Languages written from right to left do not work yet, and there are no plural forms: write “Forms: {n}” where a language needs them.
+- Letters that the font Anuphan does not have, such as Japanese, are in the font of the device.
 
 ### The guide on the site
 
@@ -455,11 +473,11 @@ npx playwright install chromium webkit
 |---|---|---|
 | `npm run check` | `src/`, `public/` | Names of fields and functions, with TypeScript. Takes a few seconds. |
 | `npm run test:server` | `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
-| | `test/country.test.js` | Days in other time zones, that only `config.js` decides the country, and that another country does not keep the texts for Thailand |
+| | `test/country.test.js` | Days in other time zones, that only `config.js` decides the country, and that another country does not keep the texts, or the Thai, of the site for Thailand |
 | | `test/deletion.test.js` | What is deleted on which day |
 | `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to sending |
 | | `test/pages/staff.spec.js` | The staff page: results, helpers, deleting, the refresh every 20 seconds |
-| | `test/pages/looks.spec.js` | Every screen in Thai and English, light and dark: nothing sticks out at 320 px, nothing is untranslated, and text can be read against its background |
+| | `test/pages/looks.spec.js` | Every screen in Thai, English and the language of the site, light and dark: nothing sticks out at 320 px, nothing is untranslated, and text can be read against its background |
 
 `test/data-deletion.md` and `test/dark-mode.md` are lists of cases with results, in Thai.
 
