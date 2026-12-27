@@ -195,7 +195,7 @@ test("when WCA's list does not load, people can still type their name", async ({
   await takePhoto(page, photo);
 });
 
-test("only competitions in Thailand that are not over can be chosen", async ({ page }) => {
+test("only competitions in the country that are not over can be chosen", async ({ page }) => {
   const home = heading(page, "แข่งครั้งแรก มายืนยันตัวตนกัน");
   await page.goto("/");
   await expect(page.locator("#comps a")).toHaveText([/Test Cube Open/, /Other Test Open/]);

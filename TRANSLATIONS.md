@@ -1,6 +1,6 @@
 # ตารางคำแปลให้ตรวจ
 
-แก้คำไหน บอกเลขข้อกับคำที่ต้องการได้เลย `{name}` `{n}` `{date}` คือที่ที่ระบบเติมชื่อ จำนวน หรือวันที่
+แก้คำไหน บอกเลขข้อกับคำที่ต้องการได้เลย `{name}` `{n}` `{date}` คือที่ที่ระบบเติมชื่อ จำนวน หรือวันที่ ส่วน `{country}` คือชื่อประเทศ และ `{nightly}` คือเวลาลบประจำคืน
 
 
 ## ฟอร์มผู้แข่ง: เลือกงาน
@@ -232,25 +232,20 @@
 | 186 | อ่านประกาศความเป็นส่วนตัว | Read the privacy notice |
 | 187 | ประกาศความเป็นส่วนตัว | Privacy notice |
 | 188 | ผู้รับผิดชอบข้อมูล | Who is responsible |
-| 189 | ธนัย ชัยกระวีพันธ์ (Tanai Chaikraveephand) | Tanai Chaikraveephand |
 | 190 | ใช้ข้อมูลอะไร เพื่ออะไร | What we use, and why |
 | 191 | รูปเอกสารและชื่อ: ยืนยันตัวตนผู้แข่งใหม่ ตามกฎ WCA ข้อ 2e | Photo of the document and name: to verify first-time competitors, under WCA Regulation 2e |
 | 192 | อีเมลและเบอร์โทร: ติดต่อกลับเพื่อสอบถามข้อมูลเพิ่มเติมหรือเมื่อมีข้อสงสัย | Email and phone number: to contact you if we need more information or have a question |
 | 193 | วันเกิดจากระบบสมัคร WCA: เทียบกับเอกสาร | Date of birth from your WCA registration: to compare with the document |
-| 194 | ใช้ฐานประโยชน์โดยชอบด้วยกฎหมาย มาตรา 24(5) พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล | The legal basis is legitimate interest, section 24(5) of Thailand's Personal Data Protection Act. |
 | 195 | เก็บไว้นานแค่ไหน | How long we keep it |
 | 197 | ไฟล์รายชื่อที่เจ้าหน้าที่ดาวน์โหลด: เจ้าหน้าที่ลบภายใน 30 วันหลังจบงาน | Lists that staff have downloaded: deleted by them within 30 days after the competition |
 | 199 | ใครเห็นข้อมูล | Who can see it |
 | 200 | Delegate ผู้จัด และผู้ช่วยของงานที่คุณสมัคร โดยผู้ช่วยไม่เห็นอีเมลและเบอร์โทร | The delegates, organizers and helpers of your competition. Helpers do not see your email or phone number. |
 | 470 | ผู้ดูแลระบบเปิดดูได้ เมื่อต้องดูแลระบบหรือทำตามคำขอเรื่องข้อมูลของคุณ | The maintainer of this site can open it when looking after the system or answering a request about your data. |
 | 201 | ข้อมูลที่ WCA เผยแพร่มีแค่ชื่อ สัญชาติ และเพศ | WCA publishes only your name, nationality and gender. |
-| 202 | ข้อมูลเก็บกับ Cloudflare ในภูมิภาคเอเชียแปซิฟิก ซึ่งอาจอยู่นอกประเทศไทย | The data is stored with Cloudflare in the Asia-Pacific region, which may be outside Thailand. |
 | 203 | ถ้าไม่ส่งข้อมูล | If you do not send it |
 | 204 | กรุณาติดต่อเจ้าหน้าที่ที่หน้างานเพื่อยืนยันตัวตนก่อนลงแข่ง | Please talk to a staff member at the venue to verify your identity before you compete. |
 | 205 | สิทธิของคุณ | Your rights |
-| 206 | ขอดู ขอสำเนา ขอโอนย้าย แก้ไข ลบ ระงับ หรือคัดค้านการใช้ข้อมูลได้ทางอีเมลด้านบน และร้องเรียนต่อคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้ | You can ask to see, copy, transfer, correct or delete your data, or to restrict or object to its use, by writing to the email address above. You can also complain to the Personal Data Protection Committee. |
 | 207 | ถ้ายังไม่ได้ส่งเอกสาร กรุณาติดต่อ Delegate ของงานนี้ทางอีเมล | If you have not sent your document yet, please email the delegate of this competition. |
-| 208 | ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตรได้ | Use an ID card, a passport or another document with your details in English. If you have none, a birth certificate is fine. |
 | 209 | ชื่อ-นามสกุล (ภาษาอังกฤษ ถ้ามี) | Full name (in English, if it is there) |
 | 210 | กลับไปเลือกชื่อ | Back to the names |
 | 211 | ยังไม่มีเอกสารตอนนี้ | No document right now? |
@@ -383,13 +378,11 @@
 | 335 | ความเป็นส่วนตัว | Privacy |
 | 336 | อย่าถ่ายหน้าจอหรือส่งต่อรูปเอกสาร ระบบตามไปลบให้ไม่ได้ | Do not take screenshots or forward photos of documents. The system cannot delete those. |
 | 337 | ระบบลบรูปและข้อมูลเองภายใน 30 วันหลังจบงาน | The system deletes the photos and details by itself within 30 days after the competition. |
-| 338 | ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่ | Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that. |
 | 339 | กติกาการตรวจ | Rules for the check |
 | 340 | สิ่งที่ตรวจ | What is checked |
 | 341 | ชื่อ สัญชาติ วันเกิด ไม่ตรวจเพศ | Name, nationality and date of birth. Gender is not checked. |
 | 342 | ดูกฎ WCA ข้อ 2e | See WCA Regulation 2e |
 | 343 | เอกสารที่ใช้ได้ | Accepted documents |
-| 344 | บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตร และให้ผู้แข่งหรือผู้ปกครองยืนยันตัวสะกดภาษาอังกฤษ | An ID card, a passport or another document with the details in English. If there is none, a birth certificate, and the competitor or a parent confirms the English spelling. |
 | 345 | ข้อมูลไม่ตรง | Something does not match |
 | 346 | ลงแข่งได้ Delegate แก้ใน WCA ทีหลัง | They can compete. The delegate corrects it on WCA later. |
 | 347 | ตรวจจากรูปได้ | The photo can be checked instead. |
@@ -414,7 +407,7 @@
 | 366 | ไฟล์ Excel และเอกสารที่ได้ทางอีเมล | Excel files, and documents you received by email |
 | 367 | มีปัญหา | Something goes wrong |
 | 368 | ไม่เห็นงาน | You do not see the competition |
-| 369 | ดูในเว็บ WCA ว่าคุณเป็น Delegate หรือผู้จัดของงาน ระบบรับเฉพาะงานในไทยที่ไม่ถูกยกเลิก | See on the WCA website that you are a delegate or organizer of it. Only competitions in Thailand that are not cancelled are accepted. |
+| 369 | ดูในเว็บ WCA ว่าคุณเป็น Delegate หรือผู้จัดของงาน ระบบรับเฉพาะงานใน{country}ที่ไม่ถูกยกเลิก | See on the WCA website that you are a delegate or organizer of it. Only competitions in {country} that are not cancelled are accepted. |
 | 370 | ผู้แข่งหาชื่อไม่เจอ | A competitor cannot find their name |
 | 371 | ดูว่าการสมัครได้รับการยืนยันแล้ว ถ้ารีบ ให้กด “ไม่พบชื่อของฉัน” แล้วพิมพ์ชื่อเอง | See that their registration has been accepted. If there is no time, they press “My name is not listed” and type it. |
 | 372 | ผู้แข่งขอดูหรือลบข้อมูล | A competitor asks to see or delete their data |
@@ -429,7 +422,6 @@
 
 | ข้อ | ไทย | English |
 |---|---|---|
-| 379 | ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย | You may cover the ID number. If the card shows a religion, cover that too. |
 | 380 | อ่านออกครบไหม | Can you read everything? |
 | 381 | ชื่อ-นามสกุล | Full name |
 | 382 | ถ่ายใหม่ | Retake |
@@ -539,9 +531,22 @@
 | 461 | ลบได้เฉพาะ Delegate ของงาน ผู้จัดและ Trainee Delegate ลบไม่ได้ | Only a delegate of the competition can delete. Organizers and trainee delegates cannot. |
 | 462 | ลบเมื่อผู้ทำ application ส่งต่อคำขอมา หรือเมื่อคุณยืนยันตัวผู้ขอเองแล้ว | Delete when the maker of the application passes on a request, or when you have confirmed who asked yourself. |
 | 463 | เปิดชื่อนั้น กด “ลบข้อมูลของคนนี้” เลือกเฉพาะฟอร์มของคนที่ขอ แล้วพิมพ์ชื่อเพื่อยืนยัน | Open the name, press “Delete this person’s data”, choose only the forms of the person who asked, and type the name to confirm. |
-| 464 | ข้อมูลถูกซ่อนทันที และลบถาวรตอนตี 1 หลังครบ 24 ชั่วโมง ก่อนหน้านั้นกด “ยกเลิกการลบ” ได้ | The data is hidden at once and deleted for good at 01:00, once 24 hours have passed. Until then you can press “Cancel the deletion”. |
+| 464 | ข้อมูลถูกซ่อนทันที และลบถาวรตอน{nightly} หลังครบ 24 ชั่วโมง ก่อนหน้านั้นกด “ยกเลิกการลบ” ได้ | The data is hidden at once and deleted for good at {nightly}, once 24 hours have passed. Until then you can press “Cancel the deletion”. |
 | 465 | ให้ทุกคนที่มีไฟล์ Excel หรืออีเมลของผู้แข่งคนนั้น ลบด้วย | Ask everyone who has an Excel file or email with that competitor’s data to delete it too. |
 | 466 | แจ้งผู้ขอว่าข้อมูลสำรองจะหมดไปเองภายใน 7 วันหลังลบถาวร รูปไม่มีข้อมูลสำรอง | Tell the person who asked that backups run out within 7 days after that. There is no backup of photos. |
 | 467 | ขึ้นว่าอาจมีคนส่งก่อกวน | A message says someone may be sending forms to disrupt |
 | 468 | ตรวจจากคนในรายชื่อ WCA และเอกสารตัวจริงได้ตามปกติ แล้วแจ้งผู้ทำ application | Keep checking the people on WCA’s list and their original documents, and tell the maker of the application. |
 | 469 | บันทึกการลบข้อมูล ได้แก่ งาน ผู้สั่งลบ เวลา และจำนวนฟอร์ม โดยไม่มีชื่อผู้แข่ง: ลบภายใน 90 วันหลังจบงาน | Record of deleted data, which is the competition, who deleted it, when and how many forms, without the competitor’s name: deleted within 90 days after the competition |
+
+## ข้อความเฉพาะประเทศ (อยู่ใน `public/config.js` ไม่ได้อยู่ใน `en.js`)
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 189 | ธนัย ชัยกระวีพันธ์ (Tanai Chaikraveephand) | Tanai Chaikraveephand |
+| 194 | ใช้ฐานประโยชน์โดยชอบด้วยกฎหมาย มาตรา 24(5) พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล | The legal basis is legitimate interest, section 24(5) of Thailand's Personal Data Protection Act. |
+| 202 | ข้อมูลเก็บกับ Cloudflare ในภูมิภาคเอเชียแปซิฟิก ซึ่งอาจอยู่นอกประเทศไทย | The data is stored with Cloudflare in the Asia-Pacific region, which may be outside Thailand. |
+| 206 | ขอดู ขอสำเนา ขอโอนย้าย แก้ไข ลบ ระงับ หรือคัดค้านการใช้ข้อมูลได้ทางอีเมลด้านบน และร้องเรียนต่อคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้ | You can ask to see, copy, transfer, correct or delete your data, or to restrict or object to its use, by writing to the email address above. You can also complain to the Personal Data Protection Committee. |
+| 208 | ใช้บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตรได้ | Use an ID card, a passport or another document with your details in English. If you have none, a birth certificate is fine. |
+| 379 | ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย | You may cover the ID number. If the card shows a religion, cover that too. |
+| 344 | บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตร และให้ผู้แข่งหรือผู้ปกครองยืนยันตัวสะกดภาษาอังกฤษ | An ID card, a passport or another document with the details in English. If there is none, a birth certificate, and the competitor or a parent confirms the English spelling. |
+| 338 | ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่ | Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that. |

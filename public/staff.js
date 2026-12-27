@@ -1,5 +1,6 @@
 // The staff page: signing in, loading, the back button, the QR code, the Excel
 // file and the guide. The other parts are in staff-*.js.
+import { POSTER } from "./config.js";
 import { $, api, followBack, h, newcomers } from "./dom.js";
 import { load, show } from "./guide.js";
 import { T, country, put, say, t } from "./lang.js";
@@ -154,6 +155,7 @@ $("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 
+$("poster").append(...POSTER.map(({ lang, text }, i) => h(i ? "p" : "p.qr-lead", { lang }, text)));
 $("qr-open").onclick = () => {
   const link = `${location.origin}/?c=${state.comp.id}`;
   $("qr-img").src = `/api/competitions/${state.comp.id}/qr`;

@@ -67,7 +67,7 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/staff-state.js` | What the parts of the staff page share: the state and small helpers |
 | `public/staff-list.js`, `staff-person.js`, `staff-erase.js`, `staff-helpers.js` | Its parts: the list, one person and their result, deleting, the helpers |
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
-| `public/config.js` | The country, its time zone and the hour of the nightly job. The server reads it too. |
+| `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, and the texts. The server reads it too. |
 | `public/time.js` | Days and times in that country, for the server and the pages |
 | `public/dom.js`, `public/lang.js`, `public/en.js` | Shared helpers, language switching, the English texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
@@ -394,15 +394,20 @@ The parts call each other, for example the list opens a person. So code that run
 
 - The hour of the nightly job is in `wrangler.jsonc` as well, because Cloudflare cannot read it from `config.js`. `npm test` fails when the two differ. The hour is in UTC, so summer time moves the job by an hour on the local clock.
 - A site has one time zone. A country with several would need one for each competition.
-- The texts are still those for Thailand: the privacy notice, the accepted documents, the poster, the alerts in Discord, and 01:00 in the guide.
+- `TEXTS` holds what the pages say differently in each country, in Thai and English: who is responsible, the law, where the data is, people's rights, and the accepted documents. An element shows one with `data-text="<name>"`. `EMAIL`, `POSTER` and `ALERT_LANGUAGE` are for the privacy notice, the poster and the messages in Discord.
+- A text in HTML can say `{country}` and `{nightly}`, the time of the nightly job in the country.
+- `npm test` fails when the site is set to another country and still has the name, address, time zone or law of the one for Thailand.
+- The rules for checking in the guide, such as competing without a document, are the same for every country. Where they differ, change `public/guide.html`.
 
 ### Texts
+
+A text that differs in each country goes in `public/config.js`, in both languages: see [above](#the-country-and-the-time). For all others:
 
 1. Write the Thai in the page or script.
 2. Add the English to `public/en.js`, with the Thai as the key. Delete keys that are no longer used.
 3. Update `TRANSLATIONS.md`, the table in which the texts are reviewed.
 
-`npm test` fails when a text has no English, or when a key is not used. The poster with the QR code and the last page of the form always show both languages.
+`npm test` fails when a text has no English, or when a key is not used. The last page of the form always shows both languages, and the poster with the QR code every line of `POSTER`.
 
 ### The guide on the site
 
@@ -423,7 +428,7 @@ Whoever stores something new about a person has to change all of these together:
 
 1. `src/cleanup.js`, so that it is deleted on time
 2. `test/deletion.test.js`
-3. `public/privacy.html` and its English
+3. `public/privacy.html`, its English, and its texts in `public/config.js`
 4. The table in [operations](operations.md#what-is-stored-and-for-how-long)
 5. What is deleted, and when, in `public/guide.html`
 6. `deleteAsked` in `src/cleanup.js`, so that it goes when a delegate deletes the person's data
@@ -446,7 +451,7 @@ npx playwright install chromium webkit
 |---|---|---|
 | `npm run check` | `src/`, `public/` | Names of fields and functions, with TypeScript. Takes a few seconds. |
 | `npm run test:server` | `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
-| | `test/country.test.js` | Days in other time zones, and that only `config.js` decides the country |
+| | `test/country.test.js` | Days in other time zones, that only `config.js` decides the country, and that another country does not keep the texts for Thailand |
 | | `test/deletion.test.js` | What is deleted on which day |
 | `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to sending |
 | | `test/pages/staff.spec.js` | The staff page: results, helpers, deleting, the refresh every 20 seconds |

@@ -6,11 +6,16 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, test } from "node:test";
 import { deleteOldData } from "../src/cleanup.js";
-import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays, deleteAfterWait } from "../src/dates.js";
+import { NIGHTLY_UTC_HOUR } from "../public/config.js";
+import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays, deleteAfterWait, startOf } from "../src/dates.js";
 
 const root = join(import.meta.dirname, "..");
 const END = "2027-01-10";
-const night = (days) => Date.parse(addDays(END, days) + "T01:00:00+07:00");
+// When the job runs on a day in the country of the site.
+const night = (days) => {
+  const day = startOf(addDays(END, days)), at = new Date(day).setUTCHours(NIGHTLY_UTC_HOUR);
+  return at < day ? at + 864e5 : at;
+};
 
 // The parts of D1 and R2 that the job uses, with their limits.
 function d1(db) {
@@ -223,11 +228,9 @@ for (const [name, breakIt, mend] of [
 }
 
 test("G1: there is a whole day to take a deletion back, and never two", () => {
-  const at = (s) => Date.parse(s + "+07:00");
-  for (const [ask, due] of [
-    ["2027-01-10T10:20:00", "2027-01-12T01:00:00"], ["2027-01-10T00:59:59", "2027-01-11T01:00:00"],
-    ["2027-01-10T01:00:00", "2027-01-11T01:00:00"], ["2027-01-10T01:00:01", "2027-01-12T01:00:00"],
-  ]) assert.equal(deleteAfterWait(at(ask)), at(due), ask);
+  for (const [ask, due] of [[night(0) + 9 * 36e5, 2], [night(0) - 1000, 1], [night(0), 1], [night(0) + 1000, 2]]) {
+    assert.equal(deleteAfterWait(ask), night(due));
+  }
 });
 
 test("G2: what a delegate deletes goes when the wait is over, and nothing else does", async () => {

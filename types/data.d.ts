@@ -11,6 +11,8 @@ type Day = string;
 type Time = number;
 /** `u<WCA user ID>`, or `s<submission ID>` for someone who is not on WCA's list. */
 type PersonKey = string;
+/** A text in both languages. */
+type Both = { th: string; en: string };
 
 // ---- What the server answers
 

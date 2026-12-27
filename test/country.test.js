@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { NIGHTLY_UTC_HOUR } from "../public/config.js";
+import * as config from "../public/config.js";
 import { localTime, today } from "../public/time.js";
 import { addDays, startOf } from "../src/dates.js";
 
@@ -13,6 +13,7 @@ const read = (name) => readFileSync(join(root, name), "utf8");
 
 test("a day is the one in the country, with summer time", () => {
   for (const [time, zone, local] of [
+    ["2027-01-01T16:59:59Z", "Asia/Bangkok", "2027-01-01 23:59:59"],
     ["2027-01-01T17:00:00Z", "Asia/Bangkok", "2027-01-02 00:00:00"],
     ["2027-07-12T03:59:59Z", "America/New_York", "2027-07-11 23:59:59"],
     ["2027-01-12T04:59:59Z", "America/New_York", "2027-01-11 23:59:59"], // an hour later in winter
@@ -37,7 +38,7 @@ test("a day begins when the one before it is over, in every time zone", () => {
 });
 
 test("the nightly job runs at the hour that the pages promise", () => {
-  assert.match(read("wrangler.jsonc"), new RegExp(`"crons": \\["0 ${NIGHTLY_UTC_HOUR} \\* \\* \\*"\\]`));
+  assert.match(read("wrangler.jsonc"), new RegExp(`"crons": \\["0 ${config.NIGHTLY_UTC_HOUR} \\* \\* \\*"\\]`));
 });
 
 test("only config.js says which country and time zone it is", () => {
@@ -46,4 +47,23 @@ test("only config.js says which country and time zone it is", () => {
     assert.doesNotMatch(read(file), /[+-]\d\d:\d\d"|\b7 \* 36|Asia\/|country_iso2 [!=]== "/, file);
   }
   assert.doesNotMatch(read("wrangler.jsonc"), /COUNTRY/);
+});
+
+// What still belongs to the site for Thailand. Someone else's name in the
+// privacy notice would send people to the wrong person about their data.
+function leftOver({ COUNTRY, EMAIL, TIME_ZONE, TEXTS }) {
+  if (COUNTRY === "TH") return [];
+  return [
+    EMAIL.startsWith("tchaikraveephand@") && "EMAIL",
+    TIME_ZONE === "Asia/Bangkok" && "TIME_ZONE",
+    TEXTS.owner.en.includes("Chaikraveephand") && "owner",
+    ...["law", "storage", "rights"].filter((name) => /Thailand|Personal Data Protection Committee/.test(TEXTS[name].en)),
+  ].filter(Boolean);
+}
+test("a site for another country does not keep the name, address and law of the one for Thailand", () => {
+  assert.deepEqual(leftOver(config), [], "change these in public/config.js");
+  const thai = { EMAIL: "tchaikraveephand@example.org", TIME_ZONE: "Asia/Bangkok", TEXTS: {
+    owner: { en: "Tanai Chaikraveephand" }, law: { en: "Thailand's Act" }, storage: { en: "outside Thailand" }, rights: { en: "the Personal Data Protection Committee" },
+  } };
+  assert.deepEqual(leftOver({ ...thai, COUNTRY: "JP" }), ["EMAIL", "TIME_ZONE", "owner", "law", "storage", "rights"]);
 });

@@ -4,9 +4,10 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import { TEXTS } from "../public/config.js";
 import { EN } from "../public/en.js";
 import { xlsx } from "../public/xlsx.js";
-import { KEEP_CHECK_DAYS, addDays, deleteOn, today } from "../src/dates.js";
+import { KEEP_CHECK_DAYS, addDays, deleteOn, startOf, today } from "../src/dates.js";
 import { startApp } from "./harness.js";
 
 const STAFF = readdirSync(join(import.meta.dirname, "../public")).filter((name) => /^staff.*\.js$/.test(name));
@@ -39,7 +40,6 @@ async function signIn(who) {
 test("everything goes within the promised 30 and 90 days, backups included", () => {
   assert.equal(deleteOn("2027-01-24"), "2027-02-15"); // 23 Feb is the 30th day, less 7 days of backups and one to spare
   assert.equal(KEEP_CHECK_DAYS, 82);
-  assert.equal(today(Date.parse("2027-01-01T18:00:00Z")), "2027-01-02");
 });
 
 test("public data is passed on, without private fields", async () => {
@@ -246,7 +246,7 @@ test("the maintainer hears once about each step of many forms", async () => {
   const [first] = await eventually(() => messages().length && messages());
   await new Promise((r) => setTimeout(r, 300));
   assert.equal(messages().length, 1);
-  assert.match(first, /ได้รับฟอร์ม 20\d ใบแล้ว/);
+  assert.match(first, / 20\d /);
   assert.doesNotMatch(first, /Private|example/);
   fill(796); // 999
   assert.equal((await other(7)).status, 201);
@@ -254,7 +254,7 @@ test("the maintainer hears once about each step of many forms", async () => {
   await eventually(() => messages().length > 1);
   await new Promise((r) => setTimeout(r, 300));
   assert.equal(messages().length, 2, "900 was passed in one go, so only the last step is told");
-  assert.match(messages()[1], /ครบ 1,000 ใบ/);
+  assert.match(messages()[1], / 1,000 /);
   app.sql("DELETE FROM submissions WHERE competition_id = 'OtherTestOpen'");
 });
 
@@ -334,7 +334,7 @@ test("a code lets one device in, once, for one competition", async () => {
   assert.deepEqual(helper.body, { competition: "TestCubeOpen" });
   assert.match(helper.header, /HttpOnly; SameSite=Lax; Max-Age=\d+/);
   const age = Number(helper.header.match(/Max-Age=(\d+)/)[1]) * 1000;
-  assert.ok(Math.abs(Date.now() + age - Date.parse(addDays(today(), 3) + "T00:00:00+07:00")) < 10_000, "until the end of the day after the last day");
+  assert.ok(Math.abs(Date.now() + age - startOf(addDays(today(), 3))) < 10_000, "until the end of the day after the last day");
 
   const me = await (await helper("/api/staff/me")).json();
   assert.deepEqual([me.name, me.code, me.competitions.map((c) => c.id)], ["สมมติ ใจดี", true, ["TestCubeOpen"]]);
@@ -380,10 +380,12 @@ test("a code lets one device in, once, for one competition", async () => {
 
 test("every Thai text has English, and the other way round", () => {
   const thai = /[\u0E00-\u0E7F]/;
+  for (const [name, { th, en }] of Object.entries(TEXTS)) assert.ok(th && en && !thai.test(en), `${name} in config.js`);
   const read = (name) => readFileSync(join(import.meta.dirname, "../public", name), "utf8");
-  const used = new Set();
+  const used = new Set(), named = new Set();
   for (const name of ["index.html", "privacy.html", "staff.html", "guide.html"]) {
     const page = read(name).replace(/<(\w+)[^>]* data-both[^>]*>.*?<\/\1>/gs, "");
+    for (const [, name] of page.matchAll(/data-text="([^"]*)"/g)) named.add(name);
     for (const [, text, attr] of page.matchAll(/>([^<>]+)<|(?:placeholder|aria-label|alt)="([^"]+)"/g)) {
       if (thai.test(text ?? attr)) used.add((text ?? attr).trim());
     }
@@ -393,6 +395,7 @@ test("every Thai text has English, and the other way round", () => {
     for (const [, text] of code.matchAll(/"([^"\n]*)"/g)) if (thai.test(text)) used.add(text);
     assert.ok(![...code.matchAll(/`[^`]*`/g)].some(([s]) => thai.test(s.replace(/"[^"]*"/g, ""))), `${name}: Thai in a template cannot be translated`);
   }
+  assert.deepEqual([...named].sort(), Object.keys(TEXTS).sort(), "the texts in config.js, and those that the pages show");
   assert.deepEqual([...used].filter((k) => !EN[k]), [], "missing in en.js");
   assert.deepEqual(Object.keys(EN).filter((k) => !used.has(k)), [], "in en.js but not used");
   const holes = (s) => (s.match(/\{\w+\}/g) ?? []).sort();

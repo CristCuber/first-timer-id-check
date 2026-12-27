@@ -2,10 +2,11 @@
 // answers a request for the private WCIF from someone who does not manage the
 // competition with 200 and the public WCIF.
 import { createServer } from "node:http";
+import { COUNTRY } from "../public/config.js";
 import { addDays, today } from "../src/dates.js";
 
 const as = (delegate_status, id, name) => ({ id, name, delegate_status });
-const comp = (id, name, start, end, country = "TH") => ({
+const comp = (id, name, start, end, country = COUNTRY) => ({
   id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null,
   delegates: [as("junior_delegate", 1, "Test Delegate"), as("trainee_delegate", 5, "Test Trainee")], organizers: [{ id: 4, name: "Test Organizer" }],
 });
@@ -13,7 +14,7 @@ export const competitions = [
   comp("TestCubeOpen", "Test Cube Open", today(), addDays(today(), 1)),
   comp("OtherTestOpen", "Other Test Open", addDays(today(), 7), addDays(today(), 7)),
   comp("FinishedTestOpen", "Finished Test Open", addDays(today(), -10), addDays(today(), -9)),
-  comp("ForeignTestOpen", "Foreign Test Open", today(), today(), "JP"),
+  comp("ForeignTestOpen", "Foreign Test Open", today(), today(), COUNTRY === "JP" ? "TH" : "JP"),
 ];
 const users = {
   delegate: { id: 1, name: "Test Delegate", manages: ["TestCubeOpen", "FinishedTestOpen", "ForeignTestOpen"] },
