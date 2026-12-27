@@ -1,0 +1,17 @@
+// TypeScript only checks: the files stay JavaScript and nothing is built.
+// The two parts differ in what they run on, see types/worker.json and pages.json.
+{
+  "files": [],
+  "references": [{ "path": "types/worker.json" }, { "path": "types/pages.json" }],
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "useUnknownInCatchVariables": false,
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": []
+  }
+}

@@ -1,5 +1,6 @@
 // Writes a one-sheet Excel file. Every cell is text, so Excel keeps the 0 at
 // the start of a phone number and never runs a name as a formula.
+/** @param {any} s */
 const xml = (s) => String(s).replace(/[^\t\n\r\x20-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -11,6 +12,7 @@ const TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n;
 });
+/** @param {Uint8Array} bytes */
 function crc32(bytes) {
   let c = 0xffffffff;
   for (const b of bytes) c = TABLE[(c ^ b) & 255] ^ (c >>> 8);
@@ -18,10 +20,15 @@ function crc32(bytes) {
 }
 
 // A zip archive without compression: that is what an .xlsx file is.
+/** @param {Record<string, string>} files The text of each file, by its path. */
 function zip(files) {
   const text = new TextEncoder();
-  const parts = [], index = [];
+  /** @type {Uint8Array<ArrayBuffer>[]} */
+  const parts = [];
+  /** @type {Uint8Array<ArrayBuffer>[]} */
+  const index = [];
   let offset = 0, indexSize = 0;
+  /** @param {number[][]} list The size in bytes and the value of each number. */
   const numbers = (list) => {
     const view = new DataView(new ArrayBuffer(list.reduce((n, [size]) => n + size, 0)));
     let at = 0;
@@ -47,8 +54,9 @@ function zip(files) {
   return [...parts, ...index, numbers([[4, 0x06054b50], [2, 0], [2, 0], [2, n], [2, n], [4, indexSize], [4, offset], [2, 0]])];
 }
 
-// columns: [[heading, width], ...], rows: [[cell, ...], ...]
+/** @param {string} sheet @param {[heading: string, width: number][]} columns @param {any[][]} rows */
 export function xlsx(sheet, columns, rows) {
+  /** @param {any[]} cells */
   const row = (cells, style = 0) => `<row>${cells.map((v) => `<c t="inlineStr" s="${style}"><is><t xml:space="preserve">${xml(v ?? "")}</t></is></c>`).join("")}</row>`;
   const types = "application/vnd.openxmlformats-officedocument.spreadsheetml";
   const parts = zip({

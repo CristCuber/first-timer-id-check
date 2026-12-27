@@ -5,10 +5,12 @@ const RECENT = 10 * 60e3;
 
 const day = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" });
 const clock = new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
+/** @param {number} n */
 const count = (n) => n.toLocaleString("en-US");
 
 // Never throws: what people do on the site must not depend on Discord. The
 // address of the webhook is a secret, so it must not get into the log.
+/** @param {Env} env @param {string} content */
 async function tell(env, content) {
   if (!env.DISCORD_WEBHOOK) return;
   try {
@@ -26,13 +28,14 @@ async function tell(env, content) {
 
 // n is at least how many forms the competition has. Each step is told once,
 // also when many arrive together: the database decides who tells it.
+/** @param {Env} env @param {CompetitionRow} comp @param {number} n @param {number} max */
 export async function manyForms(env, comp, n, max) {
   const step = [...STEPS, max].findLast((s) => n >= s);
   if (!step) return;
   const { results } = await env.DB.prepare("UPDATE competitions SET alerted = ?2 WHERE id = ?1 AND alerted < ?2 RETURNING id").bind(comp.id, step).all();
   if (!results.length) return;
-  const { recent } = await env.DB.prepare("SELECT COUNT(*) AS recent FROM submissions WHERE competition_id = ? AND submitted_at > ?")
-    .bind(comp.id, Date.now() - RECENT).first();
+  const { recent } = /** @type {{ recent: number }} */ (await env.DB.prepare("SELECT COUNT(*) AS recent FROM submissions WHERE competition_id = ? AND submitted_at > ?")
+    .bind(comp.id, Date.now() - RECENT).first());
   await tell(env, [
     step >= max ? `**${comp.name} ได้รับฟอร์มครบ ${count(max)} ใบ และไม่รับเพิ่มแล้ว**` : `**${comp.name} ได้รับฟอร์ม ${count(n)} ใบแล้ว**`,
     (step >= max ? "" : `รับได้อีก ${count(max - n)} ใบ `) + `ใน 10 นาทีล่าสุดมี ${count(recent)} ใบ`,
@@ -40,6 +43,7 @@ export async function manyForms(env, comp, n, max) {
   ].join("\n"));
 }
 
+/** @param {Env} env @param {CompetitionRow} comp @param {number} forms @param {Time} deleteAt */
 export const deletionAsked = (env, comp, forms, deleteAt) => tell(env, [
   `**มี Delegate สั่งลบข้อมูลของผู้แข่ง 1 คนในงาน ${comp.name}**`,
   `ฟอร์ม ${forms} ใบ ลบถาวร ${day.format(deleteAt)} เวลา ${clock.format(deleteAt)}`,

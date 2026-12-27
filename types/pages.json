@@ -1,0 +1,9 @@
+// For public/, which runs in the browser.
+{
+  "extends": "../tsconfig.json",
+  // Without strictNullChecks: what is empty depends on which screen is open, which
+  // the check cannot follow. It is on for the server.
+  "compilerOptions": { "lib": ["esnext", "dom", "dom.iterable"], "strictNullChecks": false },
+  "files": ["data.d.ts", "pages.d.ts"],
+  "include": ["../public"]
+}

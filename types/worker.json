@@ -1,0 +1,7 @@
+// For src/, which runs on Cloudflare. cloudflare.d.ts is made by `npm run check`.
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "lib": ["esnext"] },
+  "files": ["cloudflare.d.ts", "data.d.ts", "worker.d.ts"],
+  "include": ["../src"]
+}

@@ -69,6 +69,7 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/icon.svg` | The site's icon. `favicon.ico` (16 and 32 px) and `apple-touch-icon.png` (180 px, square corners) are made from it: change all three together. |
 | `public/_headers` | Security headers |
 | `migrations/` | The database, in numbered steps |
+| `types/` | The shape of the data, for `npm run check`. Not part of the live site. |
 | `test/` | Automated tests, the demo and its stand-in for WCA |
 
 ## API
@@ -367,6 +368,15 @@ Rules for every page:
 
 ## Common changes
 
+### Data that the server and the pages share
+
+`types/data.d.ts` says what every answer of the API, every request and every row holds, and what we read from WCA. When you add or rename a field, change it there first: `npm run check` then lists each place that does not fit.
+
+- The files stay JavaScript. The types are in comments, such as `/** @param {Submission} s */`, and nothing is built.
+- A new function needs the types of its parameters, or the check fails.
+- It does not know the columns in an SQL text, nor whether WCA still answers like this. The tests and the live site show those.
+- On the pages it does not say whether something can be empty, nor whether an element exists. The tests of the pages do that.
+
 ### Texts
 
 1. Write the Thai in the page or script.
@@ -415,6 +425,7 @@ npx playwright install chromium webkit
 
 | Command | File | What it checks |
 |---|---|---|
+| `npm run check` | `src/`, `public/` | Names of fields and functions, with TypeScript. Takes a few seconds. |
 | `npm run test:server` | `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
 | | `test/deletion.test.js` | What is deleted on which day |
 | `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to sending |

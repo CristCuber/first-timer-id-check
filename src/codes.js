@@ -12,10 +12,12 @@ const VALID_MS = 24 * 3600e3;
 
 // Code helpers have access up to the day after the last day, like the form.
 export const oldestOpenEnd = () => addDays(today(), -1);
+/** @param {Day} endDate */
 const accessEnds = (endDate) => Date.parse(addDays(endDate, 2) + "T00:00:00+07:00");
 
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => LETTERS[b & 31]).join("");
 const newId = () => -1 - crypto.getRandomValues(new Uint8Array(6)).reduce((n, b) => n * 256 + b, 0);
+/** @param {string} code */
 async function hash(code) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -23,16 +25,19 @@ async function hash(code) {
 
 // The code goes after the # so that it never reaches a server log, and link
 // previews in chat apps cannot use it up.
+/** @param {Request} request @param {string} code */
 function answer(request, code) {
-  const shown = code.match(/.{4}/g).join("-");
+  const shown = /** @type {string[]} */ (code.match(/.{4}/g)).join("-");
   const link = new URL(`/staff#code=${shown}`, request.url).href;
-  return json({ code: shown, link, qr: renderSVG(link, { border: 2 }) }, 201);
+  return json(/** @satisfies {MadeCode} */ ({ code: shown, link, qr: renderSVG(link, { border: 2 }) }), 201);
 }
 
+/** @param {Env} env @param {string} id */
 async function requireOpen(env, id) {
   if ((await competition(env, id)).end_date < oldestOpenEnd()) throw new HttpError(410, "closed");
 }
 
+/** @param {Request} request @param {Env} env @param {string} id @param {Session} session @param {unknown} rawName */
 export async function addWithCode(request, env, id, session, rawName) {
   const name = typeof rawName === "string" ? rawName.normalize("NFC").replace(/\s+/g, " ").trim() : "";
   if (name.length < 2 || name.length > 80) throw new HttpError(400, "bad_name");
@@ -44,6 +49,7 @@ export async function addWithCode(request, env, id, session, rawName) {
   return answer(request, code);
 }
 
+/** @param {Request} request @param {Env} env @param {string} id @param {string} userId */
 export async function renew(request, env, id, userId) {
   await requireManager(request, env, id);
   await requireOpen(env, id);
@@ -55,20 +61,23 @@ export async function renew(request, env, id, userId) {
   return answer(request, code);
 }
 
+/** @param {Request} request @param {Env} env */
 export async function signIn(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
   if (!(await env.CODE_LIMIT.limit({ key: ip })).success) throw new HttpError(429, "too_many");
+  /** @type {Unchecked<CodeRequest>} */
   const { code } = await request.json().catch(() => ({}));
   const clean = typeof code === "string" ? code.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
   if (clean.length !== 12) throw new HttpError(404, "bad_code");
   // One statement, so that two devices cannot both use the code.
+  /** @type {{ id: number, name: string, competition: string } | null} */
   const helper = await env.DB.prepare(
     `UPDATE helpers SET code_hash = NULL, signed_in_at = ?1 WHERE code_hash = ?2 AND code_expires_at > ?1
        AND competition_id IN (SELECT id FROM competitions WHERE end_date >= ?3)
      RETURNING user_id AS id, name, competition_id AS competition`,
   ).bind(Date.now(), await hash(clean), oldestOpenEnd()).first();
   if (!helper) throw new HttpError(404, "bad_code");
-  const { end_date: end } = await env.DB.prepare("SELECT end_date FROM competitions WHERE id = ?").bind(helper.competition).first();
+  const { end_date: end } = /** @type {{ end_date: Day }} */ (await env.DB.prepare("SELECT end_date FROM competitions WHERE id = ?").bind(helper.competition).first());
   const exp = accessEnds(end);
   const session = await seal(env, { id: helper.id, name: helper.name, exp });
   return json({ competition: helper.competition }, 200, {

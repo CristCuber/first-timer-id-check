@@ -9,7 +9,7 @@ import { submit } from "./submit.js";
 import { listPath, relay } from "./wca.js";
 
 const ID = "([A-Za-z0-9]{1,60})";
-const routes = [
+const routes = /** @type {[string, string, Handler][]} */ ([
   ["GET", "/api/competitions", (req, env) => relay(env, listPath(env))],
   ["GET", `/api/competitions/${ID}`, (req, env, id) => relay(env, `/api/v0/competitions/${id}`)],
   ["GET", `/api/competitions/${ID}/wcif`, (req, env, id) => relay(env, `/api/v0/competitions/${id}/wcif/public`)],
@@ -31,13 +31,15 @@ const routes = [
   ["POST", `/api/staff/competitions/${ID}/deletions`, deletions.ask],
   ["DELETE", `/api/staff/competitions/${ID}/deletions/([0-9a-f-]{36})`, deletions.cancel],
   ["GET", "/api/staff/photos/([0-9a-f-]{36})", staff.photo],
-].map(([method, path, run]) => ({ method, path: new RegExp(`^${path}$`), run }));
+]).map(([method, path, run]) => ({ method, path: new RegExp(`^${path}$`), run }));
 
+/** @param {Request} request @param {Env} env @param {string} id */
 function qr(request, env, id) {
   const link = new URL(`/?c=${id}`, request.url).href;
   return new Response(renderSVG(link, { border: 2 }), { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" } });
 }
 
+/** @type {ExportedHandler<Env>} */
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);

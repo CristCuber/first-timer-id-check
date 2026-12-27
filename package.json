@@ -7,13 +7,15 @@
     "db:remote": "wrangler d1 migrations apply first-timer --remote",
     "dev": "npm run db:local && wrangler dev",
     "demo": "node test/demo.js",
-    "test": "npm run test:server && npm run test:pages",
+    "check": "wrangler types types/cloudflare.d.ts --env-file test/test.vars --include-main-module=false --strict-vars=false && tsc -p types/worker.json && tsc -p types/pages.json",
+    "test": "npm run check && npm run test:server && npm run test:pages",
     "test:server": "node --test test/app.test.js test/deletion.test.js",
     "test:pages": "playwright test",
     "deploy": "npm run db:remote && wrangler deploy"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
   },
   "dependencies": {

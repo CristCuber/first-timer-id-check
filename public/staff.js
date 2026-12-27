@@ -3,20 +3,39 @@ import { load, show } from "./guide.js";
 import { T, country, dateFormat, put, say, t } from "./lang.js";
 import { xlsx } from "./xlsx.js";
 
+/** @type {Record<Status, string>} */
 const STATUS = { wait: "รอตรวจ", bad: "ต้องแก้ข้อมูล", nodoc: "รอเอกสาร", unsent: "ยังไม่ส่ง", ok: "ตรวจแล้ว" };
+/** @type {Record<string, string>} */
 const DETAILS = { name: "ชื่อ", country: "สัญชาติ", birthdate: "วันเกิด", other: "อื่น ๆ" };
 const query = new URLSearchParams(location.search);
-let comps = [], comp, wcif = [], listed = false, data, people = [], filter = "all", open, version = 0, saving = false, byCode = false;
+/** @type {StaffCompetition[]} */
+let comps = [];
+/** @type {StaffCompetition} */
+let comp;
+/** @type {WcaPerson[]} */
+let wcif = [];
+/** @type {Desk} */
+let data;
+/** @type {Person[]} */
+let people = [];
+/** @type {Person | null | undefined} */
+let open;
+let listed = false, filter = "all", version = 0, saving = false, byCode = false;
 // What is being written about the open person, and what was left unsaved about
 // others. It is only in the page's memory.
+/** @type {Draft | null} */
 let draft = null;
+/** @type {Map<PersonKey, Draft>} */
 const drafts = new Map();
 
 const clock = dateFormat({ hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
 const dayMonth = dateFormat({ day: "numeric", month: "short", timeZone: "Asia/Bangkok" });
+/** @param {Time} time */
 const when = (time) => (dayMonth(time) === dayMonth(Date.now()) ? "" : dayMonth(time) + " ") + clock(time);
+/** @param {string} key */
 const problem = (key) => say("problem", key);
 
+/** @param {string | null} [message] */
 function login(message) {
   // Nothing about the competitors stays on the screen, or in the page.
   open = draft = null;
@@ -34,6 +53,7 @@ function login(message) {
   say("login-error", message);
   sync();
 }
+/** @param {any} e */
 const failed = (e) => {
   if (e.status === 401) return login(data ? "หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่" : null);
   if (e.status === 403) return login("คุณไม่มีสิทธิ์ดูงานนี้แล้ว ถ้ายังต้องช่วยตรวจ ให้ติดต่อ Delegate หรือผู้จัด");
@@ -50,6 +70,7 @@ async function start() {
   }
   const err = query.get("login");
   if (err) return login(err === "login_not_set_up" ? "ยังไม่ได้ตั้งค่าการเข้าสู่ระบบของเว็บนี้" : "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง");
+  /** @type {Me} */
   let me;
   try {
     me = await api("/api/staff/me");
@@ -84,6 +105,7 @@ const sync = followBack(
 const setUrl = () => comp && history.replaceState(history.state, "", `/staff?c=${comp.id}`);
 addEventListener("popstate", setUrl);
 
+/** @param {StaffCompetition} c */
 async function choose(c) {
   comp = c;
   $("saved").hidden = true;
@@ -108,9 +130,11 @@ $("comp").onchange = () => choose(comps.find((c) => c.id === $("comp").value));
 async function refresh(all = false) {
   const c = comp;
   try {
+    /** @type {Desk} */
     const d = await api(`/api/staff/competitions/${c.id}`);
     // Only managers get birth dates from WCA. Helpers read the public list.
     const source = d.manager ? "/api/staff/competitions" : "/api/competitions";
+    /** @type {Wcif | null | undefined} */
     const w = all || !wcif.length || data?.manager !== d.manager
       ? await api(`${source}/${c.id}/wcif`).catch((e) => { if (e.status === 401) throw e; }) : null;
     if (c !== comp || saving) return; // someone switched or pressed a button meanwhile
@@ -139,7 +163,8 @@ function build() {
     const birthdates = new Map(data.birthdates.map((b) => [b.userId, b.birthdate]));
     for (const p of wcif) p.birthdate = birthdates.get(p.wcaUserId);
   }
-  const byPerson = new Map(wcif.map((p) => [`u${p.wcaUserId}`, { key: `u${p.wcaUserId}`, name: p.name, wca: p, sent: [] }]));
+  /** @type {Map<PersonKey, Pick<Person, "key" | "name" | "wca" | "sent">>} */
+  const byPerson = new Map(wcif.map((p) => [`u${p.wcaUserId}`, { key: `u${p.wcaUserId}`, name: p.name, wca: p, sent: /** @type {Submission[]} */ ([]) }]));
   for (const s of data.submissions) {
     const key = s.userId ? `u${s.userId}` : `s${s.id}`;
     if (!byPerson.has(key)) byPerson.set(key, { key, name: s.wcaName, sent: [] });
@@ -149,6 +174,7 @@ function build() {
   people = [...byPerson.values()].map((p) => {
     const check = checks.get(p.key);
     const last = p.sent[0];
+    /** @type {Status} */
     let status = check?.reasons.includes("nodoc") ? "nodoc" : check?.status ?? (last ? "wait" : "unsent");
     if ((status === "bad" || status === "nodoc") && last && last.at > check.at) status = "wait"; // sent a new document
     return { ...p, check, last, status };
@@ -166,10 +192,12 @@ function build() {
 
 // Replaces what is in an element. The keyboard and the screen reader stay at the
 // button they were on, or go to the heading when that is gone.
+/** @param {AnyElement} box @param {...any} children */
 function redraw(box, ...children) {
   const was = box.contains(document.activeElement) && document.activeElement;
   box.replaceChildren(...children);
   if (!was) return;
+  /** @param {any} el */
   const sign = (el) => el.id || el.dataset.key || el.textContent;
   const same = sign(was) && [...box.querySelectorAll(was.tagName)].find((el) => sign(el) === sign(was));
   (same || box.querySelector("h2"))?.focus({ preventScroll: true });
@@ -203,15 +231,16 @@ function drawHeld() {
 function draw() {
   drawFlood();
   drawHeld();
+  /** @param {Status} s */
   const count = (s) => people.filter((p) => p.status === s).length;
-  const [waiting, unsent, ok] = ["wait", "unsent", "ok"].map(count);
+  const [waiting, unsent, ok] = /** @type {Status[]} */ (["wait", "unsent", "ok"]).map(count);
   put($("left"), T(!people.length ? "งานนี้ยังไม่มีผู้แข่งใหม่" : waiting ? "รอตรวจ {n} คน" : ok === people.length ? "ตรวจครบทุกคนแล้ว" : "ตอนนี้ไม่มีคนรอตรวจ", { n: waiting }));
   const { length: n } = people, { deletedOn } = data;
   const gone = deletedOn > thaiDay() ? "รูปและข้อมูลที่กรอกจะถูกลบวันที่ {date}" : "ลบรูปและข้อมูลที่กรอกแล้วเมื่อ {date}";
   put($("facts"), n && T("ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน", { unsent, follow: n - waiting - unsent - ok, ok, n }));
   put($("gone"), T(gone, { date: () => dates(deletedOn) }));
   redraw($("tabs"), ...[["all", "ทั้งหมด"], ...Object.entries(STATUS)].map(([k, label]) =>
-    h("button", { type: "button", "data-key": k, "aria-pressed": String(filter === k), onclick: () => { filter = k; draw(); } }, () => `${t(label)} ${k === "all" ? n : count(k)}`)));
+    h("button", { type: "button", "data-key": k, "aria-pressed": String(filter === k), onclick: () => { filter = k; draw(); } }, () => `${t(label)} ${k === "all" ? n : count(/** @type {Status} */ (k))}`)));
   const q = $("q").value.trim().toLowerCase();
   const rows = people.filter((p) => (filter === "all" || p.status === filter) && (p.name + " " + (p.last?.docName ?? "")).toLowerCase().includes(q));
   redraw($("rows"), ...rows.map((p) =>
@@ -225,6 +254,7 @@ function draw() {
 }
 $("q").oninput = draw;
 
+/** @param {Person | null} p */
 function openPerson(p) {
   const written = draft && (draft.reasons.size || Object.values(draft.remark).some((text) => text.trim()));
   if (written) drafts.set(open.key, draft);
@@ -256,16 +286,23 @@ const toList = () => openPerson(null);
 
 // What did not match and what was written about it, as [detail, text]. The text
 // goes away with the photos, the details stay with the result.
-const remarks = (check) => [...check.reasons.filter((r) => DETAILS[r]).map((r) => [T(DETAILS[r]), check.remark[r]]), check.remark.note && ["", check.remark.note]].filter(Boolean);
+/** @param {Check} check @returns {Noted[]} */
+const remarks = (check) => /** @type {any[]} */ ([.../** @type {Detail[]} */ (check.reasons.filter((r) => DETAILS[r])).map((r) => [T(DETAILS[r]), check.remark[r]]), check.remark.note && ["", check.remark.note]]).filter(Boolean);
+/** @param {Noted} remark */
 const remarkText = ([detail, text]) => (detail && text ? `${detail()}: ${text}` : text ?? detail());
+/** @param {Check} check */
 const whyText = (check) => remarks(check).map(remarkText).join(" · ").replace(/ (?=\u0e46)/g, "\u00a0"); // no line starts with the sign that repeats a word
 
 const longMonth = dateFormat({ month: "long", timeZone: "UTC" });
+/** @param {Day} d */
 const birthday = (d) => `${Number(d.slice(8))} ${longMonth(new Date(d))} ${d.slice(0, 4)}`;
 // Who chose a name on the list did not type one, unless the two differ (forms
 // from before the name field went away).
+/** @param {Person} p @param {Submission | undefined} s */
 const typedName = (p, s) => (s && (!s.userId || (p.wca && plain(s.docName) !== plain(p.name))) ? s.docName : "");
+/** @param {string} name */
 const plain = (name) => name.replace(/\s*\(.*\)\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+/** @param {any[]} rows */
 const facts = (rows) => h("dl", rows.filter((r) => r && r[1]).map(([k, v, differs]) => h(differs ? "div.differs" : "div", h("dt", k), h("dd", v))));
 
 function drawPanel() {
@@ -302,7 +339,7 @@ function drawPanel() {
         p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T(fix ? "แก้ใน WCA แล้ว" : "เห็นตัวจริงแล้ว ข้อมูลตรงกัน")),
         p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => startDraft("bad") }, T("ไม่ตรง ต้องแก้ข้อมูล")),
         p.status === "unsent" && h("button.btn.plain", { type: "button", onclick: () => startDraft("nodoc") }, T("ไม่มีเอกสารมา")),
-        p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(p.status, p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
+        p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(/** @type {Draft["kind"]} */ (p.status), p.check) }, T(remarks(p.check).length ? "แก้หมายเหตุ" : "เพิ่มหมายเหตุ")),
         p.check && h("button.btn.plain", { type: "button", onclick: () => mark(p, null) }, T("ยกเลิกผลตรวจ")),
       ]),
       contact?.some((r) => r[1]) && h("div", h("p.small", T("ติดต่อผู้แข่ง")), facts(contact)),
@@ -315,6 +352,7 @@ function drawPanel() {
 
 // kind is the status that saving gives: "bad" ticks the details that do not
 // match, "nodoc" and "ok" have a remark only.
+/** @param {Draft["kind"]} kind @param {Check} [check] */
 function startDraft(kind, check) {
   draft = { kind, reasons: new Set(check?.reasons.filter((r) => DETAILS[r])), remark: { ...check?.remark } };
   drawPanel();
@@ -328,6 +366,7 @@ function cancelDraft() {
   drawPanel();
   toHeading();
 }
+/** @param {Person} p */
 function saveDraft(p) {
   const { kind, reasons, remark } = draft;
   const none = kind === "bad" && !reasons.size;
@@ -341,12 +380,14 @@ function saveDraft(p) {
 }
 
 const optional = () => h("span.small", T("(ไม่บังคับ)"));
-const field = (key) => ({ id: `draft-${key}`, maxLength: 200, value: draft.remark[key] ?? "", oninput: (e) => { draft.remark[key] = e.target.value; } });
+/** @param {keyof Remark} key */
+const field = (key) => ({ id: `draft-${key}`, maxLength: 200, value: draft.remark[key] ?? "", oninput: (/** @type {any} */ e) => { draft.remark[key] = e.target.value; } });
+/** @param {Person} p */
 function draftForm(p) {
   const { kind } = draft;
   return h("form.draft", { onsubmit: (e) => { e.preventDefault(); saveDraft(p); } },
     h("h3", { id: "draft-title", tabIndex: -1 }, T({ bad: "เลือกข้อมูลที่ไม่ตรงกับเอกสาร", nodoc: "ไม่มีเอกสารมา", ok: "หมายเหตุ" }[kind])),
-    kind === "bad" && h("div.details", { role: "group", "aria-labelledby": "draft-title" }, Object.keys(DETAILS).map((k) => detailRow(p, k))),
+    kind === "bad" && h("div.details", { role: "group", "aria-labelledby": "draft-title" }, /** @type {Detail[]} */ (Object.keys(DETAILS)).map((k) => detailRow(p, k))),
     kind === "nodoc" && h("div",
       h("p", T("1. ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับข้อมูลด้านบน")),
       h("p", thaiDay() > dayAfter(comp.end) ? T("2. แจ้งให้ส่งเอกสารให้ Delegate ทางอีเมล เพราะฟอร์มปิดแล้ว") : T("2. แจ้งให้ส่งเอกสารในเว็บภายในวันที่ {date}", { date: () => dates(dayAfter(comp.end)) }))),
@@ -358,13 +399,15 @@ function draftForm(p) {
       h("button.btn.plain", { type: "button", onclick: cancelDraft }, T("ยกเลิก")),
       h("button.btn", T(kind === "nodoc" ? "ยืนยันแล้ว" : "บันทึก"))));
 }
+/** @param {boolean} wrong */
 function otherWrong(wrong) {
   $("draft-other").setAttribute("aria-invalid", String(wrong));
   $("other-error").hidden = !wrong;
 }
 // One of WCA's details, with a checkbox and room for what the document says.
+/** @param {Person} p @param {Detail} key */
 function detailRow(p, key) {
-  const now = { name: p.name, country: p.wca && (() => country(p.wca.countryIso2)), birthdate: p.wca?.birthdate && (() => birthday(p.wca.birthdate)) }[key];
+  const now = /** @type {{ [key in Detail]?: any }} */ ({ name: p.name, country: p.wca && (() => country(p.wca.countryIso2)), birthdate: p.wca?.birthdate && (() => birthday(p.wca.birthdate)) })[key];
   const input = h("input", { type: "text", autocomplete: "off", ...field(key) });
   if (key === "other") {
     input.setAttribute("aria-describedby", "other-error");
@@ -373,6 +416,7 @@ function detailRow(p, key) {
   const more = h("div.more", { hidden: !draft.reasons.has(key) },
     h("label", { htmlFor: input.id }, T(key === "other" ? "ต้องแก้อะไร" : "ในเอกสารเป็น"), " ", key !== "other" && optional()), input,
     key === "other" && h("p.wrong", { id: "other-error", hidden: true }, T("เขียนว่าต้องแก้อะไร")));
+  /** @param {any} e */
   const tick = (e) => {
     draft.reasons[e.target.checked ? "add" : "delete"](key);
     say("draft-error", "");
@@ -385,13 +429,16 @@ function detailRow(p, key) {
     more);
 }
 
+/** @param {StaffCompetition} c @param {Person} p @param {{ status: CheckStatus | null, reasons?: Reason[], remark?: Remark }} check */
 const sendCheck = (c, p, { status, reasons, remark }) => api(`/api/staff/competitions/${c.id}/checks`, {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ person: p.key, status, reasons, remark }),
+  body: JSON.stringify(/** @satisfies {CheckRequest} */ ({ person: p.key, status, reasons, remark })),
 });
 
+/** @type {ReturnType<typeof setTimeout>} */
 let hiding;
+/** @param {Live} text @param {(() => void) | null} undo */
 function showSaved(text, undo) {
   put($("saved-text"), text);
   $("undo").hidden = !undo;
@@ -401,6 +448,7 @@ function showSaved(text, undo) {
   hiding = setTimeout(() => { $("saved").hidden = true; }, 12_000);
 }
 // p is the person as they were before the result.
+/** @param {StaffCompetition} c @param {Person} p */
 const undoCheck = (c, p) => async function undo() {
   if (saving) return;
   saving = true;
@@ -416,6 +464,7 @@ const undoCheck = (c, p) => async function undo() {
   await refresh();
 };
 
+/** @param {Person} p @param {CheckStatus | null} status @param {Reason[]} [reasons] @param {Remark} [remark] */
 async function mark(p, status, reasons = [], remark = {}) {
   if (saving) return;
   saving = true;
@@ -448,13 +497,19 @@ async function mark(p, status, reasons = [], remark = {}) {
 
 // Deleting what one person sent, for delegates. The dialog keeps the person as
 // they were when it opened: the server refuses when a form has changed since.
+/** @type {Erasing} */
 let erasing;
+/** @param {string} name */
 const bare = (name) => name.replace(/\s*\(.*\)\s*$/, "").trim() || name;
+/** @param {string} name */
 const typedAs = (name) => plain(bare(name)).normalize("NFC").replace(/[’‘`´]/g, "'"); // phones type curly ones
+/** @param {StaffCompetition} c */
 const deletionsUrl = (c) => `/api/staff/competitions/${c.id}/deletions`;
 
+/** @param {Person} p */
 function openErase(p) {
   erasing = { comp, p, forms: new Set(), check: false };
+  /** @param {Live} label @param {string | Live | false} small @param {(on: boolean) => void} onchange */
   const row = (label, small, onchange) => h("label.check", h("input", { type: "checkbox", onchange: (e) => onchange(e.target.checked) }), h("span", label, small && h("span.small", small)));
   $("erase-forms").replaceChildren(...[
     ...p.sent.map((s) => row(() => t("ฟอร์มที่ส่ง {when}", { when: when(s.at) }), [s.email, s.phone, typedName(p, s)].filter(Boolean).join(" · "),
@@ -469,6 +524,7 @@ function openErase(p) {
   $("erase-title").focus();
   sync();
 }
+/** @param {"ask" | "sure"} view */
 function eraseView(view) {
   for (const v of ["ask", "sure"]) $(`erase-${v}`).hidden = v !== view;
   put($("erase-title"), view === "ask" ? T("ลบข้อมูลของ {name}", { name: erasing.p.name }) : T("ยืนยันการลบ"));
@@ -480,6 +536,7 @@ function eraseBack() {
   $("erase-title").focus();
   sync();
 }
+/** @param {string} key */
 function eraseFailed(key) {
   say("erase-error", key);
   $("erase").scrollTop = 0;
@@ -508,7 +565,8 @@ $("erase-sure").onsubmit = async (e) => {
   $("erase-go").disabled = true;
   const { comp: c, p, forms, check } = erasing;
   try {
-    const { id, deleteAt } = await post(deletionsUrl(c), { person: p.key, forms: [...forms], withCheck: check });
+    /** @type {MadeDeletion} */
+    const { id, deleteAt } = await post(deletionsUrl(c), /** @satisfies {DeletionRequest} */ ({ person: p.key, forms: [...forms], withCheck: check }));
     drafts.delete(p.key);
     draft = null;
     $("erase").close();
@@ -519,7 +577,7 @@ $("erase-sure").onsubmit = async (e) => {
   } catch (e) {
     if (e.status === 401) return failed(e);
     $("erase-go").disabled = !nameTyped();
-    eraseFailed({ delegates_only: "ลบได้เฉพาะ Delegate ของงานนี้", wca_down: "ติดต่อ WCA ไม่ได้ จึงยังลบไม่ได้ ลองอีกครั้ง", changed: "ข้อมูลของคนนี้เปลี่ยนไปแล้ว ปิดหน้านี้แล้วเปิดใหม่" }[e.code] ?? "บันทึกไม่สำเร็จ ลองอีกครั้ง");
+    eraseFailed(/** @type {Record<string, string>} */ ({ delegates_only: "ลบได้เฉพาะ Delegate ของงานนี้", wca_down: "ติดต่อ WCA ไม่ได้ จึงยังลบไม่ได้ ลองอีกครั้ง", changed: "ข้อมูลของคนนี้เปลี่ยนไปแล้ว ปิดหน้านี้แล้วเปิดใหม่" })[e.code] ?? "บันทึกไม่สำเร็จ ลองอีกครั้ง");
   }
 };
 for (const b of $("erase").querySelectorAll(".plain")) b.onclick = () => $("erase").close();
@@ -535,6 +593,7 @@ $("erase").onclose = () => {
   sync();
 };
 
+/** @param {any} button @param {string} id */
 async function keep(button, id) {
   button.disabled = true;
   say("held-error", "");
@@ -554,6 +613,7 @@ async function keep(button, id) {
 // copy for them, for this competition's first-timers only.
 async function shareBirthdates() {
   if (!data?.manager || !data.helpers.length) return;
+  /** @type {BirthdatesRequest} */
   const list = wcif.filter((p) => p.birthdate).map((p) => [p.wcaUserId, p.birthdate]);
   await api(`/api/staff/competitions/${comp.id}/birthdates`, {
     method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(list),
@@ -561,6 +621,7 @@ async function shareBirthdates() {
 }
 
 // The helpers dialog shows one of three sections: main, add or code.
+/** @param {"main" | "add" | "code"} view */
 function helperView(view, title = T("ผู้ช่วยตรวจ")) {
   for (const v of ["main", "add", "code"]) $(`helpers-${v}`).hidden = v !== view;
   $("add-bar").hidden = view !== "add";
@@ -577,16 +638,20 @@ function helperBack() {
   helperView("main");
   return true;
 }
+/** @param {any} e */
 function helperFailed(e) {
   if (e.status === 401) { $("helpers").close(); return failed(e); }
   say("helper-error", e.code === "closed" ? "งานนี้จบแล้ว จึงสร้างรหัสไม่ได้" : "บันทึกไม่สำเร็จ ลองอีกครั้ง");
 }
 
+/** @param {Helper} p */
 function codeState(p) {
   if (p.signedIn) return h("span.chip.ok", T("เข้าแล้ว"));
   return p.codeUntil > Date.now() ? h("span.chip.wait", T("รอใช้รหัส")) : h("span.chip.unsent", T("รหัสหมดอายุ"));
 }
+/** @type {number | null} */
 let removing; // the helper who is about to be removed
+/** @param {Helper} p */
 function helperRow(p) {
   const byCode = p.userId < 0;
   const facts = () => [
@@ -608,6 +673,7 @@ function helperRow(p) {
       byCode && h("button", { type: "button", "aria-label": T("สร้างรหัสใหม่ให้ {name}", { name: p.name }), onclick: (e) => renewCode(e.target, p) }, T("สร้างรหัสใหม่")),
       h("button", { type: "button", "aria-label": T("ถอนสิทธิ์ {name}", { name: p.name }), onclick: () => askToRemove(p.userId) }, T("ถอนสิทธิ์"))));
 }
+/** @param {number | null} id */
 function askToRemove(id) {
   removing = id;
   drawHelpers();
@@ -621,8 +687,10 @@ function drawHelpers() {
 }
 
 const helpersUrl = () => `/api/staff/competitions/${comp.id}/helpers`;
+/** @param {string} url @param {object} body */
 const post = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 // Runs one change with its button switched off, then loads the new list.
+/** @param {any} button @param {() => Promise<any>} work */
 async function changeHelpers(button, work) {
   button.disabled = true;
   $("helper-error").hidden = true;
@@ -636,14 +704,17 @@ async function changeHelpers(button, work) {
     button.disabled = false;
   }
 }
+/** @param {any} button @param {Helper} p */
 async function removeHelper(button, p) {
   if (await changeHelpers(button, () => api(`${helpersUrl()}/${p.userId}`, { method: "DELETE" }))) drawHelpers();
 }
+/** @param {any} button @param {WcaUser} p */
 async function addWithAccount(button, p) {
-  if (!(await changeHelpers(button, () => post(helpersUrl(), { userId: p.id })))) return;
+  if (!(await changeHelpers(button, () => post(helpersUrl(), /** @satisfies {HelperRequest} */ ({ userId: p.id }))))) return;
   await shareBirthdates();
   helperView("main");
 }
+/** @param {any} button @param {Helper} p */
 async function renewCode(button, p) {
   if (p.signedIn && !confirm(t("เครื่องที่ {name} ใช้อยู่จะเข้าไม่ได้ทันที สร้างรหัสใหม่ไหม", { name: p.name }))) return;
   const made = await changeHelpers(button, () => post(`${helpersUrl()}/${p.userId}/code`, {}));
@@ -656,13 +727,14 @@ $("add-code").onsubmit = async (e) => {
     say("helper-error", "ใส่ชื่อจริงของผู้ช่วยก่อน");
     return $("helper-name").focus();
   }
-  const made = await changeHelpers($("helper-make"), () => post(helpersUrl(), { name }));
+  const made = await changeHelpers($("helper-make"), () => post(helpersUrl(), /** @satisfies {HelperRequest} */ ({ name })));
   if (!made) return;
   await shareBirthdates();
   showCode(name, made);
 };
 
 let codeLink = "";
+/** @param {string} name @param {MadeCode} made */
 function showCode(name, made) {
   codeLink = made.link;
   $("code-text").textContent = made.code;
@@ -684,6 +756,7 @@ $("code-done").onclick = $("add-back").onclick = helperBack;
 $("helpers").onclose = () => { forgetCode(); sync(); };
 $("helpers").oncancel = (e) => helperBack() && e.preventDefault(); // Esc, and Android's back button
 
+/** @param {"wca" | "code"} kind */
 function chooseKind(kind) {
   for (const k of ["wca", "code"]) {
     $(`kind-${k}`).setAttribute("aria-pressed", String(k === kind));
@@ -700,6 +773,7 @@ $("helper-new").onclick = () => {
   helperView("add", T("เพิ่มผู้ช่วยตรวจ"));
 };
 
+/** @type {ReturnType<typeof setTimeout>} */
 let typing;
 $("helper-q").oninput = () => {
   clearTimeout(typing);
@@ -707,7 +781,8 @@ $("helper-q").oninput = () => {
   const q = $("helper-q").value.trim();
   if (q.length < 3) return;
   typing = setTimeout(async () => {
-    const found = await api(`/api/staff/competitions/${comp.id}/people?q=${encodeURIComponent(q)}`).catch(() => null);
+    /** @type {{ result: WcaUser[] } | null} */
+    const found = await api(`/api/staff/competitions/${comp.id}/people?q=${encodeURIComponent(q)}`).catch(() => /** @type {any} */ (null));
     if (q !== $("helper-q").value.trim()) return;
     const added = new Set(data.helpers.map((p) => p.userId));
     const people = found?.result.slice(0, 8);
@@ -723,9 +798,10 @@ $("helpers-open").onclick = () => {
 };
 $("helpers-close").onclick = () => $("helpers").close();
 
+/** @param {Time | undefined} t */
 const stamp = (t) => (t ? new Date(t + 7 * 36e5).toISOString().slice(0, 16).replace("T", " ") : "");
 $("export").onclick = () => {
-  const columns = [["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ข้อมูลที่ไม่ตรง", 22], ["หมายเหตุ", 44], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]].map(([name, width]) => [t(name), width]);
+  const columns = /** @type {[string, number][]} */ ([["ชื่อใน WCA", 34], ["ชื่อตามเอกสาร", 28], ["สัญชาติ", 14], ["อีเมล", 30], ["เบอร์โทรศัพท์", 16], ["ส่งล่าสุดเมื่อ", 18], ["จำนวนครั้งที่ส่ง", 16], ["สถานะ", 16], ["ข้อมูลที่ไม่ตรง", 22], ["หมายเหตุ", 44], ["ตรวจโดย", 24], ["ตรวจเมื่อ", 18]]).map(([name, width]) => /** @type {[string, number]} */ ([t(name), width]));
   const rows = people.map((p) => [
     p.name, typedName(p, p.last), p.wca ? country(p.wca.countryIso2) : "", p.last?.email, p.last?.phone, stamp(p.last?.at), p.sent.length,
     t(STATUS[p.status]), p.check?.reasons.filter((r) => DETAILS[r]).map((r) => t(DETAILS[r])).join(", "),
@@ -748,7 +824,9 @@ $("qr").onclose = sync;
 
 // The guide opens over the page, so that whoever is checking comes back to the
 // same person with everything they typed.
+/** @type {Promise<any> | null} */
 let guide;
+/** @param {"checker" | "manager"} kind */
 async function openGuide(kind) {
   $("account-menu").hidePopover();
   $("guide").showModal();
@@ -775,7 +853,7 @@ $("code-form").onsubmit = async (e) => {
   e.preventDefault();
   $("code-go").disabled = true;
   try {
-    const { competition } = await post("/auth/code", { code: $("code").value });
+    const { competition } = await post("/auth/code", /** @satisfies {CodeRequest} */ ({ code: $("code").value }));
     location.href = `/staff?c=${competition}`;
   } catch (e) {
     $("code-go").disabled = false;

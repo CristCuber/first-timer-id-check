@@ -6,6 +6,7 @@ import { competition } from "./wca.js";
 const MAX_PHOTO = 3 * 1024 * 1024; // the page sends about 0.5 MB
 const MAX_PER_COMPETITION = 1000;
 
+/** @param {FormData} form @param {SubmissionField} name @param {number} max */
 const text = (form, name, max, required = true) => {
   const value = form.get(name);
   const s = typeof value === "string" ? value.normalize("NFC").replace(/\s+/g, " ").trim() : "";
@@ -13,6 +14,7 @@ const text = (form, name, max, required = true) => {
   return s;
 };
 
+/** @param {Request} request @param {Env} env @param {ExecutionContext} ctx */
 export async function submit(request, env, ctx) {
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
   if (!(await env.SUBMIT_LIMIT.limit({ key: ip })).success) throw new HttpError(429, "too_many");
@@ -41,7 +43,7 @@ export async function submit(request, env, ctx) {
 
   const comp = await competition(env, id);
   if (today() > addDays(comp.end_date, 1)) throw new HttpError(410, "closed");
-  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE competition_id = ?").bind(comp.id).first();
+  const { n } = /** @type {{ n: number }} */ (await env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE competition_id = ?").bind(comp.id).first());
   if (n >= MAX_PER_COMPETITION) {
     ctx.waitUntil(manyForms(env, comp, n, MAX_PER_COMPETITION));
     throw new HttpError(429, "full");

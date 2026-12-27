@@ -2,10 +2,14 @@ import { KEEP_CHECK_DAYS, KEEP_DAYS, addDays, today } from "./dates.js";
 
 // Photos by competition, from the bucket itself: one whose row was never
 // written must go too.
+/** @param {Env} env @param {string[]} ids */
 async function photosOf(env, ids) {
+  /** @type {Map<string, string[]>} */
   const found = new Map(ids.map((id) => [id, []]));
+  /** @type {string | undefined} */
   let cursor;
   do {
+    /** @type {R2Objects} */
     const page = await env.PHOTOS.list({ cursor });
     for (const { key } of page.objects) found.get(key.split("/")[0])?.push(key);
     cursor = page.truncated ? page.cursor : undefined;
@@ -15,12 +19,15 @@ async function photosOf(env, ids) {
 
 // Deletes what delegates asked for, once the day to take it back is over. The
 // photos go first here too. A result from after they asked is a new one.
+/** @param {Env} env @param {Time} now @param {string[]} failed */
 async function deleteAsked(env, now, failed) {
+  /** @type {D1Result<{ id: string, comp: string, person: PersonKey, with_check: number, asked: Time }>} */
   const { results: due } = await env.DB.prepare(
     "SELECT id, competition_id AS comp, person_key AS person, with_check, asked_at AS asked FROM deletions WHERE person_key IS NOT NULL AND delete_at <= ?",
   ).bind(now).all();
   for (const { id, comp, person, with_check, asked } of due) {
     try {
+      /** @type {D1Result<{ photo_key: string }>} */
       const { results: photos } = await env.DB.prepare("SELECT photo_key FROM submissions WHERE deletion_id = ?").bind(id).all();
       if (photos.length) await env.PHOTOS.delete(photos.map((p) => p.photo_key));
       await env.DB.batch([
@@ -39,15 +46,20 @@ async function deleteAsked(env, now, failed) {
 // remarks of every competition whose time is up. Which WCA user was checked,
 // the result with its reasons, by whom and when stays longer, like the record
 // of what delegates deleted.
+/** @param {Env} env */
 export async function deleteOldData(env, now = Date.now()) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM checks WHERE competition_id IN (SELECT id FROM competitions WHERE end_date <= ?)").bind(addDays(today(now), -KEEP_CHECK_DAYS)),
     env.DB.prepare("DELETE FROM deletions WHERE competition_id IN (SELECT id FROM competitions WHERE end_date <= ?)").bind(addDays(today(now), -KEEP_CHECK_DAYS)),
     env.DB.prepare("DELETE FROM staff_access WHERE expires_at < ?").bind(now),
   ]);
-  const deleted = [], failed = [];
+  /** @type {string[]} */
+  const deleted = [];
+  /** @type {string[]} */
+  const failed = [];
   await deleteAsked(env, now, failed);
 
+  /** @type {D1Result<{ id: string, has_rows: number }>} */
   const { results: due } = await env.DB.prepare(
     `SELECT id, EXISTS (SELECT 1 FROM submissions WHERE competition_id = c.id)
        OR EXISTS (SELECT 1 FROM helpers WHERE competition_id = c.id)
@@ -58,7 +70,7 @@ export async function deleteOldData(env, now = Date.now()) {
   const photos = await photosOf(env, due.map((c) => c.id));
 
   for (const { id, has_rows } of due) {
-    const keys = photos.get(id);
+    const keys = /** @type {string[]} */ (photos.get(id));
     if (!has_rows && !keys.length) continue;
     try {
       // Photos first: if this fails, the rows stay and staff can still see them.

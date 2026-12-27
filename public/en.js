@@ -1,5 +1,6 @@
 // The English of every Thai text on the site. The code and the pages hold the
 // Thai; {name} and the like are filled in. `npm test` fails when one is missing.
+/** @type {Record<string, string>} */
 export const EN = {
   // ฟอร์มผู้แข่ง: เลือกงาน
   "ยืนยันตัวตนผู้แข่งใหม่": "First-timer identity check",

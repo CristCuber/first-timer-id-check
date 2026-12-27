@@ -4,6 +4,7 @@ import { HttpError, json } from "./http.js";
 import { requireManager } from "./staff.js";
 import { competition, relay, user } from "./wca.js";
 
+/** @param {Request} request @param {Env} env @param {string} id */
 export async function search(request, env, id) {
   const session = await requireManager(request, env, id);
   const q = (new URL(request.url).searchParams.get("q") ?? "").trim().slice(0, 60);
@@ -11,11 +12,13 @@ export async function search(request, env, id) {
   return relay(env, `/api/v0/search/users?q=${encodeURIComponent(q)}`, session.token);
 }
 
+/** @param {Request} request @param {Env} env @param {string} id */
 export async function add(request, env, id) {
   const session = await requireManager(request, env, id);
+  /** @type {Unchecked<HelperRequest>} */
   const { userId, name } = await request.json().catch(() => ({}));
   if (name !== undefined) return addWithCode(request, env, id, session, name);
-  if (!Number.isInteger(userId) || userId < 1) throw new HttpError(400, "bad_user");
+  if (typeof userId !== "number" || !Number.isInteger(userId) || userId < 1) throw new HttpError(400, "bad_user");
   await competition(env, id); // makes sure that we know its last day
   const person = await user(env, userId);
   await env.DB.prepare(
@@ -24,6 +27,7 @@ export async function add(request, env, id) {
   return json({ ok: true }, 201);
 }
 
+/** @param {Request} request @param {Env} env @param {string} id @param {string} userId */
 export async function remove(request, env, id, userId) {
   await requireManager(request, env, id);
   await env.DB.batch([
@@ -35,8 +39,10 @@ export async function remove(request, env, id, userId) {
 
 // A manager's browser sends these: it has read them from WCA anyway, and
 // reading that large answer here could go over the free plan's CPU time.
+/** @param {Request} request @param {Env} env @param {string} id */
 export async function saveBirthdates(request, env, id) {
   await requireManager(request, env, id);
+  /** @type {unknown} */
   const list = await request.json().catch(() => null);
   const ok = Array.isArray(list) && list.length <= 2000 &&
     list.every((x) => Array.isArray(x) && Number.isInteger(x[0]) && /^\d{4}-\d\d-\d\d$/.test(x[1]));

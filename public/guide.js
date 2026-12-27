@@ -2,6 +2,7 @@
 // it is a page of its own, and the staff page shows it in a window.
 import { adopt } from "./lang.js";
 
+/** @param {AnyElement} guide @param {string} kind */
 export function show(guide, kind) {
   for (const b of guide.querySelectorAll("[data-kind]")) {
     b.setAttribute("aria-pressed", String(b.dataset.kind === kind));

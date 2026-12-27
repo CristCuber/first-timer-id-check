@@ -2,9 +2,19 @@ import { $, api, dates, dayAfter, followBack, h, newcomers, thaiDay } from "./do
 import { T, put, say, t } from "./lang.js";
 
 const compId = new URLSearchParams(location.search).get("c");
-let comp, people = [], person, photo, preview;
+/** @type {FormCompetition} */
+let comp;
+/** @type {WcaPerson[]} */
+let people = [];
+/** @type {Pick<WcaPerson, "wcaUserId" | "name">} */
+let person;
+/** @type {Blob | null | undefined} */
+let photo;
+/** @type {string | null | undefined} */
+let preview;
 
 let step = "";
+/** @param {string} id */
 const show = (id) => {
   step = id;
   for (const el of document.querySelectorAll(".step")) el.hidden = el.id !== id;
@@ -48,6 +58,7 @@ function keep() {
 function forget() {
   try { sessionStorage.removeItem("form"); } catch { /* nothing was kept */ }
 }
+/** @returns {KeptForm | undefined} */
 function kept() {
   try {
     const saved = JSON.parse(sessionStorage.getItem("form"));
@@ -55,6 +66,7 @@ function kept() {
   } catch { /* the same as nothing kept */ }
   forget();
 }
+/** @param {KeptForm | undefined} saved */
 function restore(saved) {
   if (!saved || step !== "step1" || person) return;
   if (saved.person) {
@@ -77,9 +89,11 @@ $("step3").addEventListener("input", keep);
 async function home() {
   $("home").hidden = false;
   try {
+    /** @type {WcaCompetition[]} */
     const list = await api("/api/competitions"); // only those that are not over
     const day = thaiDay();
     const [now, later] = [list.filter((c) => c.start_date <= day), list.filter((c) => c.start_date > day)];
+    /** @param {WcaCompetition} c */
     const facts = (c) => h("span.small", () => `${dates(c.start_date, c.end_date)} · ${c.city}`);
     $("comps").replaceChildren(
       ...now.map((c) => h("a.today", { href: `/?c=${c.id}` }, h("span.tag", T("แข่งวันนี้")), h("b", c.name), facts(c), h("span.go", T("ยืนยันตัวตนงานนี้")))),
@@ -125,7 +139,7 @@ async function start() {
 function list() {
   const q = $("q").value.trim().toLowerCase();
   const found = people.filter((p) => p.name.toLowerCase().includes(q));
-  if (person && people.length && !found.includes(person)) person = undefined;
+  if (person && people.length && !found.includes(/** @type {WcaPerson} */ (person))) person = undefined;
   $("people").replaceChildren(
     ...found.map((p) => h("div.person", h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name))),
     ...(people.length && !found.length ? [h("p", T("ไม่มีชื่อที่ตรงกับคำค้น"))] : []),
@@ -134,10 +148,12 @@ function list() {
   $("manual-top").hidden = found.length <= 5;
   confirmUnder($("people").querySelector("[aria-pressed=true]"));
 }
+/** @param {any} row */
 function confirmUnder(row) {
   $("pick")?.remove();
   row?.after(h("button.btn", { id: "pick" }, T("ใช่ ฉันเอง")));
 }
+/** @param {WcaPerson} p @param {any} row */
 function choose(p, row) {
   const { top } = row.getBoundingClientRect();
   person = p;
@@ -151,9 +167,11 @@ function choose(p, row) {
 $("q").oninput = list;
 
 // "Somchai Jaidee (สมชาย ใจดี)" is how WCA writes a name with its local form.
+/** @param {{ name: string }} p */
 const plainName = (p) => p.name.replace(/\s*\(.*\)\s*$/, "");
 
 // Someone who chose a name has said who they are. Only the others type it.
+/** @param {string} name */
 function photoFor(name) {
   $("docName").value = $("chosen-name").textContent = name;
   $("chosen").hidden = !name;
@@ -177,6 +195,7 @@ for (const el of document.querySelectorAll(".manual")) {
 
 // Shrinks the photo on the phone. Drawing it again also drops the location
 // that phones store in photo files.
+/** @param {Blob} file @returns {Promise<Blob>} */
 async function shrink(file) {
   const image = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, 1800 / Math.max(image.width, image.height));
@@ -186,9 +205,10 @@ async function shrink(file) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("empty"))), "image/jpeg", 0.85));
+  return new Promise((ok, no) => canvas.toBlob((/** @type {Blob | null} */ b) => (b ? ok(b) : no(new Error("empty"))), "image/jpeg", 0.85));
 }
 
+/** @param {Blob | null} blob */
 function setPhoto(blob) {
   if (preview) URL.revokeObjectURL(preview);
   photo = blob;
@@ -225,6 +245,7 @@ $("spelling").onchange = () => {
   if (wrong) $("docName").focus();
   else $("docName").value = $("chosen-name").textContent;
 };
+/** @param {string} id */
 const valid = (id) => {
   const el = $(id);
   const ok = el.value.trim() && (id !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
@@ -234,6 +255,7 @@ const valid = (id) => {
 };
 for (const id of ["docName", "email"]) $(id).oninput = () => $(id).getAttribute("aria-invalid") === "true" && valid(id);
 
+/** @type {Record<string, string>} */
 const problems = {
   offline: "ส่งไม่ได้เพราะไม่มีสัญญาณอินเทอร์เน็ต ลองกดส่งอีกครั้ง",
   too_many: "มีคนส่งพร้อมกันหลายคน รอ 1 นาทีแล้วกดส่งอีกครั้ง",
@@ -253,7 +275,7 @@ $("step3").onsubmit = async (e) => {
   }
   const body = new FormData();
   body.set("competition", comp.id);
-  body.set("userId", person?.wcaUserId ?? "");
+  body.set("userId", /** @type {any} */ (person?.wcaUserId ?? ""));
   body.set("wcaName", person?.name ?? $("docName").value);
   for (const id of ["docName", "email", "phone"]) body.set(id, $(id).value);
   body.set("photo", photo, "id.jpg");

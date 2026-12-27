@@ -9,8 +9,10 @@ import { competition, delegateIds } from "./wca.js";
 const FORM = /^[0-9a-f-]{36}$/;
 const MAX_FORMS = 100;
 
+/** @param {Request} request @param {Env} env @param {string} id @param {ExecutionContext} ctx */
 export async function ask(request, env, id, ctx) {
   const session = await requireDelegate(request, env, id);
+  /** @type {Unchecked<DeletionRequest>} */
   const { person, forms, withCheck } = await request.json().catch(() => ({}));
   if (typeof person !== "string" || !/^(u\d{1,12}|s[0-9a-f-]{36})$/.test(person)) throw new HttpError(400, "bad_person");
   if (!Array.isArray(forms) || forms.length > MAX_FORMS || new Set(forms).size !== forms.length || !forms.every((f) => typeof f === "string" && FORM.test(f))) {
@@ -27,9 +29,9 @@ export async function ask(request, env, id, ctx) {
   const mine = `competition_id = ?1 AND deletion_id IS NULL AND id IN (SELECT value FROM json_each(?2)) AND ${listed ? "wca_user_id = ?3" : "wca_user_id IS NULL AND id = ?3"}`;
   const key = listed ? Number(person.slice(1)) : person.slice(1);
   const list = JSON.stringify(forms);
-  const { n, checked } = await env.DB.prepare(
+  const { n, checked } = /** @type {{ n: number, checked: number }} */ (await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM submissions WHERE ${mine}) AS n, EXISTS (SELECT 1 FROM checks WHERE competition_id = ?1 AND person_key = ?4) AS checked`,
-  ).bind(id, list, key, person).first();
+  ).bind(id, list, key, person).first());
   if (n !== forms.length || (!n && !checked)) throw new HttpError(409, "changed");
 
   const now = Date.now(), deleteAt = deleteAfterWait(now), deletion = crypto.randomUUID();
@@ -39,10 +41,11 @@ export async function ask(request, env, id, ctx) {
     env.DB.prepare(`UPDATE submissions SET deletion_id = ?4 WHERE ${mine}`).bind(id, list, key, deletion),
   ]);
   ctx.waitUntil(deletionAsked(env, comp, n, deleteAt));
-  return json({ id: deletion, deleteAt }, 201);
+  return json(/** @satisfies {MadeDeletion} */ ({ id: deletion, deleteAt }), 201);
 }
 
 // Taking it back needs no answer from WCA: it must work when WCA is down.
+/** @param {Request} request @param {Env} env @param {string} id @param {string} deletion */
 export async function cancel(request, env, id, deletion) {
   await requireDelegate(request, env, id);
   const [, gone] = await env.DB.batch([
