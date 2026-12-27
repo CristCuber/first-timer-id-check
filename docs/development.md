@@ -390,6 +390,8 @@ The parts call each other, for example the list opens a person. So code that run
 
 ### The country and the time
 
+To set up a whole site for another country, follow [a site for another country](new-country.md). This is how it works in the code.
+
 `public/config.js` has the country, the time zone and the hour of the nightly job. Do not write any of them anywhere else: use `today()` and `localTime()` from `public/time.js`, and `startOf()` from `src/dates.js` on the server.
 
 - The hour of the nightly job is in `wrangler.jsonc` as well, because Cloudflare cannot read it from `config.js`. `npm test` fails when the two differ. The hour is in UTC, so summer time moves the job by an hour on the local clock.

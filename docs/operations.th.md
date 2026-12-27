@@ -116,7 +116,9 @@ Discord แจ้งเมื่องานหนึ่งมีฟอร์ม
 
 ## กู้ฐานข้อมูล
 
-D1 ย้อนกลับไปเวลาใดก็ได้ใน 7 วันที่ผ่านมา ก่อนกู้ให้เก็บรายการที่ Delegate สั่งลบไว้ก่อน เพราะรายการนี้จะย้อนกลับไปด้วย
+D1 ย้อนกลับไปเวลาใดก็ได้ใน 7 วันที่ผ่านมาสำหรับแผนฟรี ส่วนแผนเสียเงินคือ 30 วัน ซึ่งทำให้คำสัญญาว่าลบภายใน 30 วันไม่เป็นจริง ถ้าจะเปลี่ยนแผน ให้แก้วันใน `src/dates.js` ก่อน
+
+ก่อนกู้ให้เก็บรายการที่ Delegate สั่งลบไว้ก่อน เพราะรายการนี้จะย้อนกลับไปด้วย
 
 ```
 npx wrangler d1 execute first-timer --remote --command "SELECT competition_id, asked_by_name, forms, person_key, datetime(asked_at / 1000, 'unixepoch', '+7 hours') AS asked FROM deletions ORDER BY asked_at"
@@ -187,17 +189,7 @@ npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions 
 
 ## ติดตั้งเว็บใหม่
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create first-timer` แล้วนำ `database_id` ที่ได้ไปใส่ใน `wrangler.jsonc`
-3. เปิด R2 ใน Cloudflare dashboard (Storage & databases > R2) แล้วรัน `npx wrangler r2 bucket create first-timer-photos` อย่าเปิดให้เข้าถึงแบบสาธารณะ
-4. ถ้าเป็นประเทศอื่น ให้แก้ `public/config.js` และแก้ cron ใน `wrangler.jsonc` ให้เป็นเวลาเดียวกัน ทุกค่าใน `config.js` ต้องเป็นของคุณ รวมถึงชื่อ อีเมล และกฎหมายในประกาศความเป็นส่วนตัว ดู[คู่มือผู้พัฒนา](development.th.md#ประเทศและเวลา) ถ้าจะใช้ภาษาอื่นหรืออังกฤษอย่างเดียว ดู[ภาษาของเว็บ](development.th.md#ภาษาของเว็บ)
-5. `npm run deploy` จะแสดงที่อยู่ของเว็บ
-6. สร้าง application ที่ https://www.worldcubeassociation.org/oauth/applications ใส่ redirect URI เป็น `<ที่อยู่เว็บ>/auth/callback` และ scopes เป็น `public manage_competitions`
-7. ใส่ secret แต่ละคำสั่งจะถามค่า
-   - `npx wrangler secret put WCA_CLIENT_ID`
-   - `npx wrangler secret put WCA_CLIENT_SECRET`
-   - `npx wrangler secret put SESSION_SECRET` (ข้อความสุ่มยาว ๆ เช่น ผลของ `openssl rand -base64 32`)
-8. [ตั้งค่า Discord](#ตั้งค่า-discord) ถ้าต้องการรับแจ้งเตือน
+ทำตาม[ตั้งเว็บสำหรับประเทศอื่น](new-country.th.md) ส่วนที่ 3 สำหรับการตั้งค่า และส่วนที่ 4 สำหรับการเปิดเว็บ ถ้าติดตั้งเว็บของไทยใหม่ เช่น ย้ายบัญชี Cloudflare ให้ทำแค่ส่วนที่ 4
 
 ถ้าที่อยู่เว็บเปลี่ยน ให้แก้ใน `README.md`, `README.th.md` และ `docs/` ด้วย และพิมพ์ QR ใหม่
 

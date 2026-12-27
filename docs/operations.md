@@ -117,7 +117,9 @@ The unwanted forms are deleted with everything else of the competition.
 
 ## Restore the database
 
-D1 can go back to any moment in the last 7 days. First save the list of what delegates asked to delete, because the restore changes it too:
+D1 can go back to any moment in the last 7 days on the free plan. On the paid plan it is 30, and then the promise to delete within 30 days is not true: change the days in `src/dates.js` before changing the plan.
+
+First save the list of what delegates asked to delete, because the restore changes it too:
 
 ```
 npx wrangler d1 execute first-timer --remote --command "SELECT competition_id, asked_by_name, forms, person_key, datetime(asked_at / 1000, 'unixepoch', '+7 hours') AS asked FROM deletions ORDER BY asked_at"
@@ -188,17 +190,7 @@ The two delete commands have not been tried yet. Try them on a form that you sen
 
 ## Set up a new site
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create first-timer`, then put the `database_id` it prints into `wrangler.jsonc`.
-3. Turn on R2 in the Cloudflare dashboard (Storage & databases > R2), then `npx wrangler r2 bucket create first-timer-photos`. Leave public access off.
-4. For a country other than Thailand, change `public/config.js`, and the cron in `wrangler.jsonc` to the same hour. Everything in `config.js` has to be yours, also the name, the address and the law in the privacy notice: see [development](development.md#the-country-and-the-time). For another language, or English only, see [the languages](development.md#the-languages).
-5. `npm run deploy`. It prints the address of the site.
-6. Create an application at https://www.worldcubeassociation.org/oauth/applications with the redirect URI `<site address>/auth/callback` and the scopes `public manage_competitions`.
-7. Store the secrets. Each command asks for the value:
-   - `npx wrangler secret put WCA_CLIENT_ID`
-   - `npx wrangler secret put WCA_CLIENT_SECRET`
-   - `npx wrangler secret put SESSION_SECRET` (any long random text, such as the output of `openssl rand -base64 32`)
-8. [Set up Discord](#set-up-discord) if you want alerts.
+Follow [a site for another country](new-country.md): part 3 for the settings and part 4 to put it online. To set up the site for Thailand again, for example in another Cloudflare account, only part 4 is needed.
 
 If the address changes, change it in `README.md`, `README.th.md` and `docs/` too, and print the QR codes again.
 

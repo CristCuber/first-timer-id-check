@@ -65,19 +65,20 @@ test("only config.js says which country and time zone it is", () => {
 
 // What still belongs to the site for Thailand. Someone else's name in the
 // privacy notice would send people to the wrong person about their data.
-function leftOver({ COUNTRY, EMAIL, TIME_ZONE, TEXTS }) {
+function leftOver({ COUNTRY, EMAIL, TIME_ZONE, TEXTS }, wrangler) {
   if (COUNTRY === "TH") return [];
   return [
     EMAIL.startsWith("tchaikraveephand@") && "EMAIL",
     TIME_ZONE === "Asia/Bangkok" && "TIME_ZONE",
+    wrangler.includes("42cf864b-35a5-4d9c-9df4-f2ad1df4f2d9") && "database_id",
     TEXTS.owner.en.includes("Chaikraveephand") && "owner",
     ...["law", "storage", "rights"].filter((name) => /Thailand|Personal Data Protection Committee/.test(TEXTS[name].en)),
   ].filter(Boolean);
 }
-test("a site for another country does not keep the name, address and law of the one for Thailand", () => {
-  assert.deepEqual(leftOver(config), [], "change these in public/config.js");
+test("a site for another country does not keep the name, address, law and database of the one for Thailand", () => {
+  assert.deepEqual(leftOver(config, read("wrangler.jsonc")), [], "change these in public/config.js, and database_id in wrangler.jsonc");
   const thai = { EMAIL: "tchaikraveephand@example.org", TIME_ZONE: "Asia/Bangkok", TEXTS: {
     owner: { en: "Tanai Chaikraveephand" }, law: { en: "Thailand's Act" }, storage: { en: "outside Thailand" }, rights: { en: "the Personal Data Protection Committee" },
   } };
-  assert.deepEqual(leftOver({ ...thai, COUNTRY: "JP" }), ["EMAIL", "TIME_ZONE", "owner", "law", "storage", "rights"]);
+  assert.deepEqual(leftOver({ ...thai, COUNTRY: "JP" }, '"database_id": "42cf864b-35a5-4d9c-9df4-f2ad1df4f2d9"'), ["EMAIL", "TIME_ZONE", "database_id", "owner", "law", "storage", "rights"]);
 });

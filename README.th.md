@@ -20,6 +20,7 @@
 | Delegate หรือผู้จัด | [คู่มือ Delegate และผู้จัด](https://first-timer.thailand-check-in.workers.dev/guide#manager) |
 | คนที่จะแก้โค้ด | [คู่มือผู้พัฒนา](docs/development.th.md) |
 | คนที่ดูแลเว็บจริง | [คู่มือผู้ดูแลระบบ](docs/operations.th.md) |
+| คนที่จะตั้งเว็บสำหรับประเทศตัวเอง | [ตั้งเว็บสำหรับประเทศอื่น](docs/new-country.th.md) |
 
 ## ลองใช้กับข้อมูลสมมติ
 
@@ -31,3 +32,7 @@ npm run demo
 ```
 
 จากนั้นเปิดฟอร์มที่ http://localhost:8787/?c=TestCubeOpen หรือหน้าเจ้าหน้าที่ที่ http://localhost:8787/staff
+
+## License
+
+[MIT](LICENSE)

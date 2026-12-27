@@ -1,6 +1,7 @@
 {
   "name": "wca-first-timer",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "db:local": "wrangler d1 migrations apply first-timer --local",

@@ -20,6 +20,7 @@ Photos and details are deleted automatically within 30 days after the competitio
 | A delegate or organizer | [Guide for delegates and organizers](https://first-timer.thailand-check-in.workers.dev/guide#manager) |
 | Changing the code | [Development](docs/development.md) |
 | Looking after the live site | [Operations](docs/operations.md) |
+| Setting up a site for your own country | [A site for another country](docs/new-country.md) |
 
 ## Try it with made-up people
 
@@ -31,3 +32,7 @@ npm run demo
 ```
 
 Then open http://localhost:8787/?c=TestCubeOpen for the form, or http://localhost:8787/staff for the staff page.
+
+## Licence
+
+[MIT](LICENSE)
