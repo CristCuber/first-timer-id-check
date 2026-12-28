@@ -67,7 +67,7 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/staff-state.js` | What the parts of the staff page share: the state and small helpers |
 | `public/staff-list.js`, `staff-person.js`, `staff-erase.js`, `staff-helpers.js` | Its parts: the list, one person and their result, deleting, the helpers |
 | `public/guide.html`, `public/guide.js` | The guide: a page of its own, and a window on the staff page |
-| `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, the language beside English, and the texts. The server reads it too. |
+| `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, the language beside English, the guide for competitors, and the texts. The server reads it too. |
 | `public/time.js` | Days and times in that country, for the server and the pages |
 | `public/dom.js`, `public/lang.js`, `public/lang/th.js` | Shared helpers, language switching, the Thai texts |
 | `public/xlsx.js` | Writes the Excel file in the browser |
@@ -248,8 +248,9 @@ flowchart TD
 ```
 
 - The second line in a box is what `checks` holds: "Awaiting ID" is not a status of its own, but `bad` with the reason `nodoc`. "Not sent" and "To check" are worked out from the forms sent.
-- `bad` turns back into "To check" when the person sends a new document. "Checked" does not change.
-- The original document can be checked without a form, so "Not sent" and "Awaiting ID" can also go straight to "Checked" or "Needs a fix". "Undo the check" goes back to "To check" or "Not sent".
+- `bad` turns back into "To check" when the person sends a new document. "Checked" does not change, so the guide has checkers wait for the new photo before they save a result.
+- A photo that is unclear, when a new one has to wait, is `bad` with the reason `other` and a remark. It has no status of its own.
+- The guide has people fill in the form first, but a result can be saved without one, for those who cannot. So "Not sent" and "Awaiting ID" can also go straight to "Checked" or "Needs a fix". "Undo the check" goes back to "To check" or "Not sent".
 - A new result replaces the one before it, with its remark. There is no history.
 
 **Deleting one person's data**
@@ -332,6 +333,10 @@ flowchart TD
 - Going back is not drawn: step 3 goes to step 2, step 2 to step 1, and the other screens have a link to choose a competition.
 - The link of a competition that does not exist, is cancelled or is not in Thailand does not open step 1: a cancelled one goes to `closed`, the others to `home`.
 - A reload during step 2 or 3 comes back to taking the photo, with what was typed.
+- `done` has links to other sites, made by `links()` in `form.js` from what the form has already loaded from WCA. They open in a new tab, because coming back would empty the form.
+  - **Guide:** `TUTORIAL` in `config.js`.
+  - **Groups:** Competition Groups. `registrantId` leads to the person's own page, and those who typed their name get the whole competition. `assignments` says whether the groups are made.
+  - **Live results:** by `scoretaking_software`. `internal` is WCA's own site. `wca_live` is WCA Live, which shows only from a week before, as it does not know the competition earlier. Anything else hides the link.
 
 The staff page:
 
@@ -397,6 +402,7 @@ To set up a whole site for another country, follow [a site for another country](
 - The hour of the nightly job is in `wrangler.jsonc` as well, because Cloudflare cannot read it from `config.js`. `npm test` fails when the two differ. The hour is in UTC, so summer time moves the job by an hour on the local clock.
 - A site has one time zone. A country with several would need one for each competition.
 - `TEXTS` holds what the pages say differently in each country, in English and the language of the site: who is responsible, the law, where the data is, people's rights, and the accepted documents. An element shows one with `data-text="<name>"`. `EMAIL`, `POSTER` and `ALERT_LANGUAGE` are for the privacy notice, the poster and the messages in Discord.
+- `TUTORIAL` has the link to the guide for first-time competitors, by language. The English one is for everyone whose language has none.
 - A text in HTML can say `{country}` and `{nightly}`, the time of the nightly job in the country.
 - `npm test` fails when the site is set to another country and still has the name, address, time zone or law of the one for Thailand.
 - The rules for checking in the guide, such as competing without a document, are the same for every country. Where they differ, change `public/guide.html`.
@@ -424,7 +430,7 @@ To change the language of a site:
 
 1. Copy `public/lang/th.js` to `public/lang/<code>.js` and translate each text on the right from the English on the left. Keep `{name}` and the like, and the names of buttons in “ ” exactly as they are translated elsewhere in the file. Skip this for English only.
 2. Set `LANGUAGE` in `public/config.js`, and `other` in `public/theme.js` to the same. `theme.js` runs before the page is drawn and cannot read `config.js`.
-3. In `public/config.js`, write `TEXTS` in English and that language, and `POSTER`. `ALERT_LANGUAGE` can only be `"th"` or `"en"`.
+3. In `public/config.js`, write `TEXTS` in English and that language, and `POSTER`. In `TUTORIAL`, take out the link of the language that goes, and add one for the new language if there is a good guide. `ALERT_LANGUAGE` can only be `"th"` or `"en"`.
 4. In `public/index.html`, change the `<title>` (see [Texts](#texts)) and the line in `<noscript>`, which shows without JavaScript.
 
 `npm test` finds what is missing or still in Thai. Keep `th.js` on every site: it is the list of all texts, and the page tests press the buttons by their Thai names, whatever the site is set to. Visitors do not load it.
@@ -475,9 +481,9 @@ npx playwright install chromium webkit
 |---|---|---|
 | `npm run check` | `src/`, `public/` | Names of fields and functions, with TypeScript. Takes a few seconds. |
 | `npm run test:server` | `test/app.test.js` | The API, access, codes, translations, the Excel file and the nightly job |
-| | `test/country.test.js` | Days in other time zones, that only `config.js` decides the country, and that another country does not keep the texts, or the Thai, of the site for Thailand |
+| | `test/country.test.js` | Days in other time zones, that only `config.js` decides the country, the links in `TUTORIAL`, and that another country does not keep the texts, or the Thai, of the site for Thailand |
 | | `test/deletion.test.js` | What is deleted on which day |
-| `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to sending |
+| `npm run test:pages` | `test/pages/form.spec.js` | The competitors' form, from choosing a name to the links after sending |
 | | `test/pages/staff.spec.js` | The staff page: results, helpers, deleting, the refresh every 20 seconds |
 | | `test/pages/looks.spec.js` | Every screen in Thai, English and the language of the site, light and dark: nothing sticks out at 320 px, nothing is untranslated, and text can be read against its background |
 

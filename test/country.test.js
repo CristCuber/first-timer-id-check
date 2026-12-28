@@ -55,6 +55,16 @@ test("a site without Thai shows none", () => {
   }
 });
 
+test("the guide for competitors is there in English, and only in languages of the site", () => {
+  const { TUTORIAL, LANGUAGE } = config;
+  assert.ok(TUTORIAL.en);
+  for (const [code, { kind, url }] of Object.entries(TUTORIAL)) {
+    assert.ok([LANGUAGE, "en"].includes(code), `${code} in TUTORIAL is not a language of the site`);
+    assert.ok(["video", "pdf", "page"].includes(kind), `${code}: ${kind}`);
+    assert.equal(new URL(url).protocol, "https:", code);
+  }
+});
+
 test("only config.js says which country and time zone it is", () => {
   const files = ["src", "public"].flatMap((dir) => readdirSync(join(root, dir)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
   for (const file of files.filter((f) => f !== "public/config.js")) {

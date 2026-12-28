@@ -1,6 +1,6 @@
-import { COUNTRY } from "./config.js";
+import { COUNTRY, TUTORIAL } from "./config.js";
 import { $, api, dates, dayAfter, followBack, h, newcomers } from "./dom.js";
-import { T, put, say, t } from "./lang.js";
+import { T, language, put, say, t } from "./lang.js";
 import { today } from "./time.js";
 
 const compId = new URLSearchParams(location.search).get("c");
@@ -8,7 +8,7 @@ const compId = new URLSearchParams(location.search).get("c");
 let comp;
 /** @type {WcaPerson[]} */
 let people = [];
-/** @type {Pick<WcaPerson, "wcaUserId" | "name">} */
+/** @type {Pick<WcaPerson, "wcaUserId" | "name"> & Partial<WcaPerson>} */
 let person;
 /** @type {Blob | null | undefined} */
 let photo;
@@ -108,6 +108,38 @@ async function home() {
   }
 }
 
+const wcaPage = () => `https://www.worldcubeassociation.org/competitions/${comp.id}`;
+/** @type {Record<Guide["kind"], TextKey>} */
+const KINDS = { video: "Video · {language}", pdf: "PDF · {language}", page: "Web page · {language}" };
+const WEEK = 7 * 86_400_000;
+
+// What helps after sending. Whatever WCA has not told us is left out: when it is
+// down, neither the groups nor the place of the results are known.
+function links() {
+  /** @param {string | Live} href @param {TextKey} name @param {Live | false} about */
+  const link = (href, name, about) => h("a", { href, target: "_blank", rel: "noopener" }, h("b", T(name)), about && h("span.small", about));
+  const theirs = () => (TUTORIAL[document.documentElement.lang] ? document.documentElement.lang : "en");
+  const guide = () => TUTORIAL[theirs()];
+
+  // Someone who typed their name has no number, so they get the whole list.
+  const groups = `https://www.competitiongroups.com/competitions/${comp.id}${person?.registrantId ? `/persons/${person.registrantId}` : ""}`;
+  const announced = person ? person.assignments?.length : people.some((p) => p.assignments?.length);
+
+  // WCA Live does not know a competition until shortly before it.
+  const soon = Date.parse(comp.start_date) - Date.now() < WEEK;
+  const live = {
+    internal: `${wcaPage()}/live`,
+    wca_live: soon && `https://live.worldcubeassociation.org/link/competitions/${comp.id}`,
+  }[comp.scoretaking_software];
+
+  $("links").replaceChildren(...[
+    link(() => guide().url, "Guide for first-time competitors", () => t(KINDS[guide().kind], { language: language(theirs()) })),
+    link(groups, "Your groups and times", !!people.length && T(announced ? "Announced. See Competition Groups." : "Not announced yet. Look again before the competition.")),
+    live && link(live, "Live results", T("During the competition, {date}", { date: () => dates(comp.start_date, comp.end_date) })),
+    link(wcaPage(), "Competition page on WCA", T("Schedule, venue and details")),
+  ].filter(Boolean));
+}
+
 async function start() {
   if (!/^[A-Za-z0-9]{1,60}$/.test(compId ?? "")) return home();
   try {
@@ -119,7 +151,7 @@ async function start() {
   }
   if (comp.country_iso2 && comp.country_iso2 !== COUNTRY) return home(); // the server refuses these
   $("form").hidden = false;
-  $("wca-page").href = `https://www.worldcubeassociation.org/competitions/${comp.id}`;
+  $("wca-page").href = wcaPage();
   $("comp").textContent = $("done-comp").textContent = comp.name;
   $("later").hidden = !comp.end_date;
   if (comp.end_date) put($("later-until"), T("Tell a staff member at the venue before you compete, then come back and send it here by {date}.", { date: () => dates(dayAfter(comp.end_date)) }));
@@ -286,6 +318,7 @@ $("step3").onsubmit = async (e) => {
   try {
     await api("/api/submissions", { method: "POST", body });
     $("done-name").textContent = $("docName").value.trim();
+    links();
     show("done");
   } catch (err) {
     say("send-error", problems[err.code] ?? "Not sent. Press Submit again. If it still fails, tell a staff member.");

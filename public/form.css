@@ -56,13 +56,22 @@ ul { margin: 4px 0 0; padding-left: 20px; }
 label.btn, .shoot { position: relative; }
 label.btn input, .shoot input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 label.btn:focus-within, .shoot:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
-.done { background: var(--done); padding-top: 28px; }
-.done h1 { color: var(--done-title); font-size: 36px; line-height: 48px; }
-.tick { width: 72px; height: 72px; border-radius: 50%; background: var(--done-title); }
-.tick::before { content: ""; display: block; height: 100%; background: var(--done); -webkit-mask: url(check.svg) center / 48px no-repeat; mask: url(check.svg) center / 48px no-repeat; }
-.next { display: grid; gap: 4px; font-size: 17px; line-height: 26px; }
+.done { gap: 16px; background: var(--done); padding-top: 22px; }
+.sent { display: flex; align-items: center; gap: 14px; }
+.done h1 { color: var(--done-title); font-size: 30px; line-height: 42px; }
+.done h2 { margin-bottom: 8px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.tick { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--done-title); }
+.tick::before { content: ""; display: block; height: 100%; background: var(--done); -webkit-mask: url(check.svg) center / 36px no-repeat; mask: url(check.svg) center / 36px no-repeat; }
+.next { display: grid; gap: 4px; text-wrap: balance; }
 .next b { font-size: 20px; line-height: 30px; }
-.ticket { padding: 18px; border-radius: 14px; background: var(--card); }
+.ticket { padding: 14px 18px; border-radius: 14px; background: var(--card); }
+.done .btn { border: 2px solid var(--ink); background: none; font-weight: 600; }
+.links { display: grid; border-radius: 14px; background: var(--card); }
+.links a { display: grid; grid-template-columns: 1fr 18px; gap: 0 12px; align-items: center; min-height: 56px; padding: 9px 18px; border-radius: 14px; text-decoration: none; }
+.links a + a { border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+.links a + a:not(:last-child) { border-radius: 0; }
+.links b { font-weight: 600; }
+.links a::after { content: ""; grid-area: 1 / 2 / span 2; height: 18px; background: var(--sub); -webkit-mask: url(out.svg) center / contain no-repeat; mask: url(out.svg) center / contain no-repeat; }
 .chosen { padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; }
 fieldset { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; }
 legend { padding: 0; font-weight: 600; }

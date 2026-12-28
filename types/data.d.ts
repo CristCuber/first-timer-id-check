@@ -15,6 +15,8 @@ type PersonKey = string;
 type TextKey = keyof typeof import("../public/lang/th.js").TEXTS;
 /** A text in English, and by code in the other language of the site. */
 type Both = { en: string } & Partial<Record<string, string>>;
+/** A guide for first-time competitors on another site. */
+interface Guide { kind: "video" | "pdf" | "page"; url: string }
 
 // ---- What the server answers
 
@@ -125,14 +127,20 @@ interface WcaCompetition {
   start_date: Day;
   end_date: Day;
   cancelled_at: string | null;
+  /** Where the results appear: "internal" is WCA's own site. There may be others. */
+  scoretaking_software?: string | null;
   delegates?: { id: number; delegate_status?: string | null }[];
 }
 interface WcaUser { id: number; name: string; wca_id: string | null; country_iso2: string }
 interface WcaPerson {
   name: string;
   wcaUserId: number;
+  /** Their number at this competition. */
+  registrantId?: number | null;
   wcaId: string | null;
   countryIso2: string;
+  /** Their groups. Empty until these are made. */
+  assignments?: unknown[];
   /** Only in the private WCIF, for managers. */
   birthdate?: Day;
   registration?: { status: string; isCompeting?: boolean } | null;

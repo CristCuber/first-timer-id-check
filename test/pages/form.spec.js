@@ -1,4 +1,6 @@
 // The competitors' form.
+import { TUTORIAL } from "../../public/config.js";
+import { addDays, today } from "../../src/dates.js";
 import { COMP, ONE, TWO, button, expect, heading, signIn, stored, test } from "./app.js";
 
 test.skip(({ isMobile }) => !isMobile, "competitors use their phones");
@@ -51,6 +53,57 @@ test("someone who is not on the list types their name", async ({ app, page, phot
   await submit(page);
   await sent(page);
   expect((await stored(app, page)).submissions[0]).toMatchObject({ userId: null, wcaName: "Walk In", docName: "Walk In" });
+});
+
+const WCA = `https://www.worldcubeassociation.org/competitions/${COMP}`, GROUPS = `https://www.competitiongroups.com/competitions/${COMP}`;
+const hrefs = (page) => page.locator("#links a").evaluateAll((all) => all.map((a) => a.href));
+async function sendAs(page, photo, name) {
+  await open(page);
+  if (name) await choose(page, name);
+  else await button(page, "ไม่พบชื่อของฉัน").click();
+  await takePhoto(page, photo);
+  if (name) await right(page).check();
+  else await page.getByLabel("ชื่อ-นามสกุลภาษาอังกฤษที่ถูกต้อง").fill("Walk In");
+  await page.getByLabel("อีเมล", { exact: true }).fill("one@example.com");
+  await submit(page);
+  await sent(page);
+}
+
+test("after sending there are links to the guide, one's own groups, the results and the competition", async ({ page, photo }) => {
+  await sendAs(page, photo, ONE);
+  const own = TUTORIAL.th ?? TUTORIAL.en, links = page.locator("#links a");
+  expect(await hrefs(page)).toEqual([own.url, `${GROUPS}/persons/1`, `${WCA}/live`, WCA]);
+  await expect(links.nth(0)).toContainText(TUTORIAL.th ? "ภาษาไทย" : "ภาษาอังกฤษ");
+  await expect(links.nth(1)).toContainText("ประกาศแล้ว");
+  for (const link of await links.all()) await expect(link).toHaveAttribute("target", "_blank"); // coming back must not empty the page
+  await page.locator("#form .lang [lang=en]").click();
+  await expect(links.nth(0)).toContainText("English");
+  expect((await hrefs(page))[0]).toBe(TUTORIAL.en.url);
+
+  // The next person has other groups.
+  await page.locator("#form .lang [lang=th]").click();
+  await button(page, "กรอกข้อมูลผู้แข่งอีกคน").click();
+  await choose(page, TWO);
+  await takePhoto(page, photo);
+  await right(page).check();
+  await page.getByLabel("อีเมล", { exact: true }).fill("two@example.com");
+  await submit(page);
+  await sent(page);
+  expect((await hrefs(page))[1]).toBe(`${GROUPS}/persons/2`);
+  await expect(links.nth(1)).toContainText("ยังไม่ประกาศ");
+});
+
+test("the link to the results is the one that the competition uses, or none", async ({ page, photo }) => {
+  const live = "https://live.worldcubeassociation.org/link/competitions/" + COMP;
+  for (const [software, days, expected] of [["wca_live", 2, [live]], ["wca_live", 30, []], ["something_new", 2, []]]) {
+    await page.route(`**/api/competitions/${COMP}`, async (route) => {
+      const response = await route.fetch(), day = addDays(today(), days);
+      await route.fulfill({ response, json: { ...await response.json(), scoretaking_software: software, start_date: day, end_date: day } });
+    });
+    await sendAs(page, photo); // typed their name, so there is no page of their own
+    expect((await hrefs(page)).slice(1), `${software}, ${days} days before`).toEqual([GROUPS, ...expected, WCA]);
+    await page.unroute(`**/api/competitions/${COMP}`);
+  }
 });
 
 test("a name that is spelled wrong can be corrected", async ({ app, page, photo }) => {
@@ -133,7 +186,7 @@ test("the next person on the same phone finds nothing of the last one", async ({
   await submit(page);
   await sent(page);
   expect(await page.evaluate(() => sessionStorage.getItem("form"))).toBeNull();
-  await button(page, "กรอกให้อีกคน").click();
+  await button(page, "กรอกข้อมูลผู้แข่งอีกคน").click();
   await expect(page.locator("#people [aria-pressed=true]")).toHaveCount(0);
   await choose(page, TWO);
   await expect(heading(page, "ถ่ายรูปเอกสาร")).toBeVisible(); // and not the last photo
@@ -191,8 +244,9 @@ test("when WCA's list does not load, people can still type their name", async ({
   await page.route("**/wcif", (route) => route.fulfill({ status: 502, json: { error: "wca_down" } }));
   await open(page);
   await expect(page.getByText(/^โหลดรายชื่อจาก WCA ไม่ได้/)).toBeVisible();
-  await button(page, "ไม่พบชื่อของฉัน").click();
-  await takePhoto(page, photo);
+  await sendAs(page, photo);
+  // Nothing is said about groups that nobody could look up.
+  await expect(page.locator("#links a").nth(1)).toHaveText("กลุ่มและเวลาแข่งของคุณ");
 });
 
 test("only competitions in the country that are not over can be chosen", async ({ page }) => {
@@ -282,7 +336,6 @@ test.describe("a site in English only", () => {
     await page.locator("#email").fill("one@example.com");
     await page.locator("#send").click();
     await expect(heading(page, "Details sent")).toBeVisible();
-    await expect(page.locator("[data-other]")).toHaveCount(0);
     expect(await thai(), "the form").toEqual([]);
     await signIn(app, page);
     await expect(page.locator(".lang")).toHaveCount(0);

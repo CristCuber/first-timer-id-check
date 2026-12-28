@@ -7,7 +7,7 @@ import { addDays, today } from "../src/dates.js";
 
 const as = (delegate_status, id, name) => ({ id, name, delegate_status });
 const comp = (id, name, start, end, country = COUNTRY) => ({
-  id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null,
+  id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null, scoretaking_software: "internal",
   delegates: [as("junior_delegate", 1, "Test Delegate"), as("trainee_delegate", 5, "Test Trainee")], organizers: [{ id: 4, name: "Test Organizer" }],
 });
 export const competitions = [
@@ -24,7 +24,7 @@ const users = {
   outsider: { id: 2, name: "Test Outsider", manages: ["OtherTestOpen"] },
 };
 const person = (n, more) => ({
-  name: `Test Newcomer ${n}`, wcaUserId: 100 + n, wcaId: null, countryIso2: n === 3 ? "SG" : "TH", gender: "o",
+  name: `Test Newcomer ${n}`, wcaUserId: 100 + n, registrantId: n, assignments: n === 1 ? [{ activityId: 1, assignmentCode: "competitor" }] : [], wcaId: null, countryIso2: n === 3 ? "SG" : "TH", gender: "o",
   registration: { status: "accepted", isCompeting: true }, birthdate: `201${n}-0${n}-1${n}`, email: `n${n}@example.com`, ...more,
 });
 const persons = [

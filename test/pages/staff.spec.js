@@ -38,7 +38,7 @@ test("a document that matches is saved, and can be undone", async ({ app, page, 
   await expect.poll(() => panel(page).locator("img").evaluate((img) => img.naturalWidth)).toBe(2400);
   await expect(panel(page)).toContainText("1 มกราคม 2011");
   await expect(panel(page)).toContainText("ไทย");
-  await button(page, "เห็นตัวจริงแล้ว ข้อมูลตรงกัน").click();
+  await button(page, "คนเดียวกัน ข้อมูลตรงกัน").click();
   await expect(page.locator("#saved-text")).toHaveText(`บันทึกแล้ว: ${ONE} · ตรวจแล้ว`);
   await expect(status(page, ONE)).toHaveText("ตรวจแล้ว");
   expect((await stored(app, page)).checks).toMatchObject([{ person: "u101", status: "ok", by: "Test Delegate" }]);
@@ -192,7 +192,7 @@ test("a helper with a code checks documents, sees no contact details, and is out
   expect(seen).toContain("Test Newcomer 1");
   expect(seen).not.toContain("one@example.com");
   expect(seen).not.toContain("0805550101");
-  await button(other, "เห็นตัวจริงแล้ว ข้อมูลตรงกัน").click();
+  await button(other, "คนเดียวกัน ข้อมูลตรงกัน").click();
   await expect(status(other, ONE)).toHaveText("ตรวจแล้ว");
   expect((await stored(app, page)).checks).toMatchObject([{ person: "u101", by: "Test Volunteer" }]);
 
@@ -270,7 +270,7 @@ test("an organizer who is not a delegate cannot delete", async ({ app, page, pho
   await send(app, photo);
   await signIn(app, page, "organizer");
   await open(page, ONE);
-  await expect(button(page, "เห็นตัวจริงแล้ว ข้อมูลตรงกัน")).toBeVisible();
+  await expect(button(page, "คนเดียวกัน ข้อมูลตรงกัน")).toBeVisible();
   await expect(button(page, "ลบข้อมูลของคนนี้")).toHaveCount(0);
 });
 
@@ -292,7 +292,7 @@ test("the last saved name is gone from the page as well", async ({ app, page, ph
   await send(app, photo);
   await signIn(app, page);
   await open(page, ONE);
-  await button(page, "เห็นตัวจริงแล้ว ข้อมูลตรงกัน").click();
+  await button(page, "คนเดียวกัน ข้อมูลตรงกัน").click();
   await expect(page.locator("#saved")).toBeVisible();
   await page.context().clearCookies();
   await refresh(page);

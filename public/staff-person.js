@@ -86,10 +86,10 @@ export function drawPanel() {
         facts([[T("Name on the document"), typed, differs]]),
         differs && h("p.small", T("The name entered is not the same as the one on WCA"))),
       !p.wca && h("p", T("This person is not on WCA's list of first-timers. Check their details on the WCA website.")),
-      !s && h("p", T("Nothing sent yet. Let them scan the competition QR, or check their ID in person.")),
+      !s && h("p", T("Nothing sent yet. Have them scan the competition QR and fill in the form first.")),
       ...(state.draft ? [draftForm(p)] : [
         fix && h("p", T("Correct the details on the WCA website first, then press this.")),
-        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T(fix ? "Corrected on WCA" : "Seen in person, details match")),
+        p.status !== "ok" && h("button.btn", { type: "button", onclick: () => mark(p, "ok") }, T(fix ? "Corrected on WCA" : "Same person, details match")),
         p.status !== "ok" && p.status !== "bad" && h("button.btn.plain", { type: "button", onclick: () => startDraft("bad") }, T("Does not match, needs a fix")),
         p.status === "unsent" && h("button.btn.plain", { type: "button", onclick: () => startDraft("nodoc") }, T("No document with them")),
         p.check && p.status !== "wait" && h("button.btn.plain", { type: "button", onclick: () => startDraft(/** @type {Draft["kind"]} */ (p.status), p.check) }, T(remarks(p.check).length ? "Edit the remark" : "Add a remark")),
