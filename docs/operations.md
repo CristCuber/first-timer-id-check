@@ -88,6 +88,7 @@ If one competition cannot be deleted, the others still are, the run shows as fai
 | "Sign-in has not been set up on this site yet" | `WCA_CLIENT_ID` or `WCA_CLIENT_SECRET` is missing. |
 | "Many people are sending at once" | More than 40 forms in a minute from one IP address. It passes after a minute. The limit is `SUBMIT_LIMIT` in `wrangler.jsonc`. |
 | A competition accepts no more forms (`full` in the answer) | It has 1,000. See [Unusually many forms](#unusually-many-forms). |
+| A link on the last page of the form does not open | The other site has moved or removed the page. For the guide, change the link in `TUTORIAL` in `public/config.js`. For the others, change `links()` in `public/form.js`. Then deploy. |
 | No messages arrive in Discord | The logs say `Discord refused a message` or `Discord could not be reached`. With 401 or 404 the webhook was deleted: make a new one. With neither message, check that `DISCORD_WEBHOOK` is stored. |
 
 ## Unusually many forms

@@ -34,6 +34,20 @@ export const POSTER = [
 ];
 
 /**
+ * The guide for first-time competitors, on the last page of the form. Each
+ * language can have its own: a "video", a "pdf" or a "page". Those who read a
+ * language that is not here get the English one, so that one has to stay.
+ * @type {{ en: Guide } & Partial<Record<string, Guide>>}
+ */
+export const TUTORIAL = {
+  // ThailandCube's video. From January 2, 2027 the thumbs go on the small
+  // sensors of the timer (Regulation A4b), which it does not show yet.
+  th: { kind: "video", url: "https://www.youtube.com/watch?v=ERhdaOUVv0c" },
+  // WCA's own.
+  en: { kind: "pdf", url: "https://documents.worldcubeassociation.org/edudoc/competitor-tutorial/tutorial.pdf" },
+};
+
+/**
  * What the pages say differently in each country, by the data-text of an element:
  * in English, and in the language above.
  * @type {Record<string, Both>}
@@ -77,10 +91,5 @@ export const TEXTS = {
   checkerCover: {
     th: "ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่",
     en: "Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that.",
-  },
-  // The second line on the last page of the form, in the language that was not chosen.
-  showOriginal: {
-    th: "กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง",
-    en: "Please show your ID to a staff member before you compete.",
   },
 };

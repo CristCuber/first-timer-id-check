@@ -26,14 +26,14 @@
 
 <section data-for="checker">
 <ol class="path">
-  <li><b>Look at the document</b><p>Ask for the original. If they did not bring it but have sent a photo, check the photo.</p>
+  <li><b>Look at the document</b><p>Check the photo they sent. If they have not sent the form, have them scan the competition QR and fill it in first. If the photo is unclear, have them fill it in again.</p>
     <div class="out"><p class="if">No document, and no photo sent</p><b>Press “No document with them”.</b><p>Have the competitor say their name and birth date, and compare them with the screen.</p><div class="tags"><em>Can compete</em><span class="chip nodoc">Awaiting ID</span></div></div>
     <div class="out stop"><p class="if">The person is not the one on the document</p><b>Do not press that the details match. Tell the delegate at once.</b></div>
     <p class="go">Same person</p></li>
   <li><b>Compare 3 things</b><p>Name, nationality and date of birth, with the WCA details on the screen. You do not check gender.</p>
     <div class="out"><p class="if" data-key="Something does not match#some">Something does not match</p><b>Press “Does not match, needs a fix”.</b><p>Tick what does not match, then press “Save”.</p><div class="tags"><em>Can compete</em><span class="chip bad">Needs a fix</span></div></div>
     <p class="go">All match</p></li>
-  <li><b>Press the result</b><p>Press “Seen in person, details match”.</p><div class="tags"><span class="chip ok">Checked</span></div></li>
+  <li><b>Press the result</b><p>Press “Same person, details match”.</p><div class="tags"><span class="chip ok">Checked</span></div></li>
 </ol>
 <h2>What to do when…</h2>
 <details>
@@ -61,15 +61,24 @@
   </ol>
 </details>
 <details>
-  <summary><span>Sent a photo, but did not bring the original</span><em>Can compete</em></summary>
+  <summary><span>The photo is unclear</span><em>Can compete</em></summary>
+  <ol>
+    <li>Have them fill in the form again: choose the same name, and take a clear photo.</li>
+    <li>Wait for the new photo, up to 20 seconds. Check the latest one, then press the result.</li>
+    <li>If they cannot send a new one now, have them say their name and birth date, and compare them with the screen. Press “Does not match, needs a fix”, tick “Other”, and write: photo unclear, waiting for a new one.</li>
+  </ol>
+</details>
+<details>
+  <summary><span>You doubt that the document is real</span></summary>
   <ul>
-    <li>Check the photo. See that the person in front of you is the one in it, then press the result as usual.</li>
+    <li>Ask for the original document. If you still have doubts, or they did not bring it, tell the delegate.</li>
   </ul>
 </details>
 <details>
   <summary><span>Has a document, but has not sent the form</span></summary>
   <ul>
-    <li>Check the original document and press the result right away.</li>
+    <li>Have them scan the competition QR and fill in the form first, then check the photo. That way there is a photo to look at later.</li>
+    <li>If that is not possible, such as without a phone or a signal, check the original document and press the result.</li>
   </ul>
 </details>
 <details>
@@ -101,10 +110,10 @@
   <summary><span>Statuses in the list</span></summary>
   <dl>
     <dt><span class="chip wait">To check</span></dt><dd>Sent and not checked yet, or a new document came after “Needs a fix” or “Awaiting ID”</dd>
-    <dt><span class="chip bad">Needs a fix</span></dt><dd>Checked, and something does not match the document</dd>
+    <dt><span class="chip bad">Needs a fix</span></dt><dd>Checked, and something does not match the document, or the photo is unclear</dd>
     <dt><span class="chip nodoc">Awaiting ID</span></dt><dd>Came without a document, and has to send it later</dd>
     <dt><span class="chip unsent">Not sent</span></dt><dd>Has not sent the form</dd>
-    <dt><span class="chip ok">Checked</span></dt><dd>Seen in person, details match</dd>
+    <dt><span class="chip ok">Checked</span></dt><dd>Same person, details match</dd>
   </dl>
   <p>The list updates by itself every 20 seconds. Several people can check at the same time.</p>
 </details>
@@ -169,11 +178,12 @@
 <ul>
   <li>Open the staff page once after new people have registered. Only then do helpers see their birth dates.</li>
   <li>Use the “To check” and “Not sent” filters to see who is left.</li>
-  <li>Decide what to do when a checker reports that a person is not the one on the document.</li>
+  <li>Decide what to do when a checker reports that a person is not the one on the document, or doubts that the document is real.</li>
 </ul>
 <h2>Afterwards</h2>
 <ul>
   <li>Get the documents of everyone with “Awaiting ID” before the form closes, at the end of the day after the competition.</li>
+  <li>Get a new photo from everyone whose remark says that the photo was unclear. Their status is “Needs a fix”, but there is nothing to correct on WCA.</li>
   <li>Correct the WCA details of everyone with “Needs a fix” before the results are submitted, then press “Corrected on WCA”.</li>
   <li>Delete the Excel files and any documents you received by email within 30 days after the competition.</li>
 </ul>
@@ -184,7 +194,9 @@
     <dt>What is checked</dt><dd>Name, nationality and date of birth. Gender is not checked. <a href="https://www.worldcubeassociation.org/regulations/guidelines.html#2e" target="_blank" rel="noopener">See WCA Regulation 2e</a></dd>
     <dt>Accepted documents</dt><dd data-text="checkerDocuments"></dd>
     <dt>Something does not match</dt><dd>They can compete. The delegate corrects it on WCA later.</dd>
-    <dt>Sent a photo, but did not bring the original</dt><dd>The photo can be checked instead.</dd>
+    <dt>Sent a photo</dt><dd>The photo is checked. If it is unclear, they fill in the form again.</dd>
+    <dt>Has a document, but has not sent the form</dt><dd>They fill in the form first, so that there is a photo to look at later.</dd>
+    <dt>You doubt that the document is real</dt><dd>The original is checked. If doubts remain, the delegate decides.</dd>
     <dt>No document, and no photo sent</dt><dd>They can compete after confirming their details in words. They send the document on the site before the form closes, and by email to the delegate after that.</dd>
     <dt>The person is not the one on the document</dt><dd>The checker tells the delegate, and the delegate decides.</dd>
   </dl>

@@ -56,6 +56,7 @@ npm run demo
 | | `EMAIL` | The address for questions about personal data |
 | | `ALERT_LANGUAGE` | The language of the messages in Discord: `"en"` or `"th"` |
 | | `POSTER` | The lines above the QR code. The first is the largest. |
+| | `TUTORIAL` | The guide for first-time competitors, linked on the last page of the form. See below. |
 | | `TEXTS` | See below |
 | `public/theme.js` | `other` | The same as `LANGUAGE` |
 | `wrangler.jsonc` | `crons` | The same hour as `NIGHTLY_UTC_HOUR`: `"0 18 * * *"` is 18:00 UTC |
@@ -83,9 +84,21 @@ owner: {
 | `rights` | What people may ask for, and the authority that takes complaints |
 | `documents`, `checkerDocuments` | Which documents you accept, for competitors and for checkers |
 | `cover`, `checkerCover` | What competitors may cover in the photo, for both |
-| `showOriginal` | The second line on the last page of the form |
 
 Do not translate the texts of Thailand: the law, the authority and the region are different in your country.
+
+### The guide for competitors
+
+`TUTORIAL` in `config.js` has one link for each language. `en` is WCA's own PDF. Add one in your language if there is a good one, and take out the one in Thai:
+
+```js
+export const TUTORIAL = {
+  de: { kind: "video", url: "https://…" },
+  en: { kind: "pdf", url: "https://documents.worldcubeassociation.org/edudoc/competitor-tutorial/tutorial.pdf" },
+};
+```
+
+`kind` is `"video"`, `"pdf"` or `"page"`. The form shows it under the link, with the language. Without a link in your language, everyone gets the English one. Read the guide again when the WCA Regulations change.
 
 ### See if something is left
 
@@ -121,7 +134,8 @@ The guide on the site tells checkers what to do. These are choices that were mad
 |---|---|
 | Which documents are accepted. If there is no other, a birth certificate is fine. | `TEXTS` in `config.js`, and the guide |
 | The document has the name in English. If not, the competitor or a parent confirms the spelling. | `TEXTS` in `config.js`, and the guide |
-| Someone who did not bring the original, but sent a photo, is checked with the photo | The guide |
+| People are checked with the photo they sent. If it is unclear, they send a new one, and can compete if that has to wait. The original is needed only when there are doubts. | The guide, and the last page of the form |
+| Someone who has a document but has not sent the form fills it in first, so that there is a photo to look at later | The guide and the staff page |
 | Someone without a document and without a photo can compete after saying their name and birth date, and sends the document later | The guide, and the button “No document with them” |
 | Someone whose details do not match can compete, and the delegate corrects them on WCA later | The guide, and the button “Does not match, needs a fix” |
 | Name, nationality and birth date are compared, and gender is not | The guide, the form and the staff page |
@@ -145,6 +159,7 @@ The guide on the site tells checkers what to do. These are choices that were mad
 - [ ] The email address in the privacy notice works, and someone reads it.
 - [ ] A second person can get into the Cloudflare account, the WCA application and the repository.
 - [ ] The morning after, the log of the Worker in the Cloudflare dashboard has a line that starts with `data deleted for:`.
+- [ ] The links on the last page of the form open, also the guide in each language.
 - [ ] The poster has been printed, and its QR code opens the form.
 
 Start with one small competition, and keep your old way of checking at hand.

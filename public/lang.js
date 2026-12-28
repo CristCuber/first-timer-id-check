@@ -58,6 +58,9 @@ export const dateFormat = (options) => {
 const regions = formatter(Intl.DisplayNames, { type: "region" });
 /** @param {string} code @returns {string} */
 export const country = (code) => regions().of(code);
+const languages = formatter(Intl.DisplayNames, { type: "language" });
+/** @param {string} code @returns {string} */
+export const language = (code) => languages().of(code);
 
 // What a text in HTML may name in braces: the country, and the time of the
 // nightly job there. Thai has a word for the hours after midnight.
@@ -97,8 +100,8 @@ async function choose(to) {
 
 // For what is written in HTML: the page itself, or a part that is added later.
 // data-both: as it is written, in every language. data-key: the key, where the
-// text is not. data-text: a text of the country, from config.js, with data-other
-// in the language not chosen, if there is one. data-email: the address of the country.
+// text is not. data-text: a text of the country, from config.js. data-email: the
+// address of the country.
 /** @param {Node} part */
 export function adopt(part) {
   for (const node of nodes(part)) {
@@ -106,15 +109,7 @@ export function adopt(part) {
     if (el.closest("[data-both]")) continue;
     if (node === el) {
       const text = TEXTS[el.dataset.text];
-      if (text) {
-        const other = "other" in el.dataset;
-        if (other && !LANGUAGE) { el.remove(); continue; }
-        el.append(live(() => {
-          const to = !other ? lang : lang === "en" && LANGUAGE || "en";
-          if (other) el.lang = to;
-          return text[to] ?? text.en;
-        }));
-      }
+      if (text) el.append(live(() => text[lang] ?? text.en));
       if ("email" in el.dataset) Object.assign(el, { href: `mailto:${EMAIL}`, textContent: EMAIL });
       for (const name of ["placeholder", "aria-label", "alt"]) {
         const key = el.getAttribute(name);

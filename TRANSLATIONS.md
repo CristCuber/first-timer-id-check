@@ -66,11 +66,24 @@
 | 50 | งานนี้ปิดรับข้อมูลแล้ว กรุณาติดต่อเจ้าหน้าที่ | This form is closed. Please talk to a staff member. |
 | 52 | ส่งไม่สำเร็จ ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ให้แจ้งเจ้าหน้าที่ | Not sent. Press Submit again. If it still fails, tell a staff member. |
 
-## ฟอร์มผู้แข่ง: ส่งแล้ว (หัวข้อเป็นภาษาที่เลือก บรรทัดรองเป็นอีกภาษา)
+## ฟอร์มผู้แข่ง: ส่งแล้ว
 
 | ข้อ | ไทย | English |
 |---|---|---|
-| 57 | กรอกให้อีกคน | Fill in for another person |
+| 57 | กรอกข้อมูลผู้แข่งอีกคน | Enter another competitor’s details |
+| 472 | ลิงก์ที่ใช้ในงานนี้ | Links for this competition |
+| 473 | คู่มือสำหรับผู้แข่งใหม่ | Guide for first-time competitors |
+| 474 | วิดีโอ · ภาษา{language} | Video · {language} |
+| 475 | PDF · ภาษา{language} | PDF · {language} |
+| 476 | หน้าเว็บ · ภาษา{language} | Web page · {language} |
+| 477 | กลุ่มและเวลาแข่งของคุณ | Your groups and times |
+| 478 | ประกาศแล้ว ดูใน Competition Groups | Announced. See Competition Groups. |
+| 479 | ยังไม่ประกาศ กลับมาดูอีกครั้งก่อนวันแข่ง | Not announced yet. Look again before the competition. |
+| 480 | ผลการแข่งขันสด | Live results |
+| 481 | เริ่มมีผลในวันแข่ง {date} | During the competition, {date} |
+| 482 | หน้างานใน WCA | Competition page on WCA |
+| 483 | ตารางเวลา สถานที่ และรายละเอียดของงาน | Schedule, venue and details |
+| 484 | เตรียมเอกสารตัวจริงไว้ เผื่อเจ้าหน้าที่ขอดู | Have your original document ready, in case they ask to see it. |
 
 ## หน้าเจ้าหน้าที่: เข้าสู่ระบบ
 
@@ -141,8 +154,8 @@
 | 113 | โทรศัพท์ | Phone |
 | 114 | ชื่อที่กรอกไม่ตรงกับชื่อใน WCA | The name entered is not the same as the one on WCA |
 | 115 | คนนี้ไม่อยู่ในรายชื่อผู้แข่งใหม่ของ WCA ต้องตรวจข้อมูลในเว็บ WCA เอง | This person is not on WCA's list of first-timers. Check their details on the WCA website. |
-| 116 | ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้ หรือตรวจจากเอกสารตัวจริงได้เลย | Nothing sent yet. Let them scan the competition QR, or check their ID in person. |
-| 117 | เห็นตัวจริงแล้ว ข้อมูลตรงกัน | Seen in person, details match |
+| 116 | ยังไม่ได้ส่งข้อมูล ให้สแกน QR ของงานนี้แล้วกรอกฟอร์มก่อน | Nothing sent yet. Have them scan the competition QR and fill in the form first. |
+| 117 | คนเดียวกัน ข้อมูลตรงกัน | Same person, details match |
 | 118 | ไม่ตรง ต้องแก้ข้อมูล | Does not match, needs a fix |
 | 119 | ยกเลิกผลตรวจ | Undo the check |
 | 120 | บันทึกไม่สำเร็จ ลองกดอีกครั้ง | Not saved. Press the button again. |
@@ -302,7 +315,7 @@
 | 257 | วันงาน | On the day |
 | 258 | เปิดหน้าตรวจ 1 ครั้งหลังมีคนสมัครเพิ่ม ผู้ช่วยจึงจะเห็นวันเกิด | Open the staff page once after new people have registered. Only then do helpers see their birth dates. |
 | 259 | ดูตัวกรอง “รอตรวจ” และ “ยังไม่ส่ง” ว่าเหลือใคร | Use the “To check” and “Not sent” filters to see who is left. |
-| 260 | ตัดสินใจ เมื่อคนตรวจแจ้งว่าตัวจริงไม่ใช่คนเดียวกับในเอกสาร | Decide what to do when a checker reports that a person is not the one on the document. |
+| 260 | ตัดสินใจ เมื่อคนตรวจแจ้งว่าผู้แข่งไม่ใช่คนเดียวกับในเอกสาร หรือสงสัยว่าเอกสารไม่ถูกต้อง | Decide what to do when a checker reports that a person is not the one on the document, or doubts that the document is real. |
 | 261 | หลังงาน | Afterwards |
 | 262 | ตามเอกสารของคนที่ “รอเอกสาร” ก่อนฟอร์มปิดสิ้นวันถัดจากวันแข่งวันสุดท้าย | Get the documents of everyone with “Awaiting ID” before the form closes, at the end of the day after the competition. |
 | 263 | แก้ข้อมูลใน WCA ของคนที่ “ต้องแก้ข้อมูล” ก่อนส่งผลการแข่ง แล้วกด “แก้ใน WCA แล้ว” | Correct the WCA details of everyone with “Needs a fix” before the results are submitted, then press “Corrected on WCA”. |
@@ -316,7 +329,7 @@
 | 272 | เทียบ 3 อย่าง | Compare 3 things |
 | 273 | ชื่อ สัญชาติ วันเกิด กับข้อมูล WCA บนหน้าจอ ไม่ต้องตรวจเพศ | Name, nationality and date of birth, with the WCA details on the screen. You do not check gender. |
 | 274 | กดผลตรวจ | Press the result |
-| 276 | ตัวจริงไม่ใช่คนเดียวกับในเอกสาร | The person is not the one on the document |
+| 276 | ผู้แข่งไม่ใช่คนเดียวกับในเอกสาร | The person is not the one on the document |
 | 277 | อย่ากดว่าข้อมูลตรงกัน แจ้ง Delegate ทันที | Do not press that the details match. Tell the delegate at once. |
 | 278 | เจอแบบนี้ ทำอย่างไร | What to do when… |
 | 279 | ข้อมูลไม่ตรงกับเอกสาร | Something does not match |
@@ -332,10 +345,15 @@
 | 289 | มีแต่สูติบัตร หรือไม่มีชื่อภาษาอังกฤษ | Only a birth certificate, or no name in English |
 | 290 | ให้ผู้แข่งหรือผู้ปกครองดูชื่อภาษาอังกฤษบนหน้าจอ และยืนยันว่าสะกดถูกทุกตัว | Show the competitor or a parent the English name on the screen, and have them confirm that every letter is correct. |
 | 291 | กดว่าข้อมูลตรงกัน เปิดชื่อนั้นอีกครั้ง แล้วกด “เพิ่มหมายเหตุ” จดไว้ | Press that the details match, open the name again, then press “Add a remark” to note it. |
-| 292 | ส่งรูปแล้ว แต่ไม่ได้พกตัวจริงมา | Sent a photo, but did not bring the original |
-| 293 | ตรวจจากรูปได้ ดูว่าคนตรงหน้าเป็นคนเดียวกับในรูป แล้วกดผลตรวจตามปกติ | Check the photo. See that the person in front of you is the one in it, then press the result as usual. |
+| 292 | รูปไม่ชัด | The photo is unclear |
+| 293 | ให้กรอกฟอร์มใหม่ โดยเลือกชื่อเดิม แล้วถ่ายรูปให้ชัด | Have them fill in the form again: choose the same name, and take a clear photo. |
+| 487 | รอรูปใหม่ขึ้น ไม่เกิน 20 วินาที ตรวจจากรูปล่าสุด แล้วกดผลตรวจ | Wait for the new photo, up to 20 seconds. Check the latest one, then press the result. |
+| 488 | ถ้าส่งใหม่ตอนนี้ไม่ได้ ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ กด “ไม่ตรง ต้องแก้ข้อมูล” เลือก “อื่น ๆ” แล้วเขียนว่า รูปไม่ชัด รอส่งใหม่ | If they cannot send a new one now, have them say their name and birth date, and compare them with the screen. Press “Does not match, needs a fix”, tick “Other”, and write: photo unclear, waiting for a new one. |
+| 489 | สงสัยว่าเอกสารไม่ถูกต้อง | You doubt that the document is real |
+| 490 | ขอดูเอกสารตัวจริง ถ้ายังสงสัยหรือไม่ได้พกมา ให้แจ้ง Delegate | Ask for the original document. If you still have doubts, or they did not bring it, tell the delegate. |
 | 294 | มีเอกสาร แต่ยังไม่ได้ส่งฟอร์ม | Has a document, but has not sent the form |
-| 295 | ตรวจจากเอกสารตัวจริง แล้วกดผลตรวจได้เลย | Check the original document and press the result right away. |
+| 295 | ให้สแกน QR ของงานแล้วกรอกฟอร์มก่อน แล้วตรวจจากรูป เพื่อให้มีรูปไว้ดูย้อนหลัง | Have them scan the competition QR and fill in the form first, then check the photo. That way there is a photo to look at later. |
+| 486 | ถ้ากรอกไม่ได้จริง ๆ เช่น ไม่มีโทรศัพท์หรือสัญญาณ ตรวจจากเอกสารตัวจริงแล้วกดผลตรวจได้ | If that is not possible, such as without a phone or a signal, check the original document and press the result. |
 | 296 | ผู้แข่งพิมพ์ชื่อเอง จึงไม่มีข้อมูลให้เทียบ ให้ Delegate หรือผู้จัดดูในเว็บ WCA | They typed the name themselves, so there is nothing to compare with. Ask a delegate or organizer to look on the WCA website. |
 | 297 | ส่งมาหลายครั้ง | Sent several times |
 | 298 | กดดูทุกครั้ง และดูให้แน่ใจว่าเป็นคนเดียวกัน | Look at each one, and make sure that it is the same person. |
@@ -346,7 +364,7 @@
 | 303 | เรื่องอื่น | Other things to know |
 | 304 | สถานะในรายชื่อ | Statuses in the list |
 | 305 | ส่งข้อมูลแล้ว ยังไม่ได้ตรวจ หรือส่งเอกสารใหม่หลังได้ผล “ต้องแก้ข้อมูล” หรือ “รอเอกสาร” | Sent and not checked yet, or a new document came after “Needs a fix” or “Awaiting ID” |
-| 306 | ตรวจแล้ว มีข้อมูลไม่ตรงกับเอกสาร | Checked, and something does not match the document |
+| 306 | ตรวจแล้ว มีข้อมูลไม่ตรงกับเอกสาร หรือรูปไม่ชัด | Checked, and something does not match the document, or the photo is unclear |
 | 307 | มาโดยไม่มีเอกสาร ต้องส่งตามมา | Came without a document, and has to send it later |
 | 308 | ยังไม่ได้ส่งข้อมูลในฟอร์ม | Has not sent the form |
 | 309 | รายชื่ออัปเดตเองทุก 20 วินาที ตรวจพร้อมกันหลายคนได้ | The list updates by itself every 20 seconds. Several people can check at the same time. |
@@ -385,7 +403,11 @@
 | 343 | เอกสารที่ใช้ได้ | Accepted documents |
 | 345 | ข้อมูลไม่ตรง | Something does not match |
 | 346 | ลงแข่งได้ Delegate แก้ใน WCA ทีหลัง | They can compete. The delegate corrects it on WCA later. |
-| 347 | ตรวจจากรูปได้ | The photo can be checked instead. |
+| 347 | ตรวจจากรูป ถ้าไม่ชัด ให้กรอกฟอร์มใหม่ | The photo is checked. If it is unclear, they fill in the form again. |
+| 491 | ให้กรอกฟอร์มก่อน เพื่อให้มีรูปไว้ดูย้อนหลัง | They fill in the form first, so that there is a photo to look at later. |
+| 492 | ดูเอกสารตัวจริง ถ้ายังสงสัย Delegate เป็นคนตัดสินใจ | The original is checked. If doubts remain, the delegate decides. |
+| 493 | ตามรูปใหม่ของคนที่หมายเหตุบอกว่ารูปไม่ชัด สถานะเป็น “ต้องแก้ข้อมูล” แต่ไม่มีอะไรต้องแก้ใน WCA | Get a new photo from everyone whose remark says that the photo was unclear. Their status is “Needs a fix”, but there is nothing to correct on WCA. |
+| 485 | ส่งรูปแล้ว | Sent a photo |
 | 348 | ไม่มีเอกสาร และยังไม่ได้ส่งรูป | No document, and no photo sent |
 | 349 | ลงแข่งได้หลังยืนยันปากเปล่า ส่งเอกสารในเว็บก่อนฟอร์มปิด หลังจากนั้นส่งทางอีเมลถึง Delegate | They can compete after confirming their details in words. They send the document on the site before the form closes, and by email to the delegate after that. |
 | 350 | คนตรวจแจ้ง Delegate และ Delegate เป็นคนตัดสินใจ | The checker tells the delegate, and the delegate decides. |
@@ -427,7 +449,7 @@
 | 382 | ถ่ายใหม่ | Retake |
 | 383 | เลือกรูปอื่น | Choose another |
 | 384 | ส่งข้อมูลแล้ว | Details sent |
-| 385 | ก่อนลงแข่ง นำเอกสารตัวจริงมาแสดงให้เจ้าหน้าที่ | Before you compete, show the original document to a staff member |
+| 385 | แจ้งเจ้าหน้าที่หน้างานให้ตรวจข้อมูลที่ส่งไว้ | Ask a staff member at the venue to check the details you sent |
 | 386 | รอตรวจ {n} คน | {n} to check |
 | 387 | ตอนนี้ไม่มีคนรอตรวจ | Nobody to check right now |
 | 388 | ยังไม่ส่ง {unsent} · ต้องตามต่อ {follow} · ตรวจแล้ว {ok} จาก {n} คน | Not sent {unsent} · To follow up {follow} · Checked {ok} of {n} |
@@ -458,14 +480,14 @@
 
 | ข้อ | ไทย | English |
 |---|---|---|
-| 406 | ขอเอกสารตัวจริง ถ้าไม่ได้พกมาแต่ส่งรูปแล้ว ตรวจจากรูปได้ | Ask for the original. If they did not bring it but have sent a photo, check the photo. |
+| 406 | ตรวจจากรูปที่ส่งมา ถ้ายังไม่ได้ส่งฟอร์ม ให้สแกน QR ของงานแล้วกรอกก่อน ถ้ารูปไม่ชัด ให้กรอกใหม่ | Check the photo they sent. If they have not sent the form, have them scan the competition QR and fill it in first. If the photo is unclear, have them fill it in again. |
 | 407 | กด “ไม่มีเอกสารมา” | Press “No document with them”. |
 | 408 | ให้ผู้แข่งบอกชื่อและวันเกิดเอง แล้วเทียบกับหน้าจอ | Have the competitor say their name and birth date, and compare them with the screen. |
 | 409 | เป็นคนเดียวกัน | Same person |
 | 410 | ไม่ตรงบางข้อ | Something does not match |
 | 411 | ติ๊กข้อที่ไม่ตรง แล้วกด “บันทึก” | Tick what does not match, then press “Save”. |
 | 412 | ตรงครบ | All match |
-| 413 | กด “เห็นตัวจริงแล้ว ข้อมูลตรงกัน” | Press “Seen in person, details match”. |
+| 413 | กด “คนเดียวกัน ข้อมูลตรงกัน” | Press “Same person, details match”. |
 | 414 | ทั้งงานในหน้าเดียว | The whole competition at a glance |
 | 415 | คุณทำ | You |
 | 416 | ระบบ | System |
@@ -500,7 +522,7 @@
 | 440 | จะลบรูปและฟอร์ม {n} ใบ วันเกิด และหมายเหตุ | This deletes photos and forms ({n}), the birth date and remarks |
 | 441 | จะลบรูปและฟอร์ม {n} ใบ วันเกิด หมายเหตุ และผลตรวจ | This deletes photos and forms ({n}), the birth date, remarks and the result |
 | 442 | เก็บไว้: ผลตรวจ | Kept: the result |
-| 443 | งานนี้ยังไม่จบ ผู้แข่งอาจต้องแสดงเอกสารตัวจริงอีกครั้ง | The competition is not over. The competitor may have to show the original document again. |
+| 443 | งานนี้ยังไม่จบ ผู้แข่งอาจต้องส่งฟอร์มและให้ตรวจใหม่ | The competition is not over. The competitor may have to send the form and be checked again. |
 | 444 | พิมพ์ {name} เพื่อยืนยัน | Type {name} to confirm |
 | 445 | ระบบซ่อนข้อมูลทันที และรออย่างน้อย 24 ชั่วโมงก่อนลบถาวร | The data is hidden at once, and deleted for good after at least 24 hours. |
 | 446 | ลบข้อมูล | Delete |
@@ -550,4 +572,3 @@
 | 379 | ปิดเลขบัตรประชาชนได้ และถ้าบัตรมีศาสนาให้ปิดไว้ด้วย | You may cover the ID number. If the card shows a religion, cover that too. |
 | 344 | บัตรประชาชน หนังสือเดินทาง หรือเอกสารอื่นที่มีข้อมูลเป็นภาษาอังกฤษ ถ้าไม่มีจริง ๆ ใช้สูติบัตร และให้ผู้แข่งหรือผู้ปกครองยืนยันตัวสะกดภาษาอังกฤษ | An ID card, a passport or another document with the details in English. If there is none, a birth certificate, and the competitor or a parent confirms the English spelling. |
 | 338 | ผู้แข่งปิดเลขบัตรและศาสนาในรูปได้ ไม่ต้องขอให้ถ่ายใหม่ | Competitors may cover their ID number and religion in the photo. Do not ask for a new photo because of that. |
-| 55 | กรุณาแสดงเอกสารตัวจริงให้เจ้าหน้าที่ก่อนลงแข่ง | Please show your ID to a staff member before you compete. |

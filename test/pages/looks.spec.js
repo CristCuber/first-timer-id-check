@@ -42,7 +42,7 @@ async function problems(lang) {
   for (const el of all) {
     const text = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data).join("").trim();
     if (!text) continue;
-    if (lang !== "th" && /[\u0E00-\u0E7F]/.test(text.replace(/\(ผู้แข่งทดสอบ 1\)/, "")) && !el.closest("[data-both], [data-other]")) found.push(`still Thai: ${name(el)}`);
+    if (lang !== "th" && /[\u0E00-\u0E7F]/.test(text.replace(/\(ผู้แข่งทดสอบ 1\)/, "")) && !el.closest("[data-both]")) found.push(`still Thai: ${name(el)}`);
     if (TEXTS[text] && TEXTS[text] !== text) found.push(`still English: ${name(el)}`);
     if (el.matches(":disabled")) continue;
     const style = getComputedStyle(el), size = parseFloat(style.fontSize);
