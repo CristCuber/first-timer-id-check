@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { LANGUAGE, TEXTS } from "../public/config.js";
 import { xlsx } from "../public/xlsx.js";
+import { sender } from "../src/http.js";
 import { KEEP_CHECK_DAYS, addDays, deleteOn, startOf, today } from "../src/dates.js";
 import { startApp } from "./harness.js";
 
@@ -51,6 +52,24 @@ test("public data is passed on, without private fields", async () => {
   assert.ok(wcif.persons.length && wcif.persons.every((p) => !("birthdate" in p)));
   assert.equal((await fetch(app.base + "/api/competitions/Nope")).status, 404);
   assert.match(await (await fetch(app.base + "/api/competitions/TestCubeOpen/qr")).text(), /^<svg/);
+});
+
+test("the limits count one connection as one sender, also with IPv6", async () => {
+  const from = (ip) => sender(new Request("http://localhost", { headers: ip ? { "CF-Connecting-IP": ip } : {} }));
+  assert.equal(from("203.0.113.7"), "203.0.113.7");
+  assert.equal(from("::ffff:203.0.113.7"), "203.0.113.7");
+  assert.equal(from(null), "local");
+  const same = ["2001:db8:1:2:3:4:5:6", "2001:DB8:1:2::1", "2001:0db8:0001:0002:ffff:ffff:ffff:ffff", "2001:db8:1:2::"];
+  assert.deepEqual([...new Set(same.map(from))], ["2001:db8:1:2::/64"]);
+  assert.equal(from("2001:db8:1:3::1"), "2001:db8:1:3::/64");
+  assert.equal(from("2001:db8::1"), "2001:db8:0:0::/64");
+  assert.equal(from("::1"), "0:0:0:0::/64");
+
+  // The same through the Worker, which refuses these for their missing photo.
+  const post = (ip) => fetch(app.base + "/api/submissions", { method: "POST", body: new FormData(), headers: { Origin: app.base, "CF-Connecting-IP": ip } });
+  const statuses = await Promise.all(Array.from({ length: 85 }, (_, i) => post(`2001:db8:9:9::${i + 1}`).then((r) => r.status)));
+  assert.ok(statuses.includes(429)); // 85 is more than two minutes allow, if a new one begins meanwhile
+  assert.equal((await post("2001:db8:9:a::1")).status, 400);
 });
 
 test("bad submissions are refused", async () => {
@@ -262,6 +281,22 @@ test("the maintainer hears once about each step of many forms", async () => {
   assert.equal(messages().length, 2, "900 was passed in one go, so only the last step is told");
   assert.match(messages()[1], / 1,000 /);
   app.sql("DELETE FROM submissions WHERE competition_id = 'OtherTestOpen'");
+});
+
+test("people get only the competitions that name them, also when WCA sends every competition", async () => {
+  app.wca.stopFiltering(true);
+  try {
+    const seen = async (who) => {
+      const go = await signIn(who);
+      const { competitions } = await (await go("/api/staff/me")).json();
+      return [competitions.map((c) => c.id), (await go("/api/staff/competitions/TestCubeOpen")).status];
+    };
+    assert.deepEqual(await seen("outsider"), [["OtherTestOpen"], 403]);
+    assert.deepEqual(await seen("helper"), [[], 403]);
+    for (const who of ["delegate", "organizer", "trainee"]) assert.deepEqual(await seen(who), [["FinishedTestOpen", "TestCubeOpen"], 200], who);
+  } finally {
+    app.wca.stopFiltering(false);
+  }
 });
 
 test("a login that was not started here is refused", async () => {

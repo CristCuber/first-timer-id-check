@@ -12,7 +12,7 @@
     "test": "npm run check && npm run test:server && npm run test:pages",
     "test:server": "node --test test/app.test.js test/country.test.js test/deletion.test.js",
     "test:pages": "playwright test",
-    "deploy": "npm run db:remote && wrangler deploy"
+    "deploy": "node test/before-deploy.js && npm run db:remote && wrangler deploy"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

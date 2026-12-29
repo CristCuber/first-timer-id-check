@@ -211,7 +211,7 @@ A solid line is a foreign key in the database. A dotted one exists only in the c
 | Which competitions | Those in Thailand | One | Every one they were added to | Every one they manage on WCA |
 | Until | The end of the day after the last day (the form closes) | The end of the day after the last day | Day 22 after the last day | 45 days after the first day (`managed` in `src/wca.js`) |
 
-- Access is decided by WCA's list of competitions that the person manages (`managed_by_me`). Do not decide it by requesting the private WCIF: WCA answers people who may not see it with status 200 and the public version.
+- Access is decided by WCA's list of competitions that the person manages (`managed_by_me`), and each competition must also name them as a delegate or organizer (`managed` in `src/wca.js`). If WCA ever ignored the filter, nobody would get the competitions of others. Do not decide it by requesting the private WCIF: WCA answers people who may not see it with status 200 and the public version.
 - Helpers are looked up on every request, so that removing one works at once.
 - What someone typed in the form but has not sent stays in their tab's `sessionStorage`, so that a reload does not lose it. It goes when they send it, go back to choose another name or close the tab. What is older than 30 minutes is not filled in again: it is deleted the next time the form opens. The photo is never stored there. The privacy notice says so too.
 - The staff member's WCA token is kept only in an encrypted cookie in their browser, never in the database.
@@ -303,6 +303,7 @@ sequenceDiagram
 - The bar on the staff page is worked out in the browser (`drawFlood` in `public/staff-list.js`): more than 50 forms, and more than 3 for each first-timer.
 
 **Limits**
+- The limits on sending and on trying codes count by IP address, and with IPv6 by /64 network (`sender` in `src/http.js`), because one connection has a whole network of addresses.
 - WCA's large answers are passed to the browser unread, because parsing them could go over the free plan's 10 ms of CPU time per request.
 
 **Pages**
@@ -409,7 +410,7 @@ To set up a whole site for another country, follow [a site for another country](
 - `TEXTS` holds what the pages say differently in each country, in English and the language of the site: who is responsible, the law, where the data is, people's rights, and the accepted documents. An element shows one with `data-text="<name>"`. `EMAIL`, `POSTER` and `ALERT_LANGUAGE` are for the privacy notice, the poster and the messages in Discord.
 - `TUTORIAL` has the link to the guide for first-time competitors, by language. The English one is for everyone whose language has none.
 - A text in HTML can say `{country}` and `{nightly}`, the time of the nightly job in the country.
-- `npm test` fails when the site is set to another country and still has the name, address, time zone or law of the one for Thailand.
+- `npm test` fails when the site is set to another country and still has the name, address, time zone or law of the one for Thailand, or when a site for Thailand with a database of its own still has the name and address. `npm run deploy` checks the same first (`test/before-deploy.js`).
 - The rules for checking in the guide, such as competing without a document, are the same for every country. Where they differ, change `public/guide.html`.
 
 ### Texts

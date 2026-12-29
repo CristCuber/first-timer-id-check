@@ -113,7 +113,11 @@ export async function delegateIds(env, id) {
 
 // Who may see a competition's documents is decided by this list, and not by
 // asking for the private WCIF: to someone who may not see that, WCA answers
-// 200 with the public one.
-/** @param {Env} env @param {string} token @returns {Promise<WcaCompetition[]>} */
-export const managed = (env, token) =>
-  withToken(env, `/api/v0/competitions?managed_by_me=true&start=${addDays(today(), -45)}&sort=start_date&per_page=100`, token);
+// 200 with the public one. Each competition must also name the person: if WCA
+// ever ignored managed_by_me, this would be every competition.
+/** @param {Env} env @param {string} token @param {number} userId @returns {Promise<WcaCompetition[]>} */
+export async function managed(env, token, userId) {
+  /** @type {WcaCompetition[]} */
+  const list = await withToken(env, `/api/v0/competitions?managed_by_me=true&start=${addDays(today(), -45)}&sort=start_date&per_page=100`, token);
+  return list.filter((c) => [...(c.delegates ?? []), ...(c.organizers ?? [])].some((p) => p.id === userId));
+}

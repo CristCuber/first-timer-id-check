@@ -7,6 +7,7 @@ import { test } from "node:test";
 import * as config from "../public/config.js";
 import { localTime, today } from "../public/time.js";
 import { addDays, startOf } from "../src/dates.js";
+import { leftOver } from "./left-over.js";
 
 const root = join(import.meta.dirname, "..");
 const read = (name) => readFileSync(join(root, name), "utf8");
@@ -41,6 +42,10 @@ test("the nightly job runs at the hour that the pages promise", () => {
   assert.match(read("wrangler.jsonc"), new RegExp(`"crons": \\["0 ${config.NIGHTLY_UTC_HOUR} \\* \\* \\*"\\]`));
 });
 
+test("old versions of the site have no address of their own", () => {
+  assert.match(read("wrangler.jsonc"), /^  "preview_urls": false,$/m);
+});
+
 test("theme.js has the same language as config.js", () => {
   assert.ok(read("public/theme.js").includes(`const other = ${JSON.stringify(config.LANGUAGE)};`), `const other = ${JSON.stringify(config.LANGUAGE)}`);
   assert.notEqual(config.LANGUAGE, "en", "every site has English: null is for English only");
@@ -73,22 +78,17 @@ test("only config.js says which country and time zone it is", () => {
   assert.doesNotMatch(read("wrangler.jsonc"), /COUNTRY/);
 });
 
-// What still belongs to the site for Thailand. Someone else's name in the
-// privacy notice would send people to the wrong person about their data.
-function leftOver({ COUNTRY, EMAIL, TIME_ZONE, TEXTS }, wrangler) {
-  if (COUNTRY === "TH") return [];
-  return [
-    EMAIL.startsWith("tchaikraveephand@") && "EMAIL",
-    TIME_ZONE === "Asia/Bangkok" && "TIME_ZONE",
-    wrangler.includes("42cf864b-35a5-4d9c-9df4-f2ad1df4f2d9") && "database_id",
-    TEXTS.owner.en.includes("Chaikraveephand") && "owner",
-    ...["law", "storage", "rights"].filter((name) => /Thailand|Personal Data Protection Committee/.test(TEXTS[name].en)),
-  ].filter(Boolean);
-}
 test("a site for another country does not keep the name, address, law and database of the one for Thailand", () => {
   assert.deepEqual(leftOver(config, read("wrangler.jsonc")), [], "change these in public/config.js, and database_id in wrangler.jsonc");
   const thai = { EMAIL: "tchaikraveephand@example.org", TIME_ZONE: "Asia/Bangkok", TEXTS: {
     owner: { en: "Tanai Chaikraveephand" }, law: { en: "Thailand's Act" }, storage: { en: "outside Thailand" }, rights: { en: "the Personal Data Protection Committee" },
   } };
   assert.deepEqual(leftOver({ ...thai, COUNTRY: "JP" }, '"database_id": "42cf864b-35a5-4d9c-9df4-f2ad1df4f2d9"'), ["EMAIL", "TIME_ZONE", "database_id", "owner", "law", "storage", "rights"]);
+  // A copy for Thailand with a database of its own is someone else's site too.
+  assert.deepEqual(leftOver({ ...thai, COUNTRY: "TH" }, '"database_id": "another"'), ["EMAIL", "owner"]);
+  assert.deepEqual(leftOver({ ...thai, COUNTRY: "TH" }, '"database_id": "42cf864b-35a5-4d9c-9df4-f2ad1df4f2d9"'), []);
+});
+
+test("nothing is deployed before the check for what is left over", () => {
+  assert.match(JSON.parse(read("package.json")).scripts.deploy, /^node test\/before-deploy\.js && /);
 });

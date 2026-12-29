@@ -17,6 +17,8 @@ export const competitions = [
   comp("FinishedTestOpen", "Finished Test Open", addDays(today(), -10), addDays(today(), -9)),
   comp("ForeignTestOpen", "Foreign Test Open", today(), today(), COUNTRY === "JP" ? "TH" : "JP"),
 ];
+// Someone else's competition: only the outsider has to do with it.
+Object.assign(competitions[1], { delegates: [], organizers: [{ id: 2, name: "Test Outsider" }] });
 const users = {
   delegate: { id: 1, name: "Test Delegate", manages: ["TestCubeOpen", "FinishedTestOpen", "ForeignTestOpen"] },
   helper: { id: 3, name: "Test Helper", manages: [] },
@@ -43,7 +45,7 @@ const wcif = (id, authorized) => ({
 
 export function mockWca(port) {
   let as = "delegate";
-  let down = false;
+  let down = false, filters = true;
   const switches = new Map(), messages = [], wcifs = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
@@ -87,7 +89,7 @@ export function mockWca(port) {
     }
     if (url.pathname === "/api/v0/me") return send({ me: users[token] });
     if (url.pathname === "/api/v0/competitions") {
-      if (url.searchParams.has("managed_by_me")) return send(competitions.filter((c) => users[token].manages.includes(c.id)));
+      if (url.searchParams.has("managed_by_me")) return send(competitions.filter((c) => !filters || users[token].manages.includes(c.id)));
       return send(competitions.filter((c) => c.end_date >= url.searchParams.get("ongoing_and_future") && c.country_iso2 === url.searchParams.get("country_iso2")));
     }
     const [, id, rest = ""] = /^\/api\/v0\/competitions\/(\w+)(.*)$/.exec(url.pathname) ?? [];
@@ -98,5 +100,5 @@ export function mockWca(port) {
     wcifs.push({ address: req.url, token });
     return send(wcif(id, !!users[token]?.manages.includes(id)));
   }).listen(port, "127.0.0.1");
-  return { signInAs: (who) => (as = who), on: (path, who) => switches.set(path, who), messages, wcifs, goDown: (now) => (down = now), close: () => server.close() };
+  return { signInAs: (who) => (as = who), on: (path, who) => switches.set(path, who), messages, wcifs, goDown: (now) => (down = now), stopFiltering: (now) => (filters = !now), close: () => server.close() };
 }

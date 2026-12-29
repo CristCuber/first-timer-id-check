@@ -19,7 +19,7 @@ You need access to the Cloudflare account, to the WCA application, and to this r
 
 1. `npm test`
 2. Merge to `main`, so that `main` is always what is live.
-3. `npm run deploy`. It applies new files in `migrations/` to the live database first, then uploads the code.
+3. `npm run deploy`. It stops if a copy of the site still has the name of the one for Thailand. Then it applies new files in `migrations/` to the live database, and uploads the code last.
 4. Open the form of a competition and `/staff`.
 
 Do not deploy while documents are being checked at a competition, unless it fixes something that stops the work.
@@ -30,7 +30,9 @@ Do not deploy while documents are being checked at a competition, unless it fixe
 npx wrangler rollback
 ```
 
-This goes back to the version before. It does not undo changes to the database. Afterwards, fix `main` too, or the next deployment brings the problem back.
+This goes back to the version before, with the secrets that it had: if one was replaced since then, replace it again. It does not undo changes to the database. Afterwards, fix `main` too, or the next deployment brings the problem back.
+
+Old versions cannot be opened in any other way. Keep `preview_urls` in `wrangler.jsonc` at `false`, or each has an address of its own that reaches the live data.
 
 If you go back to a version from before delegates could delete data, forms that wait to be deleted are shown again and are not deleted on time. Check first whether there are any:
 
@@ -86,14 +88,15 @@ If one competition cannot be deleted, the others still are, the run shows as fai
 | Names or competitions do not load | WCA is down or has changed its API. Competitors can type their name. While WCA is down, their form is accepted only if the site already knows the competition: someone has sent a form for it before, or opened it on the staff page. Staff can always check original documents. |
 | Nobody can sign in with WCA | The logs say `WCA refused the login`. `invalid_client`: the ID or secret is wrong. Otherwise check the redirect URI. Helpers with a code can still sign in. |
 | "Sign-in has not been set up on this site yet" | `WCA_CLIENT_ID` or `WCA_CLIENT_SECRET` is missing. |
-| "Many people are sending at once" | More than 40 forms in a minute from one IP address. It passes after a minute. The limit is `SUBMIT_LIMIT` in `wrangler.jsonc`. |
+| Delegates and organizers sign in, but see "You are not a delegate, organizer or helper of any competition around now." | First check that the competition on WCA names them. If it does, WCA may have changed its answer: `managed` in `src/wca.js` looks for them in `delegates` and `organizers`. Helpers can still check documents. |
+| "Many people are sending at once" | More than 40 forms in a minute from one IP address, or with IPv6 from one network (/64). It passes after a minute. The limit is `SUBMIT_LIMIT` in `wrangler.jsonc`. |
 | A competition accepts no more forms (`full` in the answer) | It has 1,000. See [Unusually many forms](#unusually-many-forms). |
 | A link on the last page of the form does not open | The other site has moved or removed the page. For the guide, change the link in `TUTORIAL` in `public/config.js`. For the others, change `links()` in `public/form.js`. Then deploy. |
 | No messages arrive in Discord | The logs say `Discord refused a message` or `Discord could not be reached`. With 401 or 404 the webhook was deleted: make a new one. With neither message, check that `DISCORD_WEBHOOK` is stored. |
 
 ## Unusually many forms
 
-Discord tells you when a competition has 200, 500, 900 and 1,000 forms. At 1,000 it accepts no more. One IP address sending as fast as it may, 40 a minute, gets there in about 25 minutes.
+Discord tells you when a competition has 200, 500, 900 and 1,000 forms. At 1,000 it accepts no more. One IP address sending as fast as it may, 40 a minute, gets there in about 25 minutes. With IPv6 a whole /64 network counts as one address. Someone with several networks gets there sooner.
 
 1. Look on the staff page at how many first-timers the competition has. If it really is a big one, do nothing until it is nearly full.
 2. If someone is sending forms to disrupt, tell the delegate to check the people on WCA's list and their original documents, without waiting for forms.
@@ -205,7 +208,7 @@ Deleting a photo, a form and a result was tried on the live site on December 29,
 
 ## Set up a new site
 
-Follow [a site for another country](new-country.md): part 3 for the settings and part 4 to put it online. To set up the site for Thailand again, for example in another Cloudflare account, only part 4 is needed.
+Follow [a site for another country](new-country.md): part 3 for the settings and part 4 to put it online. To set up the site for Thailand again, for example in another Cloudflare account, only part 4 is needed, and the new `database_id` goes in `test/left-over.js` too, or `npm run deploy` takes it for someone else's site.
 
 If the address changes, change it in `README.md`, `README.th.md` and `docs/` too, and print the QR codes again.
 
