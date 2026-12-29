@@ -2,7 +2,7 @@
 // day; the device that uses it stays signed in until the competition is over.
 import { renderSVG } from "uqr";
 import { addDays, startOf, today } from "./dates.js";
-import { HttpError, cookie, json } from "./http.js";
+import { HttpError, cookie, json, sender } from "./http.js";
 import { SESSION, seal } from "./session.js";
 import { requireManager } from "./staff.js";
 import { competition } from "./wca.js";
@@ -63,8 +63,7 @@ export async function renew(request, env, id, userId) {
 
 /** @param {Request} request @param {Env} env */
 export async function signIn(request, env) {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
-  if (!(await env.CODE_LIMIT.limit({ key: ip })).success) throw new HttpError(429, "too_many");
+  if (!(await env.CODE_LIMIT.limit({ key: sender(request) })).success) throw new HttpError(429, "too_many");
   /** @type {Unchecked<CodeRequest>} */
   const { code } = await request.json().catch(() => ({}));
   const clean = typeof code === "string" ? code.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";

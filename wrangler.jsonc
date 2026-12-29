@@ -11,6 +11,7 @@
   // The bucket stays private: photos are only served through /api/staff/photos.
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "first-timer-photos" }],
   // People at a venue share one IP address, so the limit has to fit a queue.
+  // With IPv6 it is for a whole /64 network: see sender() in src/http.js.
   "ratelimits": [{ "name": "SUBMIT_LIMIT", "namespace_id": "1001", "simple": { "limit": 40, "period": 60 } },
     { "name": "CODE_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
   // Every night: the hour in UTC, the same as NIGHTLY_UTC_HOUR in public/config.js.

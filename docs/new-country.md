@@ -107,7 +107,7 @@ npx playwright install chromium webkit
 npm test
 ```
 
-It fails when the site still has the name, address, law, database or language of the one for Thailand, when a translation is missing, or when two files do not agree. Before part 4, only the database is left. It cannot tell whether a text is right.
+It fails when the site still has the name, address, law, database or language of the one for Thailand, when a translation is missing, or when two files do not agree. Before part 4, only the database is left. `npm run deploy` checks the name, address, law and database again, and stops if one is left. It cannot tell whether a text is right.
 
 ## 4. Put it online
 

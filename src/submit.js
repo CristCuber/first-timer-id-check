@@ -1,6 +1,6 @@
 import { manyForms } from "./alert.js";
 import { addDays, today } from "./dates.js";
-import { HttpError, json } from "./http.js";
+import { HttpError, json, sender } from "./http.js";
 import { competition } from "./wca.js";
 
 const MAX_PHOTO = 3 * 1024 * 1024; // the page sends about 0.5 MB
@@ -16,8 +16,7 @@ const text = (form, name, max, required = true) => {
 
 /** @param {Request} request @param {Env} env @param {ExecutionContext} ctx */
 export async function submit(request, env, ctx) {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
-  if (!(await env.SUBMIT_LIMIT.limit({ key: ip })).success) throw new HttpError(429, "too_many");
+  if (!(await env.SUBMIT_LIMIT.limit({ key: sender(request) })).success) throw new HttpError(429, "too_many");
   // No length means a chunked upload, which the page never sends.
   const length = Number(request.headers.get("Content-Length"));
   if (!length || length > MAX_PHOTO + 20_000) throw new HttpError(413, "bad_photo");
