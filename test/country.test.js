@@ -42,6 +42,10 @@ test("the nightly job runs at the hour that the pages promise", () => {
   assert.match(read("wrangler.jsonc"), new RegExp(`"crons": \\["0 ${config.NIGHTLY_UTC_HOUR} \\* \\* \\*"\\]`));
 });
 
+test("old versions of the site have no address of their own", () => {
+  assert.match(read("wrangler.jsonc"), /^  "preview_urls": false,$/m);
+});
+
 test("theme.js has the same language as config.js", () => {
   assert.ok(read("public/theme.js").includes(`const other = ${JSON.stringify(config.LANGUAGE)};`), `const other = ${JSON.stringify(config.LANGUAGE)}`);
   assert.notEqual(config.LANGUAGE, "en", "every site has English: null is for English only");

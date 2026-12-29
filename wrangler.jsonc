@@ -17,5 +17,8 @@
   // Every night: the hour in UTC, the same as NIGHTLY_UTC_HOUR in public/config.js.
   "triggers": { "crons": ["0 18 * * *"] },
   "vars": { "WCA_ORIGIN": "https://www.worldcubeassociation.org" },
+  // Without this, every version ever deployed keeps an address of its own, with
+  // its old code and secrets, and reaches the live data.
+  "preview_urls": false,
   "observability": { "enabled": true }
 }

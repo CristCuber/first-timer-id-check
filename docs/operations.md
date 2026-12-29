@@ -30,7 +30,9 @@ Do not deploy while documents are being checked at a competition, unless it fixe
 npx wrangler rollback
 ```
 
-This goes back to the version before. It does not undo changes to the database. Afterwards, fix `main` too, or the next deployment brings the problem back.
+This goes back to the version before, with the secrets that it had: if one was replaced since then, replace it again. It does not undo changes to the database. Afterwards, fix `main` too, or the next deployment brings the problem back.
+
+Old versions cannot be opened in any other way. Keep `preview_urls` in `wrangler.jsonc` at `false`, or each has an address of its own that reaches the live data.
 
 If you go back to a version from before delegates could delete data, forms that wait to be deleted are shown again and are not deleted on time. Check first whether there are any:
 
