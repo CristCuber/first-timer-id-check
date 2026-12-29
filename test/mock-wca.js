@@ -1,6 +1,6 @@
 // A stand-in for the WCA website, with made-up people. Like the real one, it
 // answers a request for the private WCIF from someone who does not manage the
-// competition with 200 and the public WCIF.
+// competition with 200 and the public WCIF. Both have the same address.
 import { createServer } from "node:http";
 import { COUNTRY } from "../public/config.js";
 import { addDays, today } from "../src/dates.js";
@@ -36,6 +36,7 @@ const persons = [
   person(7, { name: "Test Pending", registration: { status: "pending", isCompeting: true } }),
 ];
 const wcif = (id, authorized) => ({
+  formatVersion: "2.2",
   id,
   persons: persons
     .filter((p) => authorized || p.registration.status === "accepted")
@@ -45,7 +46,7 @@ const wcif = (id, authorized) => ({
 export function mockWca(port) {
   let as = "delegate";
   let down = false, filters = true;
-  const switches = new Map(), messages = [];
+  const switches = new Map(), messages = [], wcifs = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     const send = (data, status = 200) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(data));
@@ -95,7 +96,9 @@ export function mockWca(port) {
     const c = competitions.find((x) => x.id === id);
     if (!c) return send({ error: "not found" }, 404);
     if (rest === "") return send(c);
-    return send(wcif(id, rest === "/wcif" && !!users[token]?.manages.includes(id)));
+    if (rest !== "/wcif/version/2") return send({ error: "not found" }, 404);
+    wcifs.push({ address: req.url, token });
+    return send(wcif(id, !!users[token]?.manages.includes(id)));
   }).listen(port, "127.0.0.1");
-  return { signInAs: (who) => (as = who), on: (path, who) => switches.set(path, who), messages, goDown: (now) => (down = now), stopFiltering: (now) => (filters = !now), close: () => server.close() };
+  return { signInAs: (who) => (as = who), on: (path, who) => switches.set(path, who), messages, wcifs, goDown: (now) => (down = now), stopFiltering: (now) => (filters = !now), close: () => server.close() };
 }

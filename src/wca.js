@@ -24,6 +24,15 @@ export async function relay(env, path, token) {
 export const listPath = (env) =>
   `/api/v0/competitions?country_iso2=${COUNTRY}&ongoing_and_future=${today()}&include_cancelled=false&sort=start_date&per_page=50`;
 
+// WCA has one address for both: with a manager's token it answers with birth
+// dates and emails, without one with the public WCIF. relay() keeps public
+// answers in Cloudflare's cache by address, so the two must never be the same
+// here. WCA ignores "?public".
+/** @param {string} id */
+export const privateWcif = (id) => `/api/v0/competitions/${id}/wcif/version/2`;
+/** @param {string} id */
+export const publicWcif = (id) => `${privateWcif(id)}?public`;
+
 // The competition's name and last day, from our copy when it is fresh. Only
 // this country's are accepted: if photos could be sent to every competition in
 // the world, anyone could fill the free 10 GB of storage.

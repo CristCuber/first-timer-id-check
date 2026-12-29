@@ -3,7 +3,7 @@ import { oldestOpenEnd } from "./codes.js";
 import { deleteOn } from "./dates.js";
 import { HttpError, cookie, json, readCookie } from "./http.js";
 import { SESSION, requireSession, seal, unseal } from "./session.js";
-import { competition, exchangeCode, isDelegate, managed, me, relay } from "./wca.js";
+import { competition, exchangeCode, isDelegate, managed, me, privateWcif, relay } from "./wca.js";
 
 const STATE = "login_state";
 /** @param {string} to @param {string[]} cookies */
@@ -147,7 +147,7 @@ export async function desk(request, env, id) {
 /** @param {Request} request @param {Env} env @param {string} id */
 export async function wcif(request, env, id) {
   const session = await requireManager(request, env, id);
-  return relay(env, `/api/v0/competitions/${id}/wcif`, session.token);
+  return relay(env, privateWcif(id), session.token);
 }
 
 /** @param {Request} request @param {Env} env @param {string} submissionId */

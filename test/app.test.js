@@ -108,6 +108,10 @@ test("staff see and check only the competitions they manage", async () => {
   assert.equal(desk.deletedOn, addDays(today(), 23));
   assert.ok(desk.manager && desk.submissions[0].email);
   assert.ok((await (await staff("/api/staff/competitions/TestCubeOpen/wcif")).json()).persons[0].birthdate);
+  // Public answers are cached by address, so birth dates must never come from the same one.
+  const asked = (signedIn) => new Set(app.wca.wcifs.filter((w) => !!w.token === signedIn).map((w) => w.address));
+  assert.ok(asked(true).size && asked(false).size);
+  assert.ok(asked(true).isDisjointFrom(asked(false)));
   const photo = "/api/staff/photos/" + desk.submissions[0].id;
   const res = await staff(photo);
   assert.deepEqual([res.status, res.headers.get("Content-Type"), res.headers.get("Cache-Control")], [200, "image/jpeg", "no-store"]);

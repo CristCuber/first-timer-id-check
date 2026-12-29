@@ -6,13 +6,13 @@ import { HttpError, json } from "./http.js";
 import * as helpers from "./helpers.js";
 import * as staff from "./staff.js";
 import { submit } from "./submit.js";
-import { listPath, relay } from "./wca.js";
+import { listPath, publicWcif, relay } from "./wca.js";
 
 const ID = "([A-Za-z0-9]{1,60})";
 const routes = /** @type {[string, string, Handler][]} */ ([
   ["GET", "/api/competitions", (req, env) => relay(env, listPath(env))],
   ["GET", `/api/competitions/${ID}`, (req, env, id) => relay(env, `/api/v0/competitions/${id}`)],
-  ["GET", `/api/competitions/${ID}/wcif`, (req, env, id) => relay(env, `/api/v0/competitions/${id}/wcif/public`)],
+  ["GET", `/api/competitions/${ID}/wcif`, (req, env, id) => relay(env, publicWcif(id))],
   ["GET", `/api/competitions/${ID}/qr`, qr],
   ["POST", "/api/submissions", submit],
   ["GET", "/auth/login", staff.login],
