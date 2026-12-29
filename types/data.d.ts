@@ -127,6 +127,10 @@ interface WcaCompetition {
   start_date: Day;
   end_date: Day;
   cancelled_at: string | null;
+  /** Whether people can register at the venue. Only in the answer about one competition. */
+  on_the_spot_registration?: boolean | null;
+  /** When registration on WCA ends, in UTC. */
+  registration_close?: string | null;
   /** Where the results appear: "internal" is WCA's own site. There may be others. */
   scoretaking_software?: string | null;
   delegates?: { id: number; delegate_status?: string | null }[];

@@ -316,6 +316,7 @@ flowchart TD
   home["Choose a competition<br>home"]
   closed["Closed<br>closed"]
   s1["Step 1: choose a name<br>step1"]
+  ask["Step 1: have you registered<br>ask"]
   shoot["Step 2: take the photo<br>step2, shoot"]
   look["Step 2: is it readable<br>step2, look"]
   s3["Step 3: check and send<br>step3"]
@@ -324,14 +325,18 @@ flowchart TD
   home -->|"chooses one"| s1
   qr -.->|"too late"| closed
   s1 -->|"a name, or not listed"| shoot
+  s1 -->|"not listed, and no registration at the venue"| ask
+  ask -->|"has registered"| shoot
   shoot -->|"has a photo"| look
   look -->|"uses it"| s3
   s3 -->|"sent"| done
   done -->|"someone else"| s1
 ```
 
-- Going back is not drawn: step 3 goes to step 2, step 2 to step 1, and the other screens have a link to choose a competition.
+- Going back is not drawn: step 3 goes to step 2, step 2 and `ask` to step 1, and the other screens have a link to choose a competition.
 - The link of a competition that does not exist, is cancelled or is not in Thailand does not open step 1: a cancelled one goes to `closed`, the others to `home`.
+- `ask` opens only when WCA says that people cannot register at the venue (`on_the_spot_registration` is `false`) and its list of names has loaded. Otherwise “My name is not listed” goes straight to the photo. It warns and never stops anyone: someone whose registration is waiting to be accepted is not on the list either. `registration_close` decides what it says.
+- The search in step 1 tells people who have a WCA ID that they do not need the form: from 3 letters, when no first-timer matches and at most 3 of the others do.
 - A reload during step 2 or 3 comes back to taking the photo, with what was typed.
 - `done` has links to other sites, made by `links()` in `form.js` from what the form has already loaded from WCA. They open in a new tab, because coming back would empty the form.
   - **Guide:** `TUTORIAL` in `config.js`.

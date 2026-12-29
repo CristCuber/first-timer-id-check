@@ -60,6 +60,16 @@
     <div class="foot"><button type="button" class="manual btn plain">My name is not listed</button></div>
   </form>
 
+  <section id="ask" class="step" hidden>
+    <h1 tabindex="-1" aria-describedby="step-no">Have you registered for this competition?</h1>
+    <p>There is no registration at the venue. Everyone has to register on the WCA website first.</p>
+    <div class="note"><p>Your name appears in the list once your registration has been accepted.</p><p id="ask-until"></p></div>
+    <div class="foot">
+      <button id="ask-yes" type="button" class="btn">I have registered, type my name</button>
+      <a id="ask-no" class="btn plain" target="_blank" rel="noopener"></a>
+    </div>
+  </section>
+
   <form id="step2" class="step" hidden novalidate>
     <p id="photo-error" class="error" role="alert" hidden></p>
     <div id="shoot" class="part">
