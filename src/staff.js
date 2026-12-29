@@ -58,7 +58,7 @@ const HELPING = "helpers h JOIN competitions c ON c.id = h.competition_id WHERE 
 /** @param {Request} request @param {Env} env */
 export async function mine(request, env) {
   const session = await requireSession(request, env);
-  const list = session.token ? (await managed(env, session.token)).filter((c) => !c.cancelled_at && c.country_iso2 === COUNTRY) : [];
+  const list = session.token ? (await managed(env, session.token, session.id)).filter((c) => !c.cancelled_at && c.country_iso2 === COUNTRY) : [];
   if (session.token) await env.DB.batch([
     env.DB.prepare("DELETE FROM staff_access WHERE user_id = ? OR expires_at < ?").bind(session.id, Date.now()),
     ...list.map((c) =>
