@@ -77,6 +77,14 @@ for (const lang of new Set(["th", "en", LANGUAGE ?? "en"])) {
         await expect(page.locator("#closed")).toBeVisible();
         await looks("closed");
         await page.goto(`/?c=${COMP}`);
+        await page.locator("#q").fill("returning");
+        await expect(page.locator("#people .note")).toBeVisible();
+        await looks("step 1, someone with a WCA ID");
+        await page.locator(".foot .manual").click();
+        await expect(page.locator("#ask")).toBeVisible();
+        await looks("step 1, have you registered");
+        await page.locator("#prev").click();
+        await page.locator("#q").fill("");
         await page.locator("#people button").first().click();
         await looks("step 1");
         await page.locator("#pick").click();

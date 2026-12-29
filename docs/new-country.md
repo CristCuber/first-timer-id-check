@@ -140,6 +140,7 @@ The guide on the site tells checkers what to do. These are choices that were mad
 | Someone whose details do not match can compete, and the delegate corrects them on WCA later | The guide, and the button “Does not match, needs a fix” |
 | Name, nationality and birth date are compared, and gender is not | The guide, the form and the staff page |
 | A parent or guardian helps a child with the form | The form |
+| Someone who is not on the list, at a competition without registration at the venue, is asked first whether they have registered. They can still send the form, and the result waits until a delegate or organizer confirms the registration. | The guide and the form |
 | The form closes at the end of the day after the competition | The code |
 | Photos and details are deleted within 30 days, and results within 90 | The code, and many texts |
 

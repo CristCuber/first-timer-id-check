@@ -8,6 +8,8 @@ const compId = new URLSearchParams(location.search).get("c");
 let comp;
 /** @type {WcaPerson[]} */
 let people = [];
+/** The names of those who have a WCA ID already. Empty until WCA's list has come. @type {string[] | undefined} */
+let returning;
 /** @type {Pick<WcaPerson, "wcaUserId" | "name"> & Partial<WcaPerson>} */
 let person;
 /** @type {Blob | null | undefined} */
@@ -20,11 +22,11 @@ let step = "";
 const show = (id) => {
   step = id;
   for (const el of document.querySelectorAll(".step")) el.hidden = el.id !== id;
-  const back = /** @type {Record<string, TextKey>} */ ({ step2: "Back to the names", step3: "Back to the photo" })[id];
+  const back = /** @type {Record<string, TextKey>} */ ({ ask: "Back to the names", step2: "Back to the names", step3: "Back to the photo" })[id];
   $("change").hidden = !!back;
   $("prev").hidden = !back;
   put($("prev-to"), back && T(back));
-  const n = { step1: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
+  const n = { step1: 1, ask: 1, step2: 2, step3: 3, done: 3 }[id] ?? 0;
   document.querySelectorAll(".bar i").forEach((el, i) => el.classList.toggle("on", i < n));
   put($("step-no"), n && id !== "done" ? T("Step {n} of 3", { n }) : null);
   scrollTo(0, 0);
@@ -40,7 +42,7 @@ const goBack = () => {
   if (step === "step2") forget(); // someone else may be next
   show(step === "step3" ? "step2" : "step1");
 };
-const sync = followBack(() => ({ step2: 1, step3: 2 }[step] ?? 0), goBack);
+const sync = followBack(() => ({ ask: 1, step2: 1, step3: 2 }[step] ?? 0), goBack);
 $("prev").onclick = goBack;
 
 // A reload, or a phone that drops the page while its camera is open, must not
@@ -151,17 +153,25 @@ async function start() {
   }
   if (comp.country_iso2 && comp.country_iso2 !== COUNTRY) return home(); // the server refuses these
   $("form").hidden = false;
-  $("wca-page").href = wcaPage();
+  $("wca-page").href = $("ask-no").href = wcaPage();
   $("comp").textContent = $("done-comp").textContent = comp.name;
   $("later").hidden = !comp.end_date;
   if (comp.end_date) put($("later-until"), T("Tell a staff member at the venue before you compete, then come back and send it here by {date}.", { date: () => dates(dayAfter(comp.end_date)) }));
+  if (comp.registration_close) {
+    const close = Date.parse(comp.registration_close), over = Date.now() > close, date = () => dates(today(close));
+    put($("ask-until"), T(over ? "Registration closed on {date}. If you have not registered, talk to the delegate before you compete." : "Registration closes on {date}", { date }));
+    put($("ask-no"), T(over ? "Open the competition on WCA" : "Not yet, open the competition on WCA"));
+  } else put($("ask-no"), T("Open the competition on WCA"));
   if (comp.start_date) put($("when"), () => dates(comp.start_date, comp.end_date));
   put(document.querySelector("title"), T("Identity check – {name}", { name: comp.name }));
   if (comp.cancelled_at || (comp.end_date && today() > dayAfter(comp.end_date))) return show("closed");
   show("step1");
   $("people").append(h("p.small", T("Loading names…")));
   try {
-    people = newcomers(await api(`/api/competitions/${compId}/wcif`));
+    /** @type {Wcif} */
+    const wcif = await api(`/api/competitions/${compId}/wcif`);
+    people = newcomers(wcif);
+    returning = wcif.persons.filter((p) => p.wcaId && p.registration?.status === "accepted").map((p) => p.name);
   } catch {
     say("people-note", "Could not load the names from WCA. Press “My name is not listed” to type it yourself.");
   }
@@ -173,9 +183,12 @@ function list() {
   const q = $("q").value.trim().toLowerCase();
   const found = people.filter((p) => p.name.toLowerCase().includes(q));
   if (person && people.length && !found.includes(/** @type {WcaPerson} */ (person))) person = undefined;
+  // Someone with a WCA ID looks for their name in vain: they do not need this form.
+  const known = !found.length && q.length > 2 ? (returning ?? []).filter((name) => name.toLowerCase().includes(q)) : [];
   $("people").replaceChildren(
     ...found.map((p) => h("div.person", h("button", { type: "button", "aria-pressed": String(p === person), onclick: (e) => choose(p, e.currentTarget) }, p.name))),
-    ...(people.length && !found.length ? [h("p", T("No name matches your search"))] : []),
+    ...(known.length && known.length <= 3 ? known.map((name) => h("div.note", h("p", h("b", T("{name} has a WCA ID already", { name }))), h("p", T("You do not need this form. If this is not you, press “My name is not listed”."))))
+      : people.length && !found.length ? [h("p", T("No name matches your search"))] : []),
   );
   // In a short list the button below the names is close enough.
   $("manual-top").hidden = found.length <= 5;
@@ -218,13 +231,15 @@ $("step1").onsubmit = (e) => {
   if (!person) return;
   photoFor(plainName(person));
 };
-for (const el of document.querySelectorAll(".manual")) {
-  el.onclick = () => {
-    person = undefined;
-    list();
-    photoFor("");
-  };
-}
+const typeName = () => {
+  person = undefined;
+  list();
+  photoFor("");
+};
+// Without registration at the venue, someone who is not on the list may not have
+// registered at all. Nothing is asked when WCA has not told us both.
+for (const el of document.querySelectorAll(".manual")) el.onclick = () => (returning && comp.on_the_spot_registration === false ? show("ask") : typeName());
+$("ask-yes").onclick = typeName;
 
 // Shrinks the photo on the phone. Drawing it again also drops the location
 // that phones store in photo files.

@@ -431,7 +431,7 @@
 | 368 | ไม่เห็นงาน | You do not see the competition |
 | 369 | ดูในเว็บ WCA ว่าคุณเป็น Delegate หรือผู้จัดของงาน ระบบรับเฉพาะงานใน{country}ที่ไม่ถูกยกเลิก | See on the WCA website that you are a delegate or organizer of it. Only competitions in {country} that are not cancelled are accepted. |
 | 370 | ผู้แข่งหาชื่อไม่เจอ | A competitor cannot find their name |
-| 371 | ดูว่าการสมัครได้รับการยืนยันแล้ว ถ้ารีบ ให้กด “ไม่พบชื่อของฉัน” แล้วพิมพ์ชื่อเอง | See that their registration has been accepted. If there is no time, they press “My name is not listed” and type it. |
+| 371 | ดูใน WCA ว่าสมัครและได้รับการยืนยันแล้ว ถ้ารีบ ให้กด “ไม่พบชื่อของฉัน” แล้วพิมพ์ชื่อเอง ถ้างานไม่รับสมัครหน้างาน ฟอร์มจะถามก่อนว่าสมัครแล้วหรือยัง | See on WCA that they have registered and been accepted. If there is no time, they press “My name is not listed” and type it. At a competition without registration at the venue, the form first asks whether they have registered. |
 | 372 | ผู้แข่งขอดูหรือลบข้อมูล | A competitor asks to see or delete their data |
 | 373 | ให้ส่งอีเมลตามที่อยู่ในประกาศความเป็นส่วนตัว | Have them write to the address in the privacy notice. |
 | 374 | เว็บใช้ไม่ได้ | The site does not work |
@@ -559,6 +559,21 @@
 | 467 | ขึ้นว่าอาจมีคนส่งก่อกวน | A message says someone may be sending forms to disrupt |
 | 468 | ตรวจจากคนในรายชื่อ WCA และเอกสารตัวจริงได้ตามปกติ แล้วแจ้งผู้ทำ application | Keep checking the people on WCA’s list and their original documents, and tell the maker of the application. |
 | 469 | บันทึกการลบข้อมูล ได้แก่ งาน ผู้สั่งลบ เวลา และจำนวนฟอร์ม โดยไม่มีชื่อผู้แข่ง: ลบภายใน 90 วันหลังจบงาน | Record of deleted data, which is the competition, who deleted it, when and how many forms, without the competitor’s name: deleted within 90 days after the competition |
+
+## ฟอร์มผู้แข่งและคู่มือ: คนที่ไม่พบชื่อ
+
+| ข้อ | ไทย | English |
+|---|---|---|
+| 494 | คุณสมัครงานนี้แล้วหรือยัง | Have you registered for this competition? |
+| 495 | งานนี้ไม่รับสมัครหน้างาน ต้องสมัครในเว็บ WCA ก่อน | There is no registration at the venue. Everyone has to register on the WCA website first. |
+| 496 | ชื่อจะขึ้นในรายชื่อเมื่อการสมัครได้รับการยืนยันแล้ว | Your name appears in the list once your registration has been accepted. |
+| 497 | ปิดรับสมัครวันที่ {date} | Registration closes on {date} |
+| 498 | ปิดรับสมัครแล้วเมื่อวันที่ {date} ถ้ายังไม่ได้สมัคร ให้คุยกับ Delegate ก่อนลงแข่ง | Registration closed on {date}. If you have not registered, talk to the delegate before you compete. |
+| 499 | สมัครแล้ว กรอกชื่อเอง | I have registered, type my name |
+| 500 | ยังไม่ได้สมัคร เปิดหน้างานใน WCA | Not yet, open the competition on WCA |
+| 501 | {name} มี WCA ID แล้ว | {name} has a WCA ID already |
+| 502 | ไม่ต้องยืนยันตัวตนในหน้านี้ ถ้าไม่ใช่คุณ ให้กด “ไม่พบชื่อของฉัน” | You do not need this form. If this is not you, press “My name is not listed”. |
+| 503 | ถ้างานไม่รับสมัครหน้างาน ให้ Delegate หรือผู้จัดยืนยันว่าสมัครแล้วก่อน จึงกดผลตรวจ | If the competition has no registration at the venue, press the result only after they confirm that the person has registered. |
 
 ## ข้อความเฉพาะประเทศ (อยู่ใน `public/config.js` ไม่ได้อยู่ใน `lang/th.js`)
 

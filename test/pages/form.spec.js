@@ -15,6 +15,11 @@ async function takePhoto(page, photo) {
   await button(page, "อ่านออกครบ ใช้รูปนี้").click();
   await expect(heading(page, "ตรวจข้อมูลแล้วส่ง")).toBeVisible();
 }
+// At a competition without registration at the venue there is a question first.
+async function notListed(page) {
+  await button(page, "ไม่พบชื่อของฉัน").click();
+  if (await page.locator("#ask").isVisible()) await button(page, "สมัครแล้ว กรอกชื่อเอง").click();
+}
 const right = (page) => page.getByRole("radio", { name: "ถูกต้อง", exact: true });
 const wrong = (page) => page.getByRole("radio", { name: "ไม่ถูกต้อง ขอแก้" });
 const submit = (page) => button(page, "ส่งข้อมูล").click();
@@ -45,7 +50,7 @@ test("someone who is not on the list types their name", async ({ app, page, phot
   await open(page);
   await page.getByLabel("ค้นหาชื่อภาษาอังกฤษ").fill("nobody");
   await expect(page.getByText("ไม่มีชื่อที่ตรงกับคำค้น")).toBeVisible();
-  await button(page, "ไม่พบชื่อของฉัน").click();
+  await notListed(page);
   await takePhoto(page, photo);
   await expect(page.locator("#spelling")).toBeHidden();
   await page.getByLabel("ชื่อ-นามสกุลภาษาอังกฤษที่ถูกต้อง").fill("Walk In");
@@ -60,7 +65,7 @@ const hrefs = (page) => page.locator("#links a").evaluateAll((all) => all.map((a
 async function sendAs(page, photo, name) {
   await open(page);
   if (name) await choose(page, name);
-  else await button(page, "ไม่พบชื่อของฉัน").click();
+  else await notListed(page);
   await takePhoto(page, photo);
   if (name) await right(page).check();
   else await page.getByLabel("ชื่อ-นามสกุลภาษาอังกฤษที่ถูกต้อง").fill("Walk In");
@@ -104,6 +109,65 @@ test("the link to the results is the one that the competition uses, or none", as
     expect((await hrefs(page)).slice(1), `${software}, ${days} days before`).toEqual([GROUPS, ...expected, WCA]);
     await page.unroute(`**/api/competitions/${COMP}`);
   }
+});
+
+// What WCA says about the competition, changed for one test.
+const says = (page, change) => page.route(`**/api/competitions/${COMP}`, async (route) => {
+  const response = await route.fetch();
+  await route.fulfill({ response, json: { ...await response.json(), ...change } });
+});
+const ask = (page) => heading(page, "คุณสมัครงานนี้แล้วหรือยัง"), shoot = (page) => heading(page, "ถ่ายรูปเอกสาร");
+
+test("without registration at the venue, someone who is not listed is asked first", async ({ page }) => {
+  await says(page, { registration_close: `${addDays(today(), 3)}T13:00:00.000Z` });
+  await open(page);
+  await button(page, "ไม่พบชื่อของฉัน").click();
+  await expect(ask(page)).toBeVisible();
+  await expect(page.locator("#ask-until")).toHaveText(/^ปิดรับสมัครวันที่/);
+  await expect(page.getByRole("link", { name: "ยังไม่ได้สมัคร เปิดหน้างานใน WCA" })).toHaveAttribute("href", WCA);
+  await page.goBack();
+  await expect(heading(page, "คุณคือใคร")).toBeVisible();
+  await button(page, "ไม่พบชื่อของฉัน").click();
+  await button(page, "สมัครแล้ว กรอกชื่อเอง").click();
+  await expect(shoot(page)).toBeVisible();
+  await page.goBack();
+  await expect(heading(page, "คุณคือใคร")).toBeVisible();
+});
+
+test("when registration is over, the question says so", async ({ page }) => {
+  await says(page, { registration_close: `${addDays(today(), -3)}T13:00:00.000Z` });
+  await open(page);
+  await button(page, "ไม่พบชื่อของฉัน").click();
+  await expect(page.locator("#ask-until")).toHaveText(/^ปิดรับสมัครแล้ว.*Delegate/);
+  await expect(page.locator("#ask-no")).toHaveText("เปิดหน้างานใน WCA");
+});
+
+test("nothing is asked with registration at the venue, or when WCA does not say", async ({ page }) => {
+  for (const on_the_spot_registration of [true, null, undefined]) {
+    await says(page, { on_the_spot_registration });
+    await open(page);
+    await expect(button(page, ONE)).toBeVisible();
+    await button(page, "ไม่พบชื่อของฉัน").click();
+    await expect(shoot(page)).toBeVisible();
+    await page.unroute(`**/api/competitions/${COMP}`);
+  }
+  await page.route("**/wcif", (route) => route.fulfill({ status: 502, json: { error: "wca_down" } }));
+  await open(page);
+  await expect(page.getByText(/^โหลดรายชื่อจาก WCA ไม่ได้/)).toBeVisible();
+  await button(page, "ไม่พบชื่อของฉัน").click();
+  await expect(shoot(page)).toBeVisible();
+});
+
+test("someone who has a WCA ID already is told that they do not need the form", async ({ page }) => {
+  await open(page);
+  const search = page.getByLabel("ค้นหาชื่อภาษาอังกฤษ"), told = page.getByText("Test Returning มี WCA ID แล้ว");
+  await search.fill("te");
+  await expect(told).toBeHidden();
+  await search.fill("returning");
+  await expect(told).toBeVisible();
+  await search.fill("newcomer 2");
+  await expect(told).toBeHidden();
+  await expect(button(page, TWO)).toBeVisible();
 });
 
 test("a name that is spelled wrong can be corrected", async ({ app, page, photo }) => {

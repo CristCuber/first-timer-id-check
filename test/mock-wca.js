@@ -8,6 +8,7 @@ import { addDays, today } from "../src/dates.js";
 const as = (delegate_status, id, name) => ({ id, name, delegate_status });
 const comp = (id, name, start, end, country = COUNTRY) => ({
   id, name, start_date: start, end_date: end, city: "Test City", country_iso2: country, cancelled_at: null, scoretaking_software: "internal",
+  on_the_spot_registration: false, registration_close: `${addDays(start, -3)}T13:00:00.000Z`,
   delegates: [as("junior_delegate", 1, "Test Delegate"), as("trainee_delegate", 5, "Test Trainee")], organizers: [{ id: 4, name: "Test Organizer" }],
 });
 export const competitions = [
