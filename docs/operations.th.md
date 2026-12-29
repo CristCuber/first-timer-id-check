@@ -157,10 +157,10 @@ npx wrangler d1 time-travel restore first-timer --timestamp=<เวลา เช
 
 ใช้เมื่อมีคนขอดูหรือขอสำเนา เมื่อติดต่อ Delegate ไม่ได้ หรือหลังวันแรกของงาน 45 วัน ซึ่ง Delegate เปิดงานในระบบไม่ได้แล้ว
 
-หาข้อมูลที่ส่งมา
+หาข้อมูลที่ส่งมา อีเมลเก็บตามที่ผู้แข่งพิมพ์ ถ้าไม่เจอ ให้ลองค้นด้วยชื่อ เพราะอาจพิมพ์อีเมลผิด
 
 ```
-npx wrangler d1 execute first-timer --remote --command "SELECT id, competition_id, wca_user_id, wca_name, doc_name, email, phone, photo_key, datetime(submitted_at / 1000, 'unixepoch', '+7 hours') AS sent FROM submissions WHERE email = '<อีเมล>'"
+npx wrangler d1 execute first-timer --remote --command "SELECT id, competition_id, wca_user_id, wca_name, doc_name, email, phone, photo_key, datetime(submitted_at / 1000, 'unixepoch', '+7 hours') AS sent FROM submissions WHERE lower(email) = lower('<อีเมล>')"
 ```
 
 หาผลตรวจ `person_key` คือ `u` ตามด้วย `wca_user_id` ที่ได้ข้างบน หรือ `s` ตามด้วย `id` ถ้าไม่มี
@@ -175,19 +175,33 @@ npx wrangler d1 execute first-timer --remote --command "SELECT * FROM checks WHE
 npx wrangler r2 object get first-timer-photos/<photo_key> --remote --file photo.jpg
 ```
 
-ลบรูป แล้วลบแถวของรูปนั้น รูปที่ลบแล้วกู้ไม่ได้ ต้องดูค่าให้ถูกก่อน
+ลบรูปก่อน แล้วค่อยลบแถวของฟอร์ม เพราะชื่อไฟล์รูปอยู่ในแถวนั้น รูปที่ลบแล้วกู้ไม่ได้ และคำสั่งขึ้น `Delete complete` แม้ชื่อไฟล์ผิด ต้องดูค่าให้ถูกก่อน
 
 ```
 npx wrangler r2 object delete first-timer-photos/<photo_key> --remote
 ```
 
 ```
-npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions WHERE id = '<id>'"
+npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions WHERE id = '<id>' RETURNING id"
 ```
 
-ถ้าคำขอรวมถึงผลตรวจและวันเกิด ให้ลบแถวใน `checks` และ `birthdates` (ด้วย `wca_user_id`) ด้วย วันเกิดจะกลับมาเมื่อผู้ดูแลงานเปิดหน้านี้ ถ้าคนนั้นยังสมัครอยู่ และให้แจ้งเจ้าหน้าที่ของงานลบไฟล์ Excel กับอีเมลด้วย
+ต้องเห็น `id` กลับมา 1 แถว ถ้าไม่มี แปลว่าไม่ได้ลบอะไร คำสั่งข้างล่างก็เช่นกัน เช็กว่ารูปหายด้วยคำสั่งดึงรูป ต้องขึ้นว่า `The specified key does not exist`
 
-คำสั่งลบทั้งสองยังไม่เคยลองใช้ ให้ลองกับฟอร์มที่คุณส่งเองก่อน
+ถ้าคำขอรวมถึงผลตรวจ
+
+```
+npx wrangler d1 execute first-timer --remote --command "DELETE FROM checks WHERE competition_id = '<competition_id>' AND person_key = '<person_key>' RETURNING person_key"
+```
+
+ถ้าคำขอรวมถึงวันเกิด และมี `wca_user_id`
+
+```
+npx wrangler d1 execute first-timer --remote --command "DELETE FROM birthdates WHERE competition_id = '<competition_id>' AND wca_user_id = <wca_user_id> RETURNING wca_user_id"
+```
+
+วันเกิดจะกลับมาเมื่อผู้ดูแลงานเปิดหน้านี้ ถ้าคนนั้นยังสมัครอยู่ และให้แจ้งเจ้าหน้าที่ของงานลบไฟล์ Excel กับอีเมลด้วย
+
+ลองลบรูป ฟอร์ม และผลตรวจบนเว็บจริงแล้วเมื่อ 29 ธ.ค. 2026 ส่วนคำสั่งลบวันเกิดยังไม่เคยลองบนเว็บจริง
 
 ## ติดตั้งเว็บใหม่
 

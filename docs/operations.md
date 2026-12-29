@@ -157,10 +157,10 @@ A birth date comes back when a manager opens the staff page, if the competition 
 
 For when someone asks to see or have a copy of their data, when the delegate cannot be reached, or more than 45 days after the first day of the competition, when delegates can no longer open it.
 
-Find what they sent:
+Find what they sent. The email is stored as they typed it: if nothing comes up, search by name, as they may have mistyped it.
 
 ```
-npx wrangler d1 execute first-timer --remote --command "SELECT id, competition_id, wca_user_id, wca_name, doc_name, email, phone, photo_key, datetime(submitted_at / 1000, 'unixepoch', '+7 hours') AS sent FROM submissions WHERE email = '<their email>'"
+npx wrangler d1 execute first-timer --remote --command "SELECT id, competition_id, wca_user_id, wca_name, doc_name, email, phone, photo_key, datetime(submitted_at / 1000, 'unixepoch', '+7 hours') AS sent FROM submissions WHERE lower(email) = lower('<their email>')"
 ```
 
 Find the results of their checks. `person_key` is `u` and the `wca_user_id` above, or `s` and the `id` if there is none:
@@ -175,19 +175,33 @@ Get a photo:
 npx wrangler r2 object get first-timer-photos/<photo_key> --remote --file photo.jpg
 ```
 
-Delete a photo, then its row. This cannot be undone for the photo, so check the values first:
+Delete the photo first and then the row of the form, because the name of the photo is in that row. A deleted photo cannot be brought back, and the command says `Delete complete` even if the name is wrong, so check the values first:
 
 ```
 npx wrangler r2 object delete first-timer-photos/<photo_key> --remote
 ```
 
 ```
-npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions WHERE id = '<id>'"
+npx wrangler d1 execute first-timer --remote --command "DELETE FROM submissions WHERE id = '<id>' RETURNING id"
 ```
 
-If the request covers them, delete the row in `checks` and the one in `birthdates` (by `wca_user_id`) too. A birth date comes back when a manager opens the page while the person is still registered. Ask the staff of the competition to delete their Excel files and emails.
+One row with the `id` must come back. If none does, nothing was deleted. The same goes for the commands below. To check that the photo is gone, use the command that gets it: it must say `The specified key does not exist`.
 
-The two delete commands have not been tried yet. Try them on a form that you sent yourself first.
+If the request covers the result of the check:
+
+```
+npx wrangler d1 execute first-timer --remote --command "DELETE FROM checks WHERE competition_id = '<competition_id>' AND person_key = '<person_key>' RETURNING person_key"
+```
+
+If it covers the birth date, and there is a `wca_user_id`:
+
+```
+npx wrangler d1 execute first-timer --remote --command "DELETE FROM birthdates WHERE competition_id = '<competition_id>' AND wca_user_id = <wca_user_id> RETURNING wca_user_id"
+```
+
+A birth date comes back when a manager opens the page while the person is still registered. Ask the staff of the competition to delete their Excel files and emails.
+
+Deleting a photo, a form and a result was tried on the live site on December 29, 2026. Deleting a birth date has not been tried there.
 
 ## Set up a new site
 
