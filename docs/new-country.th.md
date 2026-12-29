@@ -6,7 +6,7 @@
 
 ใช้ แก้ และแจกต่อโค้ดนี้ได้ตาม [license แบบ MIT](../LICENSE) โดยเก็บไฟล์ `LICENSE` ไว้ในสำเนาของคุณ โค้ดนี้ไม่มีการรับประกัน และคุณต้องรับผิดชอบเว็บกับข้อมูลของตัวเอง
 
-ถ้าต้องการความช่วยเหลือ ให้ติดต่อผู้ทำผ่านบัญชี GitHub [CristCuber](https://github.com/CristCuber) หรือถามใน [issues](https://github.com/CristCuber/wca-first-timer/issues) ของ repo อย่าใส่ข้อมูลส่วนตัวหรือความลับในนั้น
+ถ้าต้องการความช่วยเหลือ ให้ติดต่อผู้ทำผ่านบัญชี GitHub [CristCuber](https://github.com/CristCuber) หรือถามใน [issues](https://github.com/CristCuber/first-timer-id-check/issues) ของ repo อย่าใส่ข้อมูลส่วนตัวหรือความลับในนั้น
 
 ## 1. เหมาะกับคุณไหม
 
@@ -31,8 +31,8 @@
 คัดลอกโค้ดพร้อมประวัติไปไว้ใน repo ของคุณเอง โดยสร้าง repo เปล่าก่อน
 
 ```
-git clone https://github.com/CristCuber/wca-first-timer.git
-cd wca-first-timer
+git clone https://github.com/CristCuber/first-timer-id-check.git
+cd first-timer-id-check
 git remote rename origin upstream
 git remote add origin <ที่อยู่ repo ของคุณ>
 git push -u origin main
