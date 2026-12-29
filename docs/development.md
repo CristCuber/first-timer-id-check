@@ -211,7 +211,7 @@ A solid line is a foreign key in the database. A dotted one exists only in the c
 | Which competitions | Those in Thailand | One | Every one they were added to | Every one they manage on WCA |
 | Until | The end of the day after the last day (the form closes) | The end of the day after the last day | Day 22 after the last day | 45 days after the first day (`managed` in `src/wca.js`) |
 
-- Access is decided by WCA's list of competitions that the person manages (`managed_by_me`). Do not decide it by requesting the private WCIF: WCA answers people who may not see it with status 200 and the public version.
+- Access is decided by WCA's list of competitions that the person manages (`managed_by_me`), and each competition must also name them as a delegate or organizer (`managed` in `src/wca.js`). If WCA ever ignored the filter, nobody would get the competitions of others. Do not decide it by requesting the private WCIF: WCA answers people who may not see it with status 200 and the public version.
 - Helpers are looked up on every request, so that removing one works at once.
 - What someone typed in the form but has not sent stays in their tab's `sessionStorage`, so that a reload does not lose it. It goes when they send it, go back to choose another name or close the tab. What is older than 30 minutes is not filled in again: it is deleted the next time the form opens. The photo is never stored there. The privacy notice says so too.
 - The staff member's WCA token is kept only in an encrypted cookie in their browser, never in the database.

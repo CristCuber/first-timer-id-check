@@ -279,6 +279,22 @@ test("the maintainer hears once about each step of many forms", async () => {
   app.sql("DELETE FROM submissions WHERE competition_id = 'OtherTestOpen'");
 });
 
+test("people get only the competitions that name them, also when WCA sends every competition", async () => {
+  app.wca.stopFiltering(true);
+  try {
+    const seen = async (who) => {
+      const go = await signIn(who);
+      const { competitions } = await (await go("/api/staff/me")).json();
+      return [competitions.map((c) => c.id), (await go("/api/staff/competitions/TestCubeOpen")).status];
+    };
+    assert.deepEqual(await seen("outsider"), [["OtherTestOpen"], 403]);
+    assert.deepEqual(await seen("helper"), [[], 403]);
+    for (const who of ["delegate", "organizer", "trainee"]) assert.deepEqual(await seen(who), [["FinishedTestOpen", "TestCubeOpen"], 200], who);
+  } finally {
+    app.wca.stopFiltering(false);
+  }
+});
+
 test("a login that was not started here is refused", async () => {
   const res = await fetch(app.base + "/auth/callback?code=code-delegate&state=x", { redirect: "manual" });
   assert.equal(res.headers.get("Location"), "/staff?login=failed");

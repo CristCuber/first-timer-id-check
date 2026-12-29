@@ -134,6 +134,7 @@ interface WcaCompetition {
   /** Where the results appear: "internal" is WCA's own site. There may be others. */
   scoretaking_software?: string | null;
   delegates?: { id: number; delegate_status?: string | null }[];
+  organizers?: { id: number }[];
 }
 interface WcaUser { id: number; name: string; wca_id: string | null; country_iso2: string }
 interface WcaPerson {
