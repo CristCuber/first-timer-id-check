@@ -6,6 +6,7 @@
 export const TEXTS = {
   // ฟอร์มผู้แข่ง: เลือกงาน
   "First-timer identity check": "ยืนยันตัวตนผู้แข่งใหม่",
+  "Version {version}": "เวอร์ชัน {version}",
   "First competition?": "แข่งครั้งแรก",
   "Verify your identity": "มายืนยันตัวตนกัน",
   "Dark mode": "โหมดมืด",

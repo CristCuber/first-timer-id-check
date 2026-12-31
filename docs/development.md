@@ -70,6 +70,7 @@ The pages never call WCA's API themselves: every request goes through the Worker
 | `public/config.js` | What differs in each country: the country, its time zone, the hour of the nightly job, the language beside English, the guide for competitors, and the texts. The server reads it too. |
 | `public/time.js` | Days and times in that country, for the server and the pages |
 | `public/dom.js`, `public/lang.js`, `public/lang/th.js` | Shared helpers, language switching, the Thai texts |
+| `public/version.js` | The version on the first page of the form and of the staff |
 | `public/xlsx.js` | Writes the Excel file in the browser |
 | `public/icon.svg` | The site's icon. `favicon.ico` (16 and 32 px) and `apple-touch-icon.png` (180 px, square corners) are made from it: change all three together. |
 | `public/_headers` | Security headers |
@@ -409,7 +410,7 @@ To set up a whole site for another country, follow [a site for another country](
 - A site has one time zone. A country with several would need one for each competition.
 - `TEXTS` holds what the pages say differently in each country, in English and the language of the site: who is responsible, the law, where the data is, people's rights, and the accepted documents. An element shows one with `data-text="<name>"`. `EMAIL`, `POSTER` and `ALERT_LANGUAGE` are for the privacy notice, the poster and the messages in Discord.
 - `TUTORIAL` has the link to the guide for first-time competitors, by language. The English one is for everyone whose language has none.
-- A text in HTML can say `{country}` and `{nightly}`, the time of the nightly job in the country.
+- A text in HTML can say `{country}`, `{nightly}`, the time of the nightly job in the country, and `{version}`, the number in `public/version.js`.
 - `npm test` fails when the site is set to another country and still has the name, address, time zone or law of the one for Thailand, or when a site for Thailand with a database of its own still has the name and address. `npm run deploy` checks the same first (`test/before-deploy.js`).
 - The rules for checking in the guide, such as competing without a document, are the same for every country. Where they differ, change `public/guide.html`.
 

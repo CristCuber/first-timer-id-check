@@ -31,6 +31,7 @@ a { color: var(--link); }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 .small { font-size: 14px; line-height: 20px; color: var(--sub); }
+.version { font-size: 14px; line-height: 20px; }
 .btn { display: flex; gap: 6px; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 8px 20px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font-size: 18px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.dark { background: var(--solid); color: var(--on-solid); }

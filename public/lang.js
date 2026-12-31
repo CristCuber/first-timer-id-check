@@ -4,6 +4,7 @@
 // language does, so nothing that people have typed or chosen is lost.
 import { COUNTRY, EMAIL, LANGUAGE, NIGHTLY_UTC_HOUR, TEXTS } from "./config.js";
 import { localTime } from "./time.js";
+import { RELEASE } from "./version.js";
 
 const root = document.documentElement;
 /** @type {Record<string, Partial<Record<TextKey, string>> | undefined>} */
@@ -62,9 +63,10 @@ const languages = formatter(Intl.DisplayNames, { type: "language" });
 /** @param {string} code @returns {string} */
 export const language = (code) => languages().of(code);
 
-// What a text in HTML may name in braces: the country, and the time of the
-// nightly job there. Thai has a word for the hours after midnight.
+// What a text in HTML may name in braces: the version, the country, and the time
+// of the nightly job there. Thai has a word for the hours after midnight.
 const VALUES = {
+  version: () => RELEASE,
   country: () => country(COUNTRY),
   nightly() {
     const time = localTime(new Date().setUTCHours(NIGHTLY_UTC_HOUR, 0, 0, 0)).slice(11, 16);

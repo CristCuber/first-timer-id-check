@@ -16,6 +16,7 @@
 | 7 | โหลดรายการงานจาก WCA ไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง | Could not load the competitions from WCA. Try reloading this page. |
 | 8 | งานนี้ปิดรับข้อมูลแล้ว | This form is closed |
 | 10 | ดูงานอื่น | See other competitions |
+| 504 | เวอร์ชัน {version} | Version {version} |
 
 ## ฟอร์มผู้แข่ง: ขั้นที่ 1 เลือกชื่อ
 

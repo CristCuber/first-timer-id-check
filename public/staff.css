@@ -6,6 +6,7 @@
 #code::placeholder { color: var(--sub); }
 #login .tools { justify-self: end; }
 #login .lang button[aria-pressed=true] { background: var(--solid); color: var(--on-solid); }
+#login .version { margin-bottom: -12px; color: var(--sub); }
 #login h1 { font-size: 34px; line-height: 46px; }
 /* The header holds what belongs to the site; the competition is on the page. */
 header { display: flex; align-items: center; gap: 14px; padding: 14px 32px; background: var(--head); color: #fff; }

@@ -4,6 +4,7 @@ main { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex
 @media (min-width: 520px) { body { background: var(--around); } }
 #home { flex: 1; padding: 40px 20px 28px; background: var(--home); color: #fff; }
 #home h1 { font-size: 34px; line-height: 44px; }
+#home .version { margin-bottom: 6px; }
 .lead { font-size: 17px; line-height: 26px; }
 #home .lead { margin: 8px 0 22px; }
 #comps { display: grid; gap: 12px; }

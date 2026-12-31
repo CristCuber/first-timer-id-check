@@ -17,10 +17,10 @@ You need access to the Cloudflare account, to the WCA application, and to this r
 
 ## Deploy
 
-1. `npm test`
+1. Raise the version in `public/version.js`, and run `npm test`.
 2. Merge to `main`, so that `main` is always what is live.
 3. `npm run deploy`. It stops if a copy of the site still has the name of the one for Thailand. Then it applies new files in `migrations/` to the live database, and uploads the code last.
-4. Open the form of a competition and `/staff`.
+4. Open the form of a competition and `/staff`. Then give the commit the git tag of its version.
 
 Do not deploy while documents are being checked at a competition, unless it fixes something that stops the work.
 

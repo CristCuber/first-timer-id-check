@@ -1,5 +1,6 @@
 // The competitors' form.
 import { TUTORIAL } from "../../public/config.js";
+import { RELEASE } from "../../public/version.js";
 import { addDays, today } from "../../src/dates.js";
 import { COMP, ONE, TWO, button, expect, heading, signIn, stored, test } from "./app.js";
 
@@ -323,6 +324,19 @@ test("only competitions in the country that are not over can be chosen", async (
   await expect(home).toBeVisible();
   await page.goto("/?c=FinishedTestOpen");
   await expect(heading(page, "งานนี้ปิดรับข้อมูลแล้ว")).toBeVisible();
+});
+
+test("the first page of the form and of the staff show the same version, in both languages", async ({ page }) => {
+  expect(RELEASE).toMatch(/^\d+\.\d+$/); // as in the git tag
+  for (const path of ["/", "/staff"]) {
+    await page.goto(path);
+    const version = page.locator(".version");
+    await expect(version).toBeVisible();
+    await expect(version).toHaveText(`เวอร์ชัน ${RELEASE}`);
+    await page.locator(".lang [lang=en]:visible").click();
+    await expect(version).toHaveText(`Version ${RELEASE}`);
+    await page.locator(".lang [lang=th]:visible").click();
+  }
 });
 
 test("changing the language or the theme loses nothing that was typed", async ({ page, photo }) => {
